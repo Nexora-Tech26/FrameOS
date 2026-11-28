@@ -40,6 +40,7 @@ if [[ ! -s "$cache/filesystem.squashfs" || ! -s "$cache/initrd" || ! -s "$cache/
   sudo cp -a build/installer/. "$root/etc/calamares/"
   sudo cp -a build/installer/branding/frameos "$root/usr/share/calamares/branding/"
   sudo install -D -m 0755 build/cleanup-installed.sh "$root/usr/local/lib/frameos/cleanup-installed.sh"
+  sudo install -D -m 0755 build/check-target.py "$root/usr/local/lib/frameos/check-target"
   sudo install -D -m 0755 build/select-packs.py "$root/usr/local/lib/frameos/select-packs"
   sudo install -D -m 0755 build/install-packs.py "$root/usr/local/bin/frameos-install-packs"
   sudo install -m 0644 build/packs.desktop "$root/usr/share/applications/frameos-packs.desktop"
@@ -81,7 +82,7 @@ EOF
 fi
 mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
 for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
-printf 'FrameOS 1.0 Part 8 preview AMD64\n' > "$iso/.disk/info"
+printf 'FrameOS 1.0 Part 8 Hotfix 1 AMD64\n' > "$iso/.disk/info"
 cat > "$iso/boot/grub/grub.cfg" <<'EOF'
 set default=0
 set timeout=5
@@ -95,7 +96,7 @@ menuentry "FrameOS recovery (text console)" {
 }
 EOF
 (cd "$iso" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
-out="$dist/FrameOS-1.0-part8-preview-amd64.iso"
+out="$dist/FrameOS-1.0-part8-hotfix1-amd64.iso"
 grub-mkrescue -o "$out" "$iso" -- -volid FRAMEOS_1_0
 xorriso -indev "$out" -report_el_torito plain > "$dist/boot-report.txt" 2>&1
 grep -Eq 'El Torito boot img.*UEFI' "$dist/boot-report.txt"
