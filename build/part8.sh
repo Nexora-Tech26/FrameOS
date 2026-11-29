@@ -31,7 +31,7 @@ if [[ ! -s "$cache/filesystem.squashfs" || ! -s "$cache/initrd" || ! -s "$cache/
   apt_retry() {
     local mirror
     for mirror in https://archive.ubuntu.com/ubuntu https://mirrors.edge.kernel.org/ubuntu https://ftp.uni-stuttgart.de/ubuntu; do
-      sudo sed -i -E "s|https?://(archive.ubuntu.com/ubuntu|mirrors.edge.kernel.org/ubuntu|ftp.uni-stuttgart.de/ubuntu)|$mirror|g" "$root/etc/apt/sources.list"
+      sudo sed -i -E "s#https?://(archive\.ubuntu\.com/ubuntu|mirrors\.edge\.kernel\.org/ubuntu|ftp\.uni-stuttgart\.de/ubuntu)#$mirror#g" "$root/etc/apt/sources.list"
       echo "APT mirror: $mirror"
       if inroot apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=30 -o APT::Update::Error-Mode=any update && inroot apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=30 "$@"; then
         return 0
@@ -80,7 +80,7 @@ EOF
   sudo cp "$kernel" "$cache/vmlinuz"
   sudo cp "$root/boot/initrd.img-$version" "$cache/initrd"
   inroot dpkg-query -W -f='${Package} ${Version}\n' > "$cache/filesystem.manifest"
-  sudo sed -i -E 's|https?://(mirrors.edge.kernel.org/ubuntu|ftp.uni-stuttgart.de/ubuntu)|https://archive.ubuntu.com/ubuntu|g' "$root/etc/apt/sources.list"
+  sudo sed -i -E 's#https?://(mirrors\.edge\.kernel\.org/ubuntu|ftp\.uni-stuttgart\.de/ubuntu)#https://archive.ubuntu.com/ubuntu#g' "$root/etc/apt/sources.list"
   inroot apt-get clean
   sudo rm -rf "$root/var/lib/apt/lists/"*
   sudo rm -f "$root/etc/resolv.conf"
