@@ -75,7 +75,7 @@ if version == '50' and 'openbar@neuromorph' not in enabled:
         results.append({'name':'Open Bar GNOME 50 port','uuid':uuid,'status':'unavailable','reason':str(e)})
 # Apply only settings supported by installed schemas. User Themes gets full Orchis Shell base.
 import xml.etree.ElementTree as ET
-bar={'bartype':"'Trilands'",'boxalpha':'0.0','bgalpha':'0.0','isalpha':'0.94','bradius':'16.0','height':'34.0','margin':'6.0','hpad':'8.0','vpad':'3.0','bwidth':'0.0','shadow':'false','neon':'false','gradient':'false','candybar':'false','wmaxbar':'false','set-overview':'true','apply-gtk':'false','apply-flatpak':'false','set-yarutheme':'false','apply-all-shell':'false','traffic-light':'false','heffect':'false','halpha':'0.22','menu-radius':'16.0','notif-radius':'16.0'}
+bar={'bartype':"'Trilands'",'boxalpha':'0.0','bgalpha':'0.0','isalpha':'0.94','bradius':'16.0','height':'34.0','margin':'6.0','hpad':'0.0','vpad':'3.0','bwidth':'0.0','shadow':'false','neon':'false','gradient':'false','candybar':'false','wmaxbar':'false','set-overview':'true','apply-gtk':'false','apply-flatpak':'false','set-yarutheme':'false','apply-all-shell':'false','traffic-light':'false','heffect':'true','halpha':'0.55','menu-radius':'16.0','notif-radius':'16.0'}
 settings={
 'dash-to-dock@micxgx.gmail.com':{'dock-position':"'BOTTOM'",'show-apps-at-top':'false','show-show-apps-button':'true','extend-height':'false','dash-max-icon-size':'40','dock-fixed':'true','autohide':'false','intellihide':'false','custom-theme-shrink':'true','show-trash':'false','show-mounts':'false'},
 'openbar@neuromorph':bar,
