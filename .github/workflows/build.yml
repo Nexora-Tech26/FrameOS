@@ -30,12 +30,12 @@ jobs:
           key: frameos-resolute-ui-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh','build/part3-ui.sh','build/frame-gtk.css') }}
       - name: Build Part 9
         run: |
-          for f in build/part9.sh build/launch-installer.sh; do bash -n "$f"; done
+          for f in build/part9.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
           python3 -m py_compile build/modes.py build/install-extensions.py build/select-packs.py build/install-packs.py build/workspace.py build/adaptive.py build/theme-sync.py build/guard-unpack.py build/check-target.py
           bash build/part9.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: FrameOS-part9-preview
+          name: FrameOS-part9-hotfix1
           path: dist/
           compression-level: 0
           if-no-files-found: error

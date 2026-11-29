@@ -1,18 +1,21 @@
 #!/bin/bash
 set -Eeuo pipefail
-# Run only inside Calamares target chroot; never modify the live root.
+# Critical target preparation must not perform package transactions.
 if findmnt -n -o FSTYPE / | grep -Eq '^(overlay|squashfs)$'; then
   echo "Refusing cleanup on live filesystem" >&2
   exit 1
 fi
 test -f /etc/os-release
-export DEBIAN_FRONTEND=noninteractive
-printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d
-chmod 755 /usr/sbin/policy-rc.d
-trap 'rm -f /usr/sbin/policy-rc.d' EXIT
-apt-get -y purge casper calamares
+install -d -m 0755 /var/log/frameos
+exec > >(tee -a /var/log/frameos/install-cleanup.log) 2>&1
+echo "Preparing installed system; retaining live packages until optional post-install maintenance."
 rm -f /etc/xdg/autostart/frameos-welcome.desktop /etc/xdg/autostart/frameos-install-mode.desktop /etc/xdg/autostart/frameos-safe-desktop.desktop
 rm -f /usr/share/applications/frameos-installer.desktop /usr/share/applications/frameos-welcome.desktop /usr/local/bin/frameos-install /usr/local/bin/frameos-welcome /usr/local/bin/frameos-safe-desktop
-rm -f /etc/casper.conf
-rm -rf /etc/casper.conf.d
-apt-get clean
+# Hide package-provided installer launchers without modifying the package database.
+for f in /usr/share/applications/*calamares*.desktop; do
+  [[ -f "$f" ]] || continue
+  install -d /etc/xdg/autostart
+  sed -i '/^Hidden=/d; /^NoDisplay=/d; /^\[Desktop Entry\]/a NoDisplay=true' "$f"
+done
+# Retain casper configuration and package hooks: boot without boot=casper is normal installed boot.
+echo "Target cleanup completed."
