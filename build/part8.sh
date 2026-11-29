@@ -28,12 +28,23 @@ if [[ ! -s "$cache/filesystem.squashfs" || ! -s "$cache/initrd" || ! -s "$cache/
   printf '#!/bin/sh\nexit 101\n' | sudo tee "$root/usr/sbin/policy-rc.d" >/dev/null
   sudo chmod 755 "$root/usr/sbin/policy-rc.d"
   inroot() { sudo chroot "$root" /usr/bin/env DEBIAN_FRONTEND=noninteractive "$@"; }
-  inroot apt-get update
+  apt_retry() {
+    local mirror
+    for mirror in https://archive.ubuntu.com/ubuntu https://mirrors.edge.kernel.org/ubuntu https://ftp.uni-stuttgart.de/ubuntu; do
+      sudo sed -i -E "s|https?://(archive.ubuntu.com/ubuntu|mirrors.edge.kernel.org/ubuntu|ftp.uni-stuttgart.de/ubuntu)|$mirror|g" "$root/etc/apt/sources.list"
+      echo "APT mirror: $mirror"
+      if inroot apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=30 -o APT::Update::Error-Mode=any update && inroot apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=30 "$@"; then
+        return 0
+      fi
+      sleep 5
+    done
+    return 100
+  }
   # Installed target carries both BIOS and EFI bootloader binaries, without writing host disks.
-  inroot apt-get install -y --no-install-recommends grub-pc-bin grub-efi-amd64-bin efibootmgr grub2-common cryptsetup-initramfs os-prober dosfstools e2fsprogs parted btrfs-progs
+  apt_retry install -y --no-install-recommends grub-pc-bin grub-efi-amd64-bin efibootmgr grub2-common cryptsetup-initramfs os-prober dosfstools e2fsprogs parted btrfs-progs
   sudo install -d "$root/etc/default/grub.d"
   printf 'GRUB_DISTRIBUTOR="FrameOS"\nGRUB_TIMEOUT=5\nGRUB_DISABLE_OS_PROBER=false\n' | sudo tee "$root/etc/default/grub.d/99-frameos.cfg" >/dev/null
-  inroot apt-get install -y calamares zenity mokutil sudo squashfs-tools util-linux xauth gamemode
+  apt_retry install -y calamares zenity mokutil sudo squashfs-tools util-linux xauth gamemode
   inroot test -x /usr/bin/calamares
   inroot /usr/bin/python3 -c 'import gi; gi.require_version("Gtk", "4.0"); from gi.repository import Gtk'
   sudo install -d "$root/etc/calamares" "$root/usr/share/calamares/branding"
@@ -69,6 +80,7 @@ EOF
   sudo cp "$kernel" "$cache/vmlinuz"
   sudo cp "$root/boot/initrd.img-$version" "$cache/initrd"
   inroot dpkg-query -W -f='${Package} ${Version}\n' > "$cache/filesystem.manifest"
+  sudo sed -i -E 's|https?://(mirrors.edge.kernel.org/ubuntu|ftp.uni-stuttgart.de/ubuntu)|https://archive.ubuntu.com/ubuntu|g' "$root/etc/apt/sources.list"
   inroot apt-get clean
   sudo rm -rf "$root/var/lib/apt/lists/"*
   sudo rm -f "$root/etc/resolv.conf"
@@ -82,7 +94,7 @@ EOF
 fi
 mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
 for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
-printf 'FrameOS 1.0 Part 8 Hotfix 3 AMD64\n' > "$iso/.disk/info"
+printf 'FrameOS 1.0 Part 8 Hotfix 3 (build retry) AMD64\n' > "$iso/.disk/info"
 cat > "$iso/boot/grub/grub.cfg" <<'EOF'
 set default=0
 set timeout=5
