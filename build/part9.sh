@@ -3,7 +3,7 @@ set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 base="$PWD/.build-cache/minimal"
 desktop="$PWD/.build-cache/desktop"
-cache="$PWD/.build-cache/part9-hotfix1"
+cache="$PWD/.build-cache/part9-hotfix2"
 root="$PWD/.installer-root"
 iso="$PWD/.installer-iso"
 dist="$PWD/dist"
@@ -53,6 +53,7 @@ if [[ ! -s "$cache/filesystem.squashfs" || ! -s "$cache/initrd" || ! -s "$cache/
   sudo test -s "$root/etc/calamares/modules/mount.conf"
   sudo test -s "$root/etc/calamares/modules/preflight.conf"
   sudo cp -a build/installer/branding/frameos "$root/usr/share/calamares/branding/"
+  sudo python3 build/window-icons.py "$root"
   sudo tee "$root/etc/dconf/db/local.d/30-frame-window-controls" >/dev/null <<'EOF'
 [org/gnome/desktop/wm/preferences]
 button-layout=':close,maximize,minimize'
@@ -108,7 +109,7 @@ EOF
 fi
 mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
 for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
-printf 'FrameOS 1.0 Part 9 Hotfix 1 AMD64\n' > "$iso/.disk/info"
+printf 'FrameOS 1.0 Part 9 Hotfix 2 AMD64\n' > "$iso/.disk/info"
 cat > "$iso/boot/grub/grub.cfg" <<'EOF'
 set default=0
 set timeout=5
@@ -122,7 +123,7 @@ menuentry "FrameOS recovery (text console)" {
 }
 EOF
 (cd "$iso" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
-out="$dist/FrameOS-1.0-part9-hotfix1-amd64.iso"
+out="$dist/FrameOS-1.0-part9-hotfix2-amd64.iso"
 grub-mkrescue -o "$out" "$iso" -- -volid FRAMEOS_1_0
 xorriso -indev "$out" -report_el_torito plain > "$dist/boot-report.txt" 2>&1
 grep -Eq 'El Torito boot img.*UEFI' "$dist/boot-report.txt"
