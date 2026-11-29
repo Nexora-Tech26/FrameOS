@@ -19,3 +19,15 @@ windowcontrols button.close, headerbar button.titlebutton.close { color: #d94e59
 windowcontrols button:hover, headerbar button.titlebutton:hover { background-color: alpha(currentColor,0.16); }
 windowcontrols button.close:hover, headerbar button.titlebutton.close:hover { color: white; background-color: #d94e59; }
 .sidebar, placessidebar, navigation-sidebar { background-color: #282b32; }
+
+/* Floating navigation surfaces, GTK3/GTK4. Keep nested rows unframed. */
+placessidebar, navigation-sidebar, .navigation-sidebar, .sidebar {
+  border-radius: 18px;
+  margin: 8px;
+  padding: 6px;
+  border: 1px solid alpha(currentColor,0.10);
+  background-color: mix(@theme_bg_color, @theme_fg_color, 0.055);
+  background-clip: padding-box;
+}
+placessidebar list, .sidebar list, navigation-sidebar list { background-color: transparent; }
+placessidebar row, .sidebar row, navigation-sidebar row, .navigation-sidebar row { border-radius: 10px; margin: 2px 3px; padding: 5px 8px; }
