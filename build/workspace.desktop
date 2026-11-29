@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Workspace
+Exec=/usr/local/bin/frameos-workspace
+Icon=preferences-system
+Categories=Settings;

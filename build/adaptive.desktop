@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Adaptive
+Exec=/usr/local/bin/frameos-adaptive
+Icon=preferences-system
+NoDisplay=true

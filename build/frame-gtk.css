@@ -10,3 +10,12 @@ headerbar { border-radius: 14px 14px 0 0; }
 headerbar button.titlebutton, windowcontrols button { border-radius: 999px; min-width: 24px; min-height: 24px; padding: 2px; margin: 0 3px; border: 1px solid alpha(currentColor,0.12); background-image: none; background-color: alpha(currentColor,0.09); box-shadow: none; transition: background-color 160ms ease; }
 headerbar button.titlebutton:hover, windowcontrols button:hover { background-color: alpha(currentColor,0.22); }
 headerbar button.titlebutton.close:hover, windowcontrols button.close:hover { background-color: #bf4656; color: white; }
+
+/* Connected window controls, scoped to GTK client-side decorations. */
+headerbar windowcontrols, headerbar .titlebutton { margin: 0; }
+windowcontrols { background-color: alpha(currentColor,0.08); border-radius: 999px; padding: 3px; }
+windowcontrols button, headerbar button.titlebutton { margin: 0; border: none; background-color: transparent; min-width: 28px; min-height: 28px; }
+windowcontrols button.close, headerbar button.titlebutton.close { color: #d94e59; }
+windowcontrols button:hover, headerbar button.titlebutton:hover { background-color: alpha(currentColor,0.16); }
+windowcontrols button.close:hover, headerbar button.titlebutton.close:hover { color: white; background-color: #d94e59; }
+.sidebar, placessidebar, navigation-sidebar { background-color: #282b32; }

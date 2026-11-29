@@ -4,7 +4,7 @@ welcomeExpandingLogo: false
 windowExpanding: normal
 windowSize: 960px,640px
 windowPlacement: center
-sidebar: qml
+sidebar: widget
 navigation: widget
 strings:
   productName: FrameOS

@@ -19,7 +19,8 @@ if [[ ! -s "$cache/filesystem.squashfs" ]]; then
   theme="$root/usr/share/themes/Frame-GTK-Dark/gnome-shell"
   test -s "$theme/gnome-shell.css"
   sudo cp -a "$theme/." "$root/usr/share/themes/Frame-Glass/gnome-shell/"
-  # Open Bar owns the panel; no additional panel background.
+  # FrameUI Shell overlay deliberately avoids panel and panelBox.
+  sudo tee -a "$root/usr/share/themes/Frame-Glass/gnome-shell/gnome-shell.css" < build/frame-shell-controls.css >/dev/null
   # Import Orchis GTK4 resources for libadwaita rather than applying isolated CSS rules.
   gtk="$root/usr/share/themes/Frame-GTK-Dark/gtk-4.0"
   test -s "$gtk/gtk.css"

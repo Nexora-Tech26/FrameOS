@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Theme Sync
+Exec=/usr/local/bin/frameos-theme-sync
+Icon=preferences-system
+NoDisplay=true
