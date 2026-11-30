@@ -1,4 +1,5 @@
-.popup-menu-content { border-radius: 18px; }
-.popup-menu-item { border-radius: 11px; }
-.quick-toggle, .quick-menu-toggle { border-radius: 16px; }
+/* Only transient Shell surfaces. Panel styling belongs to Open Bar. */
+.popup-menu-content { border-radius: 18px; padding: 8px; }
+.popup-menu-item { border-radius: 10px; }
+.quick-toggle, .quick-menu-toggle { border-radius: 14px; }
 .message { border-radius: 14px; }

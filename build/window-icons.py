@@ -14,10 +14,10 @@ for variant in ("Dark","Light"):
         rules=["/* FrameOS actual window icon assets */"]
         for action in names:
             selector=f"windowcontrols button.{action}, headerbar button.titlebutton.{action}, .titlebar button.titlebutton.{action}"
-            rules.append(f'{selector} {{ background-image: url("frame-controls/{action}.svg"); background-repeat: no-repeat; background-position: center; background-size: 14px 14px; }}')
+            rules.append(f'{selector} {{ background-image: url("frame-controls/{action}.svg"); background-repeat: no-repeat; background-position: center; background-size: 13px 13px; }}')
             rules.append(", ".join(x.strip()+" image" for x in selector.split(","))+" { opacity: 0; }")
         rules.append("windowcontrols button, headerbar button.titlebutton { background-color: transparent; }")
-        rules.append('windowcontrols, headerbar windowcontrols { background-color: #bfc2c9; border-radius: 999px; padding: 1px 2px; }')
+        rules.append('windowcontrols, headerbar windowcontrols { background-color: #c9cdd4; border-radius: 999px; padding: 2px 3px; }')
         rules.append('windowcontrols button.close:hover, headerbar button.titlebutton.close:hover { background-color: #e1b1b7; }')
         # GTK3 Orchis sometimes supplies its own titlebutton asset for each state.
         # Repeat selectors for hover and active to keep the new artwork.

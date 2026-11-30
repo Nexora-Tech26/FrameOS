@@ -10,12 +10,12 @@ class App(Adw.Application):
         w=Adw.ApplicationWindow(application=self,title="Mode",default_width=540,default_height=440)
         box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=16)
         for edge in ("top","bottom","start","end"): getattr(box,"set_margin_"+edge)(24)
-        box.append(Adw.HeaderBar())
+        header=Adw.HeaderBar()
         title=Gtk.Label(label="System Mode"); title.add_css_class("title-1"); box.append(title)
         self.status=Gtk.Label(wrap=True); box.append(self.status)
         for name,desc in [("Basic","Standard desktop"),("Touch","Full-width, fixed dock and larger controls"),("Play","Standard dock with gaming tools available")]:
             b=Gtk.Button(label=name+" — "+desc); b.connect("clicked",self.apply,name); box.append(b)
-        w.set_content(box); w.present()
+        root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(header);box.add_css_class("frame-content");root.append(box);w.set_content(root); w.present()
     def apply(self,button,name):
         try:
             schema_dir="/usr/share/gnome-shell/extensions/"+uuid+"/schemas"

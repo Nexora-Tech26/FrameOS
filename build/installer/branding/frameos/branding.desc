@@ -2,7 +2,7 @@ componentName: frameos
 welcomeStyleCalamares: false
 welcomeExpandingLogo: false
 windowExpanding: normal
-windowSize: 1040px,700px
+windowSize: 980px,640px
 windowPlacement: center
 sidebar: widget
 navigation: widget
@@ -22,9 +22,9 @@ images:
   productLogo: logo.svg
   productWelcome: logo.svg
 style:
-  SidebarBackground: "#292f3a"
+  SidebarBackground: "#252930"
   SidebarText: "#e6e8ed"
   SidebarTextCurrent: "#ffffff"
-  SidebarBackgroundCurrent: "#455c7e"
+  SidebarBackgroundCurrent: "#3b506b"
 slideshow: show.qml
 slideshowAPI: 2

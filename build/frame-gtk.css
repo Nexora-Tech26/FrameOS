@@ -1,45 +1,13 @@
-/* FrameUI: restrained rounded controls, dark navigation surfaces. */
-button { border-radius: 12px; }
-button.flat, button.image-button { border-radius: 12px; }
-entry, searchentry { border-radius: 12px; min-height: 34px; }
-.sidebar, placessidebar, navigation-sidebar { background-color: #24262b; color: #e6e8ed; }
-.sidebar row, placessidebar row, navigation-sidebar row { border-radius: 12px; margin: 3px 8px; padding: 6px 8px; min-height: 32px; }
-.sidebar row:selected, placessidebar row:selected, navigation-sidebar row:selected { background-color: #424650; color: #ffffff; }
-headerbar { border-radius: 14px 14px 0 0; }
-
-headerbar button.titlebutton, windowcontrols button { border-radius: 999px; min-width: 24px; min-height: 24px; padding: 2px; margin: 0 3px; border: 1px solid alpha(currentColor,0.12); background-image: none; background-color: alpha(currentColor,0.09); box-shadow: none; transition: background-color 160ms ease; }
-headerbar button.titlebutton:hover, windowcontrols button:hover { background-color: alpha(currentColor,0.22); }
-headerbar button.titlebutton.close:hover, windowcontrols button.close:hover { background-color: #bf4656; color: white; }
-
-/* Compact connected window controls, scoped to GTK CSD. */
-headerbar windowcontrols { margin: 0 8px 0 2px; padding: 1px 2px; border-radius: 999px; background-color: alpha(currentColor,0.09); }
-windowcontrols button, headerbar button.titlebutton {
-  margin: 0; padding: 0 3px; min-width: 20px; min-height: 20px;
-  border: none; border-radius: 999px; background-image: none; background-color: transparent; box-shadow: none;
-}
-windowcontrols button image, headerbar button.titlebutton image { -gtk-icon-size: 14px; }
-windowcontrols button.close, headerbar button.titlebutton.close { color: #d94e59; }
-windowcontrols button:hover, headerbar button.titlebutton:hover { background-color: alpha(currentColor,0.16); }
-windowcontrols button.close:hover, headerbar button.titlebutton.close:hover { color: white; background-color: #d94e59; }
-.sidebar, placessidebar, navigation-sidebar { background-color: #282b32; }
-
-/* Floating navigation surfaces, GTK3/GTK4. Keep nested rows unframed. */
-placessidebar, navigation-sidebar, .navigation-sidebar, .sidebar {
-  border-radius: 18px;
-  margin: 8px;
-  padding: 6px;
-  border: 1px solid alpha(currentColor,0.10);
-  background-color: mix(@theme_bg_color, @theme_fg_color, 0.055);
-  background-clip: padding-box;
-}
-placessidebar list, .sidebar list, navigation-sidebar list { background-color: transparent; }
-placessidebar row, .sidebar row, navigation-sidebar row, .navigation-sidebar row { border-radius: 10px; margin: 2px 3px; padding: 5px 8px; }
-
-/* FrameUI final: floating flat surfaces with restrained depth. */
-placessidebar, navigation-sidebar, .navigation-sidebar, .sidebar { margin: 10px; padding: 8px; border-radius: 20px; background-color: alpha(currentColor,0.055); border: 1px solid alpha(currentColor,0.10); box-shadow: 0 2px 6px alpha(black,0.12); }
-placessidebar row, navigation-sidebar row, .sidebar row { border-radius: 12px; margin: 3px; padding: 7px 9px; }
-placessidebar row:selected, navigation-sidebar row:selected, .sidebar row:selected { background-color: alpha(currentColor,0.14); box-shadow: 0 1px 3px alpha(black,0.14); }
-.content-view, .view.content-view, .frame-content { margin: 8px; padding: 8px; border-radius: 20px; background-color: alpha(currentColor,0.035); border: 1px solid alpha(currentColor,0.08); }
-.boxed-list { border-radius: 18px; box-shadow: 0 2px 6px alpha(black,0.10); }
-button:not(.flat):not(.image-button):not(.titlebutton) { border-radius: 12px; box-shadow: 0 1px 3px alpha(black,0.13); }
-button:active { box-shadow: none; }
+/* FrameUI 9.4 — single overlay. Orchis supplies all unmodified widget states. */
+button { border-radius: 10px; }
+entry, searchentry { border-radius: 10px; }
+placessidebar { margin: 8px 4px 8px 8px; padding: 5px; border-radius: 16px; background-color: alpha(currentColor,0.055); border: 1px solid alpha(currentColor,0.06); box-shadow: 0 2px 6px alpha(black,0.12); }
+placessidebar list { background-color: transparent; }
+placessidebar row { margin: 2px; padding: 4px 6px; border-radius: 9px; }
+placessidebar row:selected { background-color: alpha(currentColor,0.14); }
+.frame-content { margin: 8px; padding: 12px; border-radius: 16px; background-color: alpha(currentColor,0.045); border: 1px solid alpha(currentColor,0.07); box-shadow: 0 2px 5px alpha(black,0.10); }
+.frame-content .boxed-list { border-radius: 12px; }
+.frame-content button:not(.flat):not(.image-button) { padding: 7px 12px; box-shadow: 0 1px 2px alpha(black,0.17); }
+.frame-content button:active { box-shadow: none; }
+headerbar windowcontrols { margin: 0 9px 0 3px; padding: 2px 3px; border-radius: 20px; }
+windowcontrols button, headerbar button.titlebutton { padding: 0; margin: 0 1px; min-width: 22px; min-height: 22px; border: 0; box-shadow: none; border-radius: 12px; background-color: transparent; }

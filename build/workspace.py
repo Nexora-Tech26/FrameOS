@@ -19,7 +19,7 @@ class App(Adw.Application):
         w=Adw.ApplicationWindow(application=self,default_width=800,default_height=640)
         root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(Adw.HeaderBar())
         scroll=Gtk.ScrolledWindow(vexpand=True);root.append(scroll)
-        content=Adw.PreferencesPage();scroll.set_child(content)
+        content=Adw.PreferencesPage();content.add_css_class("frame-content");scroll.set_child(content)
         self.status=Gtk.Label(wrap=True);root.append(self.status)
         group=Adw.PreferencesGroup(title="Profiles",description="Apply a workflow profile to the current desktop.");content.add(group)
         for name in ("Work","Focus","Play","Balanced"):
