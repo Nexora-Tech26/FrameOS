@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 base="$PWD/.build-cache/minimal"
-ui="$PWD/.build-cache/frameui"
-cache="$PWD/.build-cache/desktop"
+ui="$PWD/.build-cache/native-ui"
+cache="$PWD/.build-cache/native-desktop"
 root="$PWD/.desktop-root"
 iso="$PWD/.desktop-iso"
 dist="$PWD/dist"
@@ -15,18 +15,6 @@ fi
 trap 'sudo rm -rf "$root" "$iso"' EXIT
 if [[ ! -s "$cache/filesystem.squashfs" ]]; then
   sudo unsquashfs -no-progress -d "$root" "$ui/filesystem.squashfs"
-  # Build full Shell theme on Orchis, not the incomplete Part 3 prototype.
-  theme="$root/usr/share/themes/Frame-GTK-Dark/gnome-shell"
-  test -s "$theme/gnome-shell.css"
-  sudo cp -a "$theme/." "$root/usr/share/themes/Frame-Glass/gnome-shell/"
-  # FrameUI Shell overlay deliberately avoids panel and panelBox.
-  sudo tee -a "$root/usr/share/themes/Frame-Glass/gnome-shell/gnome-shell.css" < build/frame-shell-controls.css >/dev/null
-  # Import Orchis GTK4 resources for libadwaita rather than applying isolated CSS rules.
-  gtk="$root/usr/share/themes/Frame-GTK-Dark/gtk-4.0"
-  test -s "$gtk/gtk.css"
-  sudo install -d "$root/etc/skel/.config/gtk-4.0"
-  sudo cp -a "$gtk/." "$root/etc/skel/.config/gtk-4.0/"
-  # FrameUI rules are already appended in Part 3.
   sudo python3 build/install-extensions.py "$root" "$dist/extensions-report.json"
   sudo chown "$(id -u):$(id -g)" "$dist/extensions-report.json"
   sudo chroot "$root" dconf update
@@ -48,7 +36,7 @@ Exec=/usr/local/bin/frameos-safe-desktop
 NoDisplay=true
 X-GNOME-Autostart-Phase=Initialization
 EOF
-  sudo chown -R root:root "$root/usr/share/gnome-shell/extensions" "$root/usr/share/themes" "$root/etc/skel/.config/gtk-4.0"
+  sudo chown -R root:root "$root/usr/share/gnome-shell/extensions"
   sudo du -sb "$root" | cut -f1 > "$cache/filesystem.size"
   sudo mksquashfs "$root" "$cache/filesystem.squashfs.tmp" -noappend -comp zstd -Xcompression-level 3 -b 256K -processors "$(nproc)" -no-progress
   sudo mv "$cache/filesystem.squashfs.tmp" "$cache/filesystem.squashfs"

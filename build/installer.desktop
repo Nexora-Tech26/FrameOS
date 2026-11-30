@@ -7,3 +7,5 @@ Exec=/usr/local/bin/frameos-install
 Icon=frameos-installer
 Terminal=false
 Categories=System;
+StartupNotify=true
+StartupWMClass=calamares

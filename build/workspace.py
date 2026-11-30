@@ -19,22 +19,18 @@ class App(Adw.Application):
         w=Adw.ApplicationWindow(application=self,default_width=800,default_height=640)
         root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(Adw.HeaderBar())
         scroll=Gtk.ScrolledWindow(vexpand=True);root.append(scroll)
-        content=Adw.PreferencesPage();content.add_css_class("frame-content");scroll.set_child(content)
+        content=Adw.PreferencesPage();scroll.set_child(content)
         self.status=Gtk.Label(wrap=True);root.append(self.status)
         group=Adw.PreferencesGroup(title="Profiles",description="Apply a workflow profile to the current desktop.");content.add(group)
         for name in ("Work","Focus","Play","Balanced"):
             row=Adw.ActionRow(title=name);b=Gtk.Button(label="Apply",valign=Gtk.Align.CENTER);b.connect("clicked",self.profile,name);row.add_suffix(b);group.add(row)
         group=Adw.PreferencesGroup(title="Theme Studio & Motion");content.add(group)
-        for label,sch,key in [("Animations","org.gnome.desktop.interface","enable-animations"),("Adaptive battery mode","org.gnome.desktop.interface",None),("Orchis Shell theme (experimental)","org.gnome.shell",None)]:
+        for label,sch,key in [("Animations","org.gnome.desktop.interface","enable-animations"),("Adaptive battery mode","org.gnome.desktop.interface",None)]:
             row=Adw.ActionRow(title=label);sw=Gtk.Switch(valign=Gtk.Align.CENTER);row.add_suffix(sw);group.add(row)
             if key:
                 settings(sch).bind(key,sw,"active",Gio.SettingsBindFlags.DEFAULT)
             elif label.startswith("Adaptive"):
                 sw.set_active(bool(self.data.get("adaptive")));sw.connect("notify::active",self.adaptive)
-            else:
-                uuid="user-theme@gnome-shell-extensions.gcampax.github.com"
-                sw.set_active(uuid in settings("org.gnome.shell").get_strv("enabled-extensions"))
-                sw.connect("notify::active",self.shelltheme,uuid)
         row=Adw.ActionRow(title="Appearance");combo=Gtk.DropDown.new_from_strings(["Dark","Light"]);combo.set_selected(0 if settings("org.gnome.desktop.interface").get_string("color-scheme")=="prefer-dark" else 1);combo.connect("notify::selected",self.theme);row.add_suffix(combo);group.add(row)
         group=Adw.PreferencesGroup(title="App Groups",description="Save a group of installed applications and launch them together.");content.add(group)
         self.name=Adw.EntryRow(title="Group name");group.add(self.name)
@@ -51,17 +47,9 @@ class App(Adw.Application):
         settings("org.gnome.desktop.interface").set_boolean("enable-animations",name!="Play")
         self.data["profile"]=name;save(self.data);self.status.set_text(name+" profile applied")
     def adaptive(self,sw,*a): self.data["adaptive"]=sw.get_active();save(self.data)
-    def shelltheme(self,sw,pspec,uuid):
-        s=settings("org.gnome.shell");ids=s.get_strv("enabled-extensions")
-        if sw.get_active() and uuid not in ids: ids.append(uuid)
-        elif not sw.get_active() and uuid in ids: ids.remove(uuid)
-        s.set_strv("enabled-extensions",ids)
-        schema=Gio.SettingsSchemaSource.new_from_directory("/usr/share/gnome-shell/extensions/"+uuid+"/schemas",Gio.SettingsSchemaSource.get_default(),False).lookup("org.gnome.shell.extensions.user-theme",False)
-        if schema: Gio.Settings.new_full(schema,None,None).set_string("name","Frame-Glass")
     def theme(self,combo,*a):
         dark=combo.get_selected()==0
-        s=settings("org.gnome.desktop.interface");s.set_string("color-scheme","prefer-dark" if dark else "prefer-light");s.set_string("gtk-theme","Frame-GTK-Dark" if dark else "Frame-GTK-Light")
-        subprocess.Popen(["/usr/local/bin/frameos-theme-sync"])
+        s=settings("org.gnome.desktop.interface");s.set_string("color-scheme","prefer-dark" if dark else "default")
     def save_group(self,*a):
         name=self.name.get_text().strip();ids=[id for ch,id in self.checks if ch.get_active()]
         if not name or not ids: self.status.set_text("Enter a name and choose apps.");return

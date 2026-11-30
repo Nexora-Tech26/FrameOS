@@ -26,16 +26,16 @@ jobs:
           key: frameos-resolute-base-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh') }}
       - uses: actions/cache@v4
         with:
-          path: .build-cache/frameui
-          key: frameos-resolute-ui-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh','build/part3-ui.sh','build/frame-gtk.css') }}
-      - name: Build Part 9 Hotfix 4
+          path: .build-cache/native-ui
+          key: frameos-resolute-native-ui-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh','build/part3-ui.sh','build/frame-gtk.css') }}
+      - name: Build Part 9 Hotfix 5
         run: |
-          for f in build/part9.sh build/launch-installer.sh build/cleanup-installed.sh build/installer-appearance.sh build/apply-installed-theme.sh; do bash -n "$f"; done
-          python3 -m py_compile build/modes.py build/install-extensions.py build/select-packs.py build/install-packs.py build/workspace.py build/adaptive.py build/theme-sync.py build/window-icons.py build/guard-unpack.py build/check-target.py
+          for f in build/part9.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
+          python3 -m py_compile build/modes.py build/install-extensions.py build/select-packs.py build/install-packs.py build/workspace.py build/adaptive.py build/guard-unpack.py build/check-target.py
           bash build/part9.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: FrameOS-part9-hotfix4
+          name: FrameOS-part9-hotfix5
           path: dist/
           compression-level: 0
           if-no-files-found: error

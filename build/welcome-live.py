@@ -19,10 +19,11 @@ class Welcome(Gtk.Application):
         window = Gtk.ApplicationWindow(application=self, title="Welcome to FrameOS")
         window.set_default_size(600, 390)
         window.set_resizable(False)
+        window.set_icon_name("org.frameos.LiveWelcome")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
         for side in ("top", "bottom", "start", "end"):
             getattr(box, "set_margin_" + side)(32)
-        logo = Gtk.Image.new_from_icon_name("frameos-installer")
+        logo = Gtk.Image.new_from_file("/usr/share/icons/hicolor/scalable/apps/org.frameos.LiveWelcome.svg")
         logo.set_pixel_size(72)
         box.append(logo)
         heading = Gtk.Label(label="Welcome to FrameOS")

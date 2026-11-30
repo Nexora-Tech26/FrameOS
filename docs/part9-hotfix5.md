@@ -1,0 +1,2 @@
+# Part 9 Hotfix 5
+Native Adwaita GTK and GNOME Shell, no Orchis installation or GTK4 user override. Keep Fluent, Bibata, Open Bar and Dash to Dock. Remove pre-installer appearance question and obsolete theme sync from ISO. Match GTK application IDs to desktop entries, install and validate hicolor icons, provide Calamares icon and startup class. Existing partitioning safeguards unchanged. Runtime verification required.

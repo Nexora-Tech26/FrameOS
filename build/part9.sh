@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 base="$PWD/.build-cache/minimal"
-desktop="$PWD/.build-cache/desktop"
-cache="$PWD/.build-cache/part9-hotfix4"
+desktop="$PWD/.build-cache/native-desktop"
+cache="$PWD/.build-cache/part9-hotfix5"
 root="$PWD/.installer-root"
 iso="$PWD/.installer-iso"
 dist="$PWD/dist"
@@ -53,14 +53,6 @@ if [[ ! -s "$cache/filesystem.squashfs" || ! -s "$cache/initrd" || ! -s "$cache/
   sudo test -s "$root/etc/calamares/modules/mount.conf"
   sudo test -s "$root/etc/calamares/modules/preflight.conf"
   sudo cp -a build/installer/branding/frameos "$root/usr/share/calamares/branding/"
-  sudo python3 build/window-icons.py "$root"
-  b="$root/usr/share/calamares/branding/frameos"
-  sudo cp "$b/stylesheet.qss" "$b/stylesheet.Dark.qss"
-  sudo cp "$b/branding.desc" "$b/branding.Dark.desc"
-  sudo install -m 0644 build/installer-light.qss "$b/stylesheet.Light.qss"
-  sudo sed -e 's/#252930/#e2e7ee/g' -e 's/#e6e8ed/#24354a/g' -e 's/#ffffff/#24354a/g' -e 's/#3b506b/#d4e3f6/g' "$b/branding.desc" | sudo tee "$b/branding.Light.desc" >/dev/null
-  sudo install -D -m 0755 build/installer-appearance.sh "$root/usr/local/lib/frameos/installer-appearance"
-  sudo install -D -m 0755 build/apply-installed-theme.sh "$root/usr/local/lib/frameos/apply-installed-theme"
   sudo install -d "$root/usr/share/icons/hicolor/scalable/apps"
   sudo install -m 0644 build/app-icons/*.svg "$root/usr/share/icons/hicolor/scalable/apps/"
 
@@ -75,13 +67,11 @@ EOF
   sudo install -D -m 0755 build/install-packs.py "$root/usr/local/bin/frameos-install-packs"
   sudo install -m 0644 build/packs.desktop "$root/usr/share/applications/frameos-packs.desktop"
   sudo install -D -m 0755 build/workspace.py "$root/usr/local/bin/frameos-workspace"
-  sudo install -m 0644 build/workspace.desktop "$root/usr/share/applications/frameos-workspace.desktop"
+  sudo install -m 0644 build/workspace.desktop "$root/usr/share/applications/org.frameos.Workspace.desktop"
   sudo install -D -m 0755 build/adaptive.py "$root/usr/local/bin/frameos-adaptive"
   sudo install -D -m 0644 build/adaptive.desktop "$root/etc/xdg/autostart/frameos-adaptive.desktop"
-  sudo install -D -m 0755 build/theme-sync.py "$root/usr/local/bin/frameos-theme-sync"
-  sudo install -D -m 0644 build/theme-sync.desktop "$root/etc/xdg/autostart/frameos-theme-sync.desktop"
   sudo install -D -m 0755 build/modes.py "$root/usr/local/bin/frameos-modes"
-  sudo install -m 0644 build/modes.desktop "$root/usr/share/applications/frameos-modes.desktop"
+  sudo install -m 0644 build/modes.desktop "$root/usr/share/applications/org.frameos.Modes.desktop"
   sudo install -d "$root/usr/local/bin" "$root/usr/share/applications" "$root/usr/share/icons/hicolor/scalable/apps"
   sudo install -m 0755 build/launch-installer.sh "$root/usr/local/bin/frameos-install"
   sudo install -m 0755 build/welcome-live.py "$root/usr/local/bin/frameos-welcome"
@@ -96,8 +86,25 @@ X-GNOME-Autostart-Delay=0
 NoDisplay=true
 EOF
   sudo install -m 0644 build/installer.desktop "$root/usr/share/applications/frameos-installer.desktop"
-  sudo install -m 0644 build/welcome.desktop "$root/usr/share/applications/frameos-welcome.desktop"
-  sudo install -m 0644 build/installer/branding/frameos/logo.svg "$root/usr/share/icons/hicolor/scalable/apps/frameos-installer.svg"
+  sudo install -m 0644 build/welcome.desktop "$root/usr/share/applications/org.frameos.LiveWelcome.desktop"
+  sudo install -m 0644 build/app-icons/frameos-installer.svg "$root/usr/share/icons/hicolor/scalable/apps/calamares.svg"
+  sudo install -m 0644 build/app-icons/frameos-welcome.svg "$root/usr/share/icons/hicolor/scalable/apps/org.frameos.LiveWelcome.svg"
+  # Also register icons in the active Fluent theme to avoid missing fallback icons.
+  for theme in "$root"/usr/share/icons/Fluent*; do
+    [[ -d "$theme" && -f "$theme/index.theme" ]] || continue
+    for icon in frameos-installer frameos-welcome org.frameos.LiveWelcome org.frameos.Workspace org.frameos.Modes frameos-packs calamares; do
+      src="$root/usr/share/icons/hicolor/scalable/apps/$icon.svg"
+      [[ -s "$src" ]] || exit 1
+      # hicolor is the standards-defined fallback, regardless of Fluent layout.
+      sudo test -s "$src"
+    done
+  done
+  inroot gtk-update-icon-cache -f -t /usr/share/icons/hicolor
+  for entry in frameos-installer org.frameos.LiveWelcome org.frameos.Workspace org.frameos.Modes frameos-packs; do
+    sudo test -s "$root/usr/share/applications/$entry.desktop"
+    icon=$(sudo sed -n 's/^Icon=//p' "$root/usr/share/applications/$entry.desktop")
+    sudo test -s "$root/usr/share/icons/hicolor/scalable/apps/$icon.svg"
+  done
   sudo rm -f "$root/usr/sbin/policy-rc.d"
   inroot update-initramfs -u -k all
   kernel=$(sudo find "$root/boot" -maxdepth 1 -name 'vmlinuz-*' | sort -V | tail -1)
@@ -119,7 +126,7 @@ EOF
 fi
 mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
 for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
-printf 'FrameOS 1.0 Part 9 Hotfix 4 AMD64\n' > "$iso/.disk/info"
+printf 'FrameOS 1.0 Part 9 Hotfix 5 AMD64\n' > "$iso/.disk/info"
 cat > "$iso/boot/grub/grub.cfg" <<'EOF'
 set default=0
 set timeout=5
@@ -133,7 +140,7 @@ menuentry "FrameOS recovery (text console)" {
 }
 EOF
 (cd "$iso" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
-out="$dist/FrameOS-1.0-part9-hotfix4-amd64.iso"
+out="$dist/FrameOS-1.0-part9-hotfix5-amd64.iso"
 grub-mkrescue -o "$out" "$iso" -- -volid FRAMEOS_1_0
 xorriso -indev "$out" -report_el_torito plain > "$dist/boot-report.txt" 2>&1
 grep -Eq 'El Torito boot img.*UEFI' "$dist/boot-report.txt"

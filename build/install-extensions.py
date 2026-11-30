@@ -9,7 +9,6 @@ extensions=[
 ('blur-my-shell@aunetx','Blur My Shell',False),
 ('desktop-cube@schneegans.github.com','Desktop Cube',False),
 ('clipboard-indicator@tudmotu.com','Clipboard Indicator',True),
-('user-theme@gnome-shell-extensions.gcampax.github.com','User Themes',True),
 ('just-perfection-desktop@just-perfection','Just Perfection',False),
 ('gsconnect@andyholmes.github.io','GSConnect',False),
 ('rounded-window-corners@fxgn','Rounded Window Corners Reborn',False),
@@ -79,8 +78,7 @@ bar={'bartype':"'Trilands'",'boxalpha':'0.0','bgalpha':'0.0','isalpha':'0.96','b
 settings={
 'dash-to-dock@micxgx.gmail.com':{'dock-position':"'BOTTOM'",'show-apps-at-top':'false','show-show-apps-button':'true','extend-height':'false','dash-max-icon-size':'40','dock-fixed':'true','autohide':'false','intellihide':'false','custom-theme-shrink':'true','show-trash':'false','show-mounts':'false'},
 'openbar@neuromorph':bar,
-'openbar@ddevel':bar,
-'user-theme@gnome-shell-extensions.gcampax.github.com':{'name':"'Frame-Glass'"}}
+'openbar@ddevel':bar}
 # Native GNOME panel, clock, notification center and Quick Settings remain untouched.
 lines=['[org/gnome/shell]','disable-user-extensions=false','enabled-extensions='+repr(enabled),'','[org/gnome/desktop/interface]','enable-animations=true','']
 for uuid,values in settings.items():
