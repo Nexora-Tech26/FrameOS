@@ -1,0 +1,2 @@
+# Part 9 Hotfix 3
+GTK soft-depth surfaces, right-hand window controls, distinct application icons, default compatible User Themes extension, Calamares Light/Dark pre-launch selection and target dconf defaults. Existing guarded partition and cleanup flow retained. Runtime visual/installation testing remains required. QSS uses borders for depth, not real drop shadows. Shell theme may interact with Open Bar; test in VM. Theme selector runs before Calamares and is not an in-wizard module.

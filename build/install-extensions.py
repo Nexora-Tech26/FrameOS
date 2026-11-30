@@ -9,7 +9,7 @@ extensions=[
 ('blur-my-shell@aunetx','Blur My Shell',False),
 ('desktop-cube@schneegans.github.com','Desktop Cube',False),
 ('clipboard-indicator@tudmotu.com','Clipboard Indicator',True),
-('user-theme@gnome-shell-extensions.gcampax.github.com','User Themes',False),
+('user-theme@gnome-shell-extensions.gcampax.github.com','User Themes',True),
 ('just-perfection-desktop@just-perfection','Just Perfection',False),
 ('gsconnect@andyholmes.github.io','GSConnect',False),
 ('rounded-window-corners@fxgn','Rounded Window Corners Reborn',False),

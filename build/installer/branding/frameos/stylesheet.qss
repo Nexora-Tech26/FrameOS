@@ -31,3 +31,15 @@ QLabel#productName { font-size: 24px; font-weight: 600; }
 QLabel#productDescription { font-size: 14px; }
 QPushButton { border: none; border-radius: 10px; min-height: 24px; }
 QPushButton:focus { border: 1px solid #a3b9f5; }
+
+QMainWindow, QDialog, QWidget#centralwidget { background: #1d222b; }
+#sidebarApp { background: #292f3a; border-radius: 20px; padding: 10px; margin: 8px; }
+QGroupBox, QAbstractItemView { background: #292f39; border: 1px solid #3c4656; border-radius: 18px; }
+QPushButton, QToolButton { background: #394453; border: 1px solid #566477; border-bottom: 2px solid #222a36; border-radius: 13px; padding: 10px 20px; }
+QPushButton:hover, QToolButton:hover { background: #46566b; }
+QPushButton:pressed, QToolButton:pressed { background: #303946; border-bottom: 1px solid #566477; }
+QPushButton:default { background: #a7c3ec; color: #172a44; border-color: #b6cef1; }
+QPushButton:disabled { background: #292f39; color: #858e9d; border-color: #3c4656; }
+QListView#products { background: #242a34; border-radius: 18px; padding: 12px; }
+QListView#products::item { border: 1px solid #414b5b; border-radius: 15px; background: #303845; padding: 14px; margin: 5px; min-height: 36px; }
+QListView#products::item:selected { background: #455c7e; border-color: #a7c3ec; }

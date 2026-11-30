@@ -34,3 +34,12 @@ placessidebar, navigation-sidebar, .navigation-sidebar, .sidebar {
 }
 placessidebar list, .sidebar list, navigation-sidebar list { background-color: transparent; }
 placessidebar row, .sidebar row, navigation-sidebar row, .navigation-sidebar row { border-radius: 10px; margin: 2px 3px; padding: 5px 8px; }
+
+/* FrameUI final: floating flat surfaces with restrained depth. */
+placessidebar, navigation-sidebar, .navigation-sidebar, .sidebar { margin: 10px; padding: 8px; border-radius: 20px; background-color: alpha(currentColor,0.055); border: 1px solid alpha(currentColor,0.10); box-shadow: 0 2px 6px alpha(black,0.12); }
+placessidebar row, navigation-sidebar row, .sidebar row { border-radius: 12px; margin: 3px; padding: 7px 9px; }
+placessidebar row:selected, navigation-sidebar row:selected, .sidebar row:selected { background-color: alpha(currentColor,0.14); box-shadow: 0 1px 3px alpha(black,0.14); }
+.content-view, .view.content-view, .frame-content { margin: 8px; padding: 8px; border-radius: 20px; background-color: alpha(currentColor,0.035); border: 1px solid alpha(currentColor,0.08); }
+.boxed-list { border-radius: 18px; box-shadow: 0 2px 6px alpha(black,0.10); }
+button:not(.flat):not(.image-button):not(.titlebutton) { border-radius: 12px; box-shadow: 0 1px 3px alpha(black,0.13); }
+button:active { box-shadow: none; }

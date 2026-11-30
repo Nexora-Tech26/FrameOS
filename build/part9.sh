@@ -3,7 +3,7 @@ set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 base="$PWD/.build-cache/minimal"
 desktop="$PWD/.build-cache/desktop"
-cache="$PWD/.build-cache/part9-hotfix2"
+cache="$PWD/.build-cache/part9-hotfix3"
 root="$PWD/.installer-root"
 iso="$PWD/.installer-iso"
 dist="$PWD/dist"
@@ -54,9 +54,19 @@ if [[ ! -s "$cache/filesystem.squashfs" || ! -s "$cache/initrd" || ! -s "$cache/
   sudo test -s "$root/etc/calamares/modules/preflight.conf"
   sudo cp -a build/installer/branding/frameos "$root/usr/share/calamares/branding/"
   sudo python3 build/window-icons.py "$root"
+  b="$root/usr/share/calamares/branding/frameos"
+  sudo cp "$b/stylesheet.qss" "$b/stylesheet.Dark.qss"
+  sudo cp "$b/branding.desc" "$b/branding.Dark.desc"
+  sudo install -m 0644 build/installer-light.qss "$b/stylesheet.Light.qss"
+  sudo sed -e 's/#292f3a/#dce4ef/g' -e 's/#e6e8ed/#24354a/g' -e 's/#ffffff/#24354a/g' -e 's/#455c7e/#c1d5ef/g' "$b/branding.desc" | sudo tee "$b/branding.Light.desc" >/dev/null
+  sudo install -D -m 0755 build/installer-appearance.sh "$root/usr/local/lib/frameos/installer-appearance"
+  sudo install -D -m 0755 build/apply-installed-theme.sh "$root/usr/local/lib/frameos/apply-installed-theme"
+  sudo install -d "$root/usr/share/icons/hicolor/scalable/apps"
+  sudo install -m 0644 build/app-icons/*.svg "$root/usr/share/icons/hicolor/scalable/apps/"
+
   sudo tee "$root/etc/dconf/db/local.d/30-frame-window-controls" >/dev/null <<'EOF'
 [org/gnome/desktop/wm/preferences]
-button-layout=':close,maximize,minimize'
+button-layout=':minimize,maximize,close'
 EOF
   inroot dconf update
   sudo install -D -m 0755 build/cleanup-installed.sh "$root/usr/local/lib/frameos/cleanup-installed.sh"
@@ -109,7 +119,7 @@ EOF
 fi
 mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
 for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
-printf 'FrameOS 1.0 Part 9 Hotfix 2 AMD64\n' > "$iso/.disk/info"
+printf 'FrameOS 1.0 Part 9 Hotfix 3 AMD64\n' > "$iso/.disk/info"
 cat > "$iso/boot/grub/grub.cfg" <<'EOF'
 set default=0
 set timeout=5
@@ -123,7 +133,7 @@ menuentry "FrameOS recovery (text console)" {
 }
 EOF
 (cd "$iso" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
-out="$dist/FrameOS-1.0-part9-hotfix2-amd64.iso"
+out="$dist/FrameOS-1.0-part9-hotfix3-amd64.iso"
 grub-mkrescue -o "$out" "$iso" -- -volid FRAMEOS_1_0
 xorriso -indev "$out" -report_el_torito plain > "$dist/boot-report.txt" 2>&1
 grep -Eq 'El Torito boot img.*UEFI' "$dist/boot-report.txt"

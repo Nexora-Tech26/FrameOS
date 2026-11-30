@@ -2,5 +2,5 @@
 Type=Application
 Name=Workspace
 Exec=/usr/local/bin/frameos-workspace
-Icon=preferences-system
+Icon=org.frameos.Workspace
 Categories=Settings;
