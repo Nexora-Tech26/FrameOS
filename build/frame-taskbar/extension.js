@@ -6,8 +6,8 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
-import {Activity} from './activity.js';
-import {SystemControls} from './system.js';
+
+
 import {showPanel,hidePanel,appear,resetMotion} from './motion.js';
 export default class FrameTaskbar extends Extension {
  enable() {
@@ -17,19 +17,19 @@ export default class FrameTaskbar extends Extension {
    try {
      this._apps=Shell.AppSystem.get_default(); this._favorites=AppFavorites.getAppFavorites();
      this._bar=new St.BoxLayout({style_class:'frame-taskbar',reactive:true});
-     this._start=new St.Button({style_class:'frame-start-button',accessible_name:'Start',can_focus:true,child:new St.Icon({gicon:Gio.icon_new_for_string(this.path+'/logo.svg'),icon_size:28})});
+     this._start=new St.Button({style_class:'frame-start-button',accessible_name:'Start',can_focus:true,child:new St.Icon({gicon:new Gio.FileIcon({file:Gio.File.new_for_path(this.path+'/logo.svg')}),icon_size:28})});
      this._start.connect('clicked',()=>this._toggle());
      this._bar.add_child(this._start);
      this._bar.add_child(new St.Widget({style_class:'frame-divider'}));
      this._list=new St.BoxLayout({style_class:'frame-app-list',x_expand:true});
      this._bar.add_child(this._list);
-     this._activity=new Activity();
-     this._bar.add_child(this._activity.actor);
+
      const timerButton=new St.Button({style_class:'frame-app-button',accessible_name:'Activity and timers',can_focus:true,child:new St.Icon({icon_name:'alarm-symbolic',icon_size:18})});
-     timerButton.connect('clicked',()=>{this._hide();this._system?.hide();this._activity.toggle();});
+     timerButton.connect('clicked',()=>{this._hide();this._system?.hide();this._activity?.toggle();});
+     timerButton.visible=false;
      this._bar.add_child(timerButton);
      this._clock=new St.Button({style_class:'frame-clock',can_focus:true,accessible_name:'Calendar and notifications'});
-     this._clock.connect('clicked',()=>{this._hide();this._system?.hide();this._activity.hide();Main.panel.statusArea.dateMenu.menu.toggle();});
+     this._clock.connect('clicked',()=>{this._hide();this._system?.hide();this._activity?.hide();Main.panel.statusArea.dateMenu.menu.toggle();});
      this._system=new SystemControls(()=>{this._hide();this._activity.hide();Main.panel.statusArea.dateMenu.menu.close();});
      this._bar.add_child(this._system.actor);
      this._bar.add_child(this._clock);
@@ -46,7 +46,7 @@ export default class FrameTaskbar extends Extension {
      this._menu.add_child(this._section);
      const scroll=new St.ScrollView({style_class:'frame-scroll',overlay_scrollbars:true});
      this._results=new St.BoxLayout({vertical:true});
-     scroll.set_child(this._results);this._menu.add_child(scroll);
+     scroll.add_child(this._results);this._menu.add_child(scroll);
      const footer=new St.BoxLayout({style_class:'frame-footer'});
      const all=new St.Button({label:'All apps',style_class:'frame-action',can_focus:true});
      all.connect('clicked',()=>{this._all=!this._all;this._renderMenu();});
@@ -65,6 +65,21 @@ export default class FrameTaskbar extends Extension {
      this._watch(Main.overview,'showing',()=>{this._hide();this._system?.hide();this._activity?.hide();});
      this._tick();this._timer=GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,15,()=>{this._tick();return GLib.SOURCE_CONTINUE;});
      this._applyLayout();
+     // Optional modules must never prevent Start or the taskbar from loading.
+     this._generation=(this._generation??0)+1;
+     const generation=this._generation;
+     import('./activity.js').then(({Activity})=>{
+       if(this._generation!==generation||!this._bar)return;
+       this._activity=new Activity();
+       this._bar.insert_child_at_index(this._activity.actor,3);
+       timerButton.visible=true;this._position();
+     }).catch(e=>console.error('Frame Activity unavailable: '+e.stack));
+     import('./system.js').then(({SystemControls})=>{
+       if(this._generation!==generation||!this._bar)return;
+       this._system=new SystemControls(()=>{this._hide();this._activity?.hide();Main.panel.statusArea.dateMenu.menu.close();});
+       this._bar.insert_child_below(this._system.actor,this._clock);
+       this._nativeSettings.hide();this._position();
+     }).catch(e=>console.error('Frame Control Center unavailable: '+e.stack));
      // Keep the native top panel available during preview: its menu anchors remain functional.
    } catch(e){this.disable();throw e;}
  }
@@ -74,7 +89,7 @@ export default class FrameTaskbar extends Extension {
    const touch=this._layout==='touch';
    for(const cls of ['frame-layout-frame','frame-layout-classic','frame-layout-touch'])this._bar.remove_style_class_name(cls);
    this._bar.add_style_class_name('frame-layout-'+(touch?'touch':this._layout==='classic'?'classic':'frame'));
-   this._list.set_x_align(touch?Clutter.ActorAlign.CENTER:Clutter.ActorAlign.FILL);
+   this._list.x_align=(touch?Clutter.ActorAlign.CENTER:Clutter.ActorAlign.FILL);
    this._launchpad.visible=touch;
    this._position();this._renderApps();appear(this._bar);
  }
@@ -112,5 +127,5 @@ export default class FrameTaskbar extends Extension {
  }
  _toggle(){if(this._open){this._hide();return;}this._system?.hide();this._activity?.hide();this._all=false;this._search.set_text('');this._renderMenu();this._open=true;showPanel(this._menu,this._search);}
  _hide(){this._open=false;hidePanel(this._menu);}
- disable(){this._system?.destroy();this._system=null;this._activity?.destroy();this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
+ disable(){this._generation=(this._generation??0)+1;this._system?.destroy();this._system=null;this._activity?.destroy();this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
 }

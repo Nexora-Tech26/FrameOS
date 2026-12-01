@@ -3,6 +3,7 @@ import json, pathlib, os, subprocess, gi
 gi.require_version("Gtk","4.0")
 gi.require_version("Adw","1")
 from gi.repository import Gtk, Adw, Gio, GLib
+from frameui import setup, shell
 P=pathlib.Path(GLib.get_user_config_dir())/"frameos"/"workspace.json"
 def load():
     try: return json.loads(P.read_text())
@@ -15,10 +16,11 @@ class App(Adw.Application):
     def __init__(self): super().__init__(application_id="org.frameos.Workspace")
     def do_activate(self):
         if self.get_active_window(): self.get_active_window().present();return
+        setup('Workspace','org.frameos.Workspace')
         self.data=load()
-        w=Adw.ApplicationWindow(application=self,default_width=800,default_height=640)
-        root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(Adw.HeaderBar())
-        scroll=Gtk.ScrolledWindow(vexpand=True);root.append(scroll)
+        w=Adw.ApplicationWindow(application=self,title='Workspace',default_width=900,default_height=640)
+        root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);header=Adw.HeaderBar();header.set_title_widget(Gtk.Label(label='Workspace'));root.append(header)
+        scroll=Gtk.ScrolledWindow(vexpand=True);root.append(shell('Workspace',scroll))
         content=Adw.PreferencesPage();scroll.set_child(content)
         self.status=Gtk.Label(wrap=True);root.append(self.status)
         group=Adw.PreferencesGroup(title="Profiles",description="Apply a workflow profile to the current desktop.");content.add(group)

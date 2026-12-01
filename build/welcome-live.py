@@ -5,6 +5,7 @@ import subprocess
 import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gio, GLib
+from frameui import setup, bubble
 
 if "boot=casper" not in open("/proc/cmdline").read().split():
     raise SystemExit(0)
@@ -16,6 +17,7 @@ class Welcome(Gtk.Application):
         if self.get_active_window():
             self.get_active_window().present()
             return
+        setup('Welcome to FrameOS','org.frameos.LiveWelcome')
         window = Gtk.ApplicationWindow(application=self, title="Welcome to FrameOS")
         window.set_default_size(600, 390)
         window.set_resizable(False)
@@ -57,7 +59,7 @@ class Welcome(Gtk.Application):
             button.set_child(row)
             button.connect("clicked", self.choose, window, install)
             box.append(button)
-        window.set_child(box)
+        window.set_child(bubble(box))
         window.present()
     def choose(self, button, window, install):
         if not install:

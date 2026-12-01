@@ -1,0 +1,27 @@
+import gi
+gi.require_version("Gtk","4.0")
+from gi.repository import Gtk,Gdk,GLib
+def setup(name,app_id):
+ GLib.set_application_name(name)
+ GLib.set_prgname(app_id)
+ display=Gdk.Display.get_default()
+ if display:
+  provider=Gtk.CssProvider()
+  provider.load_from_data(b"""
+.frame-root {padding:10px;}
+.frame-sidebar,.frame-content {background-color:alpha(currentColor,0.055);border-radius:18px;padding:14px;box-shadow:0 2px 6px alpha(black,0.12);}
+.frame-sidebar button,.frame-content button {border-radius:11px;}
+.frame-sidebar {min-width:145px;}
+.frame-caption {font-weight:bold;font-size:17px;}
+""")
+  Gtk.StyleContext.add_provider_for_display(display,provider,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+def bubble(child,kind="frame-content"):
+ box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=10);box.add_css_class(kind);box.append(child);return box
+def shell(name,content):
+ root=Gtk.Box(spacing=10);root.add_css_class("frame-root")
+ sidebar=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12)
+ title=Gtk.Label(label=name,xalign=0);title.add_css_class("frame-caption");sidebar.append(title)
+ icon=Gtk.Image.new_from_icon_name("preferences-system-symbolic");icon.set_pixel_size(36);sidebar.append(icon)
+ sidebar.append(Gtk.Label(label="FrameOS",xalign=0))
+ root.append(bubble(sidebar,"frame-sidebar"))
+ body=bubble(content);body.set_hexpand(True);body.set_vexpand(True);root.append(body);return root
