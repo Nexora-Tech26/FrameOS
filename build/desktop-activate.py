@@ -13,7 +13,7 @@ def state(uuid):
 def apply(ids):
  s=Gio.Settings.new('org.gnome.shell')
  s.set_boolean('disable-user-extensions',False)
- if 'disabled-extensions' in s.list_keys():s.set_strv('disabled-extensions',[x for x in s.get_strv('disabled-extensions') if x not in ids])
+ if 'disabled-extensions' in s.list_keys():s.set_strv('disabled-extensions',list(set(s.get_strv('disabled-extensions'))-set(ids)|((BARS|{DOCK,UUID})-set(ids))))
  if not s.set_strv('enabled-extensions',list(dict.fromkeys(ids))):raise RuntimeError('settings rejected')
  Gio.Settings.sync()
 def select(name):

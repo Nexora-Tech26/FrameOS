@@ -29,6 +29,7 @@ class Studio(Adw.Application):
    row=Adw.ActionRow(title=label);b=Gtk.Button(label='Apply',valign=Gtk.Align.CENTER);b.connect('clicked',self.layout,key);row.add_suffix(b);g.add(row)
   g=Adw.PreferencesGroup(title='Motion and effects');page.add(g)
   row=Adw.ActionRow(title='System animations');sw=Gtk.Switch(valign=Gtk.Align.CENTER);self.s.bind('enable-animations',sw,'active',Gio.SettingsBindFlags.DEFAULT);row.add_suffix(sw);g.add(row)
+  row=Adw.ActionRow(title='Glass blur (experimental)',subtitle='Enable background blur. Disable if your GPU or VM is unstable.');blur=Gtk.Switch(valign=Gtk.Align.CENTER);Gio.Settings.new('org.frameos.desktop').bind('glass-blur',blur,'active',Gio.SettingsBindFlags.DEFAULT);row.add_suffix(blur);g.add(row)
   row=Adw.ActionRow(title='Jelly / wobbly windows',subtitle='Not enabled: requires a compatible GNOME 50 effect extension.');g.add(row)
   w.set_content(root);w.present()
  def mode(self,b,mode):
