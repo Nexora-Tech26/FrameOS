@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Desktop Layout
+Exec=/usr/local/bin/frameos-layout-preview
+Icon=org.frameos.Modes
+Terminal=false
+Categories=Settings;

@@ -1,0 +1,18 @@
+.frame-taskbar {background-color:rgba(35,40,49,0.97);border-radius:16px;padding:4px 12px;spacing:10px;box-shadow:0 3px 9px rgba(0,0,0,0.25);color:#f3f5f8;}
+.frame-start-button,.frame-app-button,.frame-clock,.frame-action {border-radius:10px;padding:5px 8px;color:#f3f5f8;}
+.frame-start-button:hover,.frame-app-button:hover,.frame-clock:hover,.frame-action:hover,.frame-app-button:checked {background-color:#465364;}
+.frame-divider {width:1px;background-color:#59616d;margin:8px 0;}
+.frame-app-list {spacing:4px;}
+.frame-app-item {spacing:1px;}
+.frame-indicator {height:2px;background-color:#9bbbe5;border-radius:2px;margin:0 13px;}
+.frame-indicator.empty {background-color:transparent;}
+.frame-start-menu {background-color:#252a33;border-radius:18px;padding:18px;spacing:12px;color:#edf2f8;box-shadow:0 5px 16px rgba(0,0,0,0.35);}
+.frame-heading {font-size:22px;font-weight:bold;}
+.frame-section {color:#b4c0d0;font-size:12px;}
+.frame-search {background-color:#363d49;border-radius:12px;padding:10px;color:#edf2f8;}
+.frame-scroll {padding:2px;}
+.frame-menu-button {border-radius:10px;padding:8px;}
+.frame-menu-button:hover,.frame-menu-button:focus {background-color:#414f63;}
+.frame-menu-row {spacing:12px;}
+.frame-footer {spacing:10px;}
+.frame-action {background-color:#363d49;}

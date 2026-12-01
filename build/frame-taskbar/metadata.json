@@ -1,0 +1,9 @@
+{
+  "uuid": "frame-taskbar@frameos",
+  "name": "Frame Taskbar",
+  "description": "Optional FrameOS taskbar and application launcher preview",
+  "shell-version": [
+    "50"
+  ],
+  "version": 1
+}

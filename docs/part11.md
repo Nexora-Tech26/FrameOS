@@ -1,0 +1,2 @@
+# Part 10 + 11 preview
+Optional GJS taskbar and Start launcher. Open Desktop Layout to enable. Existing GNOME top panel is intentionally retained until Part 13, so native menus remain anchored. Application search only; no file search, recent files, global Super shortcut or pin editing yet. Existing GNOME favorites are read. Primary monitor only. No Activity Bar until Part 12. Restore previous extensions with Desktop Layout. No runtime screenshots or VM verification yet.

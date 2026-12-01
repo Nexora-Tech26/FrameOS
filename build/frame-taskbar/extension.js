@@ -1,0 +1,88 @@
+import St from 'gi://St';
+import Clutter from 'gi://Clutter';
+import Shell from 'gi://Shell';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+export default class FrameTaskbar extends Extension {
+ enable() {
+   this._signals=[]; this._open=false;
+   try {
+     this._apps=Shell.AppSystem.get_default(); this._favorites=AppFavorites.getAppFavorites();
+     this._bar=new St.BoxLayout({style_class:'frame-taskbar',reactive:true});
+     this._start=new St.Button({style_class:'frame-start-button',accessible_name:'Start',can_focus:true,child:new St.Icon({gicon:Gio.icon_new_for_string(this.path+'/logo.svg'),icon_size:28})});
+     this._start.connect('clicked',()=>this._toggle());
+     this._bar.add_child(this._start);
+     this._bar.add_child(new St.Widget({style_class:'frame-divider'}));
+     this._list=new St.BoxLayout({style_class:'frame-app-list',x_expand:true});
+     this._bar.add_child(this._list);
+     this._clock=new St.Button({style_class:'frame-clock',can_focus:true,accessible_name:'Calendar and notifications'});
+     this._clock.connect('clicked',()=>Main.panel.statusArea.dateMenu.menu.toggle());
+     this._bar.add_child(this._clock);
+     this._settings=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:'Quick settings',child:new St.Icon({icon_name:'emblem-system-symbolic',icon_size:22})});
+     this._settings.connect('clicked',()=>Main.panel.statusArea.quickSettings.menu.toggle());
+     this._bar.add_child(this._settings);
+     Main.layoutManager.addChrome(this._bar,{affectsStruts:true,trackFullscreen:true});
+     this._menu=new St.BoxLayout({vertical:true,style_class:'frame-start-menu',reactive:true,visible:false});
+     this._menu.add_child(new St.Label({text:'Start',style_class:'frame-heading'}));
+     this._search=new St.Entry({hint_text:'Search applications…',can_focus:true,style_class:'frame-search'});
+     this._menu.add_child(this._search);
+     this._section=new St.Label({text:'Pinned applications',style_class:'frame-section'});
+     this._menu.add_child(this._section);
+     const scroll=new St.ScrollView({style_class:'frame-scroll',overlay_scrollbars:true});
+     this._results=new St.BoxLayout({vertical:true});
+     scroll.set_child(this._results);this._menu.add_child(scroll);
+     const footer=new St.BoxLayout({style_class:'frame-footer'});
+     const all=new St.Button({label:'All apps',style_class:'frame-action',can_focus:true});
+     all.connect('clicked',()=>{this._all=!this._all;this._renderMenu();});
+     footer.add_child(all);
+     const overview=new St.Button({label:'Overview',style_class:'frame-action',can_focus:true});
+     overview.connect('clicked',()=>{this._hide();Main.overview.show();});
+     footer.add_child(overview);this._menu.add_child(footer);
+     Main.layoutManager.addChrome(this._menu,{affectsStruts:false,trackFullscreen:true});
+     this._watch(this._search.clutter_text,'text-changed',()=>this._renderMenu());
+     this._watch(this._menu,'key-press-event',(_a,e)=>{if(e.get_key_symbol()===Clutter.KEY_Escape){this._hide();return Clutter.EVENT_STOP;}return Clutter.EVENT_PROPAGATE;});
+     this._watch(this._apps,'app-state-changed',()=>this._renderApps());
+     this._watch(this._apps,'installed-changed',()=>{this._renderApps();if(this._open)this._renderMenu();});
+     this._watch(this._favorites,'changed',()=>{this._renderApps();if(this._open)this._renderMenu();});
+     this._watch(global.display,'notify::focus-window',()=>this._renderApps());
+     this._watch(Main.layoutManager,'monitors-changed',()=>this._position());
+     this._watch(Main.overview,'showing',()=>this._hide());
+     this._tick();this._timer=GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,15,()=>{this._tick();return GLib.SOURCE_CONTINUE;});
+     this._position();this._renderApps();
+     // Keep the native top panel available during preview: its menu anchors remain functional.
+   } catch(e){this.disable();throw e;}
+ }
+ _watch(o,s,f){this._signals.push([o,o.connect(s,f)]);}
+ _tick(){this._clock.label=GLib.DateTime.new_now_local().format('%H:%M');}
+ _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;const w=Math.max(200,m.width-24);this._bar.set_size(w,52);this._bar.set_position(m.x+12,m.y+m.height-64);const mw=Math.min(390,w);const mh=Math.min(470,m.height-100);this._menu.set_size(mw,mh);this._menu.set_position(m.x+12,m.y+m.height-76-mh);}
+ _renderApps(){
+   this._list.destroy_all_children();
+   const apps=[...this._favorites.getFavorites(),...this._apps.get_running()];const ids=new Set();
+   const focus=global.display.focus_window;const active=focus?Shell.WindowTracker.get_default().get_window_app(focus):null;
+   for(const app of apps){const id=app.get_id();if(ids.has(id))continue;ids.add(id);if(ids.size>18)break;
+     const item=new St.BoxLayout({vertical:true,style_class:'frame-app-item'});
+     const b=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:app.get_name(),child:app.create_icon_texture(28)});
+     if(active?.get_id()===id)b.add_style_pseudo_class('checked');
+     b.connect('clicked',()=>{this._hide();const windows=app.get_windows().filter(w=>!w.skip_taskbar);if(active?.get_id()===id&&windows.length===1)windows[0].minimize();else app.activate();});
+     item.add_child(b);item.add_child(new St.Widget({style_class:app.get_windows().length?'frame-indicator':'frame-indicator empty'}));this._list.add_child(item);
+   }
+ }
+ _renderMenu(){
+   this._results.destroy_all_children();
+   const q=this._search.get_text().trim().toLocaleLowerCase();
+   this._section.text=q?'Search results':this._all?'All applications':'Pinned applications';
+   const apps=(q||this._all?this._apps.get_installed().filter(i=>i.should_show()).map(i=>this._apps.lookup_app(i.get_id())).filter(Boolean):this._favorites.getFavorites());
+   const sorted=(q||this._all)?apps.sort((a,b)=>a.get_name().localeCompare(b.get_name())):apps;
+   let count=0;for(const app of sorted){if(q&&!app.get_name().toLocaleLowerCase().includes(q)&&!app.get_id().toLowerCase().includes(q))continue;if(++count>150)break;
+     const row=new St.BoxLayout({style_class:'frame-menu-row'});row.add_child(app.create_icon_texture(30));row.add_child(new St.Label({text:app.get_name(),y_align:Clutter.ActorAlign.CENTER,x_expand:true}));
+     const b=new St.Button({child:row,style_class:'frame-menu-button',can_focus:true,accessible_name:app.get_name()});b.connect('clicked',()=>{this._hide();app.activate();});this._results.add_child(b);
+   }
+   if(!count)this._results.add_child(new St.Label({text:'No applications found',style_class:'frame-section'}));
+ }
+ _toggle(){if(this._open){this._hide();return;}this._all=false;this._search.set_text('');this._renderMenu();this._open=true;this._menu.show();this._search.grab_key_focus();}
+ _hide(){this._open=false;this._menu?.hide();}
+ disable(){if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
+}
