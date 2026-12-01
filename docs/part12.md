@@ -1,0 +1,2 @@
+# Frame Activity preview
+MPRIS session-bus discovery, real playback metadata, previous/play-pause/next, monotonic 1/5/25-minute timers, completion notification. Idle capsule hidden; timer icon opens controls. Timer is session-only. Media selection prefers playing players. No generic download, file-copy or install progress until producers expose real data. The capsule is between app list and system controls, not guaranteed mathematically centered. Existing top panel remains. Syntax check in CI; runtime and screenshots not verified.

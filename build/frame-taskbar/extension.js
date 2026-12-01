@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Activity} from './activity.js';
 export default class FrameTaskbar extends Extension {
  enable() {
    this._signals=[]; this._open=false;
@@ -18,6 +19,11 @@ export default class FrameTaskbar extends Extension {
      this._bar.add_child(new St.Widget({style_class:'frame-divider'}));
      this._list=new St.BoxLayout({style_class:'frame-app-list',x_expand:true});
      this._bar.add_child(this._list);
+     this._activity=new Activity();
+     this._bar.add_child(this._activity.actor);
+     const timerButton=new St.Button({style_class:'frame-app-button',accessible_name:'Activity and timers',can_focus:true,child:new St.Icon({icon_name:'alarm-symbolic',icon_size:18})});
+     timerButton.connect('clicked',()=>{this._hide();this._activity.toggle();});
+     this._bar.add_child(timerButton);
      this._clock=new St.Button({style_class:'frame-clock',can_focus:true,accessible_name:'Calendar and notifications'});
      this._clock.connect('clicked',()=>Main.panel.statusArea.dateMenu.menu.toggle());
      this._bar.add_child(this._clock);
@@ -57,12 +63,12 @@ export default class FrameTaskbar extends Extension {
  }
  _watch(o,s,f){this._signals.push([o,o.connect(s,f)]);}
  _tick(){this._clock.label=GLib.DateTime.new_now_local().format('%H:%M');}
- _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;const w=Math.max(200,m.width-24);this._bar.set_size(w,52);this._bar.set_position(m.x+12,m.y+m.height-64);const mw=Math.min(390,w);const mh=Math.min(470,m.height-100);this._menu.set_size(mw,mh);this._menu.set_position(m.x+12,m.y+m.height-76-mh);}
+ _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;this._activity?.position(m);const w=Math.max(200,m.width-24);this._bar.set_size(w,52);this._bar.set_position(m.x+12,m.y+m.height-64);const mw=Math.min(390,w);const mh=Math.min(470,m.height-100);this._menu.set_size(mw,mh);this._menu.set_position(m.x+12,m.y+m.height-76-mh);}
  _renderApps(){
    this._list.destroy_all_children();
    const apps=[...this._favorites.getFavorites(),...this._apps.get_running()];const ids=new Set();
    const focus=global.display.focus_window;const active=focus?Shell.WindowTracker.get_default().get_window_app(focus):null;
-   for(const app of apps){const id=app.get_id();if(ids.has(id))continue;ids.add(id);if(ids.size>18)break;
+   for(const app of apps){const id=app.get_id();if(ids.has(id))continue;ids.add(id);if(ids.size>Math.max(3,Math.min(14,Math.floor(((Main.layoutManager.primaryMonitor?.width??1024)-460)/48))))break;
      const item=new St.BoxLayout({vertical:true,style_class:'frame-app-item'});
      const b=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:app.get_name(),child:app.create_icon_texture(28)});
      if(active?.get_id()===id)b.add_style_pseudo_class('checked');
@@ -82,7 +88,7 @@ export default class FrameTaskbar extends Extension {
    }
    if(!count)this._results.add_child(new St.Label({text:'No applications found',style_class:'frame-section'}));
  }
- _toggle(){if(this._open){this._hide();return;}this._all=false;this._search.set_text('');this._renderMenu();this._open=true;this._menu.show();this._search.grab_key_focus();}
+ _toggle(){if(this._open){this._hide();return;}this._activity?.hide();this._all=false;this._search.set_text('');this._renderMenu();this._open=true;this._menu.show();this._search.grab_key_focus();}
  _hide(){this._open=false;this._menu?.hide();}
- disable(){if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
+ disable(){this._activity?.destroy();this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
 }

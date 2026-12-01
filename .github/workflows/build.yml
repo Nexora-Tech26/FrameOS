@@ -28,16 +28,17 @@ jobs:
         with:
           path: .build-cache/native-ui
           key: frameos-resolute-native-ui-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh','build/part3-ui.sh','build/frame-gtk.css') }}
-      - name: Build Part 11 Preview
+      - name: Build Part 12 Preview
         run: |
-          for f in build/part11.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
+          for f in build/part12.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
           python3 -m py_compile build/modes.py build/install-extensions.py build/select-packs.py build/install-packs.py build/workspace.py build/adaptive.py build/guard-unpack.py build/check-target.py
           python3 -m py_compile build/layout-preview.py
           node --input-type=module --check < build/frame-taskbar/extension.js
-          bash build/part11.sh
+          node --input-type=module --check < build/frame-taskbar/activity.js
+          bash build/part12.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: FrameOS-part11-preview
+          name: FrameOS-part12-preview
           path: dist/
           compression-level: 0
           if-no-files-found: error

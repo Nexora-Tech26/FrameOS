@@ -16,3 +16,8 @@
 .frame-menu-row {spacing:12px;}
 .frame-footer {spacing:10px;}
 .frame-action {background-color:#363d49;}
+.frame-activity {background-color:#141a23;border-radius:20px;padding:5px 12px;color:#e8eff9;margin:3px 0;}
+.frame-activity:hover {background-color:#334156;}
+.frame-activity-line {spacing:8px;}
+.frame-activity-panel {background-color:#252a33;border-radius:18px;padding:16px;spacing:12px;color:#edf2f8;box-shadow:0 5px 16px rgba(0,0,0,0.35);}
+.frame-activity-panel .frame-action {font-size:11px;padding:6px;}
