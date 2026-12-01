@@ -1,0 +1,2 @@
+# Stable upstream desktop
+Default Dash to Panel and ArcMenu from GNOME Extensions, verified metadata, GMenu dependencies installed. Dash to Dock retained as fallback. No experimental Frame Taskbar enabled. Frame is compact upstream panel, not true floating yet. Touch uses full-width fixed dock. Activity module retained in source only, not active independently. No runtime screenshots. Installer unchanged.

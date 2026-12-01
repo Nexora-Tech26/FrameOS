@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+cd "$(dirname "$0")/.."
+base="$PWD/.build-cache/minimal"
+desktop="$PWD/.build-cache/native-desktop"
+cache="$PWD/.build-cache/part15-hotfix2"
+root="$PWD/.installer-root"
+iso="$PWD/.installer-iso"
+dist="$PWD/dist"
+mkdir -p "$cache" "$dist"
+if [[ ! -s "$desktop/filesystem.squashfs" || ! -s "$base/vmlinuz" ]]; then
+  bash build/part5-integration.sh
+  rm -f "$dist/FrameOS-1.0-part5-live-amd64.iso"
+fi
+cleanup() {
+  for p in run sys proc dev; do
+    if mountpoint -q "$root/$p"; then sudo umount -R "$root/$p"; fi
+  done
+  sudo rm -rf "$root" "$iso"
+}
+trap cleanup EXIT
+if [[ ! -s "$cache/filesystem.squashfs" || ! -s "$cache/initrd" || ! -s "$cache/vmlinuz" ]]; then
+  sudo unsquashfs -no-progress -d "$root" "$desktop/filesystem.squashfs"
+  sudo rm -f "$root/etc/resolv.conf"
+  sudo cp -L /etc/resolv.conf "$root/etc/resolv.conf"
+  for p in dev proc sys; do sudo mount --rbind "/$p" "$root/$p"; sudo mount --make-rslave "$root/$p"; done
+  sudo mount -t tmpfs tmpfs "$root/run"
+  printf '#!/bin/sh\nexit 101\n' | sudo tee "$root/usr/sbin/policy-rc.d" >/dev/null
+  sudo chmod 755 "$root/usr/sbin/policy-rc.d"
+  inroot() { sudo chroot "$root" /usr/bin/env DEBIAN_FRONTEND=noninteractive "$@"; }
+  apt_retry() {
+    local mirror
+    for mirror in https://archive.ubuntu.com/ubuntu https://mirrors.edge.kernel.org/ubuntu https://ftp.uni-stuttgart.de/ubuntu; do
+      sudo sed -i -E "s#https?://(archive\.ubuntu\.com/ubuntu|mirrors\.edge\.kernel\.org/ubuntu|ftp\.uni-stuttgart\.de/ubuntu)#$mirror#g" "$root/etc/apt/sources.list"
+      echo "APT mirror: $mirror"
+      if inroot apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=30 -o APT::Update::Error-Mode=any update && inroot apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=30 "$@"; then
+        return 0
+      fi
+      sleep 5
+    done
+    return 100
+  }
+  # Installed target carries both BIOS and EFI bootloader binaries, without writing host disks.
+  apt_retry install -y --no-install-recommends grub-pc-bin grub-efi-amd64-bin efibootmgr grub2-common cryptsetup-initramfs os-prober dosfstools e2fsprogs parted btrfs-progs
+  sudo install -d "$root/etc/default/grub.d"
+  printf 'GRUB_DISTRIBUTOR="FrameOS"\nGRUB_TIMEOUT=5\nGRUB_DISABLE_OS_PROBER=false\n' | sudo tee "$root/etc/default/grub.d/99-frameos.cfg" >/dev/null
+  apt_retry install -y calamares zenity mokutil sudo squashfs-tools util-linux xauth gamemode libgnome-menu-3-0 gir1.2-gmenu-3.0
+  inroot test -x /usr/bin/calamares
+  inroot /usr/bin/python3 -c 'import gi; gi.require_version("Gtk", "4.0"); from gi.repository import Gtk'
+  sudo install -d "$root/etc/calamares" "$root/usr/share/calamares/branding"
+  sudo cp -a build/installer/. "$root/etc/calamares/"
+  sudo python3 build/guard-unpack.py "$root"
+  sudo test -s "$root/etc/calamares/modules/mount.conf"
+  sudo test -s "$root/etc/calamares/modules/preflight.conf"
+  sudo cp -a build/installer/branding/frameos "$root/usr/share/calamares/branding/"
+  sudo install -d "$root/usr/share/icons/hicolor/scalable/apps"
+  sudo install -m 0644 build/app-icons/*.svg "$root/usr/share/icons/hicolor/scalable/apps/"
+
+  sudo tee "$root/etc/dconf/db/local.d/30-frame-window-controls" >/dev/null <<'EOF'
+[org/gnome/desktop/wm/preferences]
+button-layout=':minimize,maximize,close'
+EOF
+  inroot dconf update
+  sudo install -D -m 0755 build/cleanup-installed.sh "$root/usr/local/lib/frameos/cleanup-installed.sh"
+  sudo install -D -m 0755 build/check-target.py "$root/usr/local/lib/frameos/check-target"
+  sudo install -D -m 0755 build/select-packs.py "$root/usr/local/lib/frameos/select-packs"
+  sudo install -D -m 0755 build/install-packs.py "$root/usr/local/bin/frameos-install-packs"
+  sudo install -m 0644 build/packs.desktop "$root/usr/share/applications/frameos-packs.desktop"
+  sudo install -D -m 0755 build/workspace.py "$root/usr/local/bin/frameos-workspace"
+  sudo install -m 0644 build/workspace.desktop "$root/usr/share/applications/org.frameos.Workspace.desktop"
+  sudo install -D -m 0755 build/adaptive.py "$root/usr/local/bin/frameos-adaptive"
+  sudo install -D -m 0644 build/adaptive.desktop "$root/etc/xdg/autostart/frameos-adaptive.desktop"
+  sudo install -D -m 0755 build/modes.py "$root/usr/local/bin/frameos-modes"
+  sudo install -m 0644 build/modes.desktop "$root/usr/share/applications/org.frameos.Modes.desktop"
+  sudo install -d "$root/usr/local/bin" "$root/usr/share/applications" "$root/usr/share/icons/hicolor/scalable/apps"
+  sudo install -m 0755 build/launch-installer.sh "$root/usr/local/bin/frameos-install"
+  sudo install -m 0755 build/welcome-live.py "$root/usr/local/bin/frameos-welcome"
+  sudo install -d "$root/etc/xdg/autostart"
+  sudo tee "$root/etc/xdg/autostart/frameos-welcome.desktop" >/dev/null <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Welcome to FrameOS
+Exec=/usr/local/bin/frameos-welcome
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=0
+NoDisplay=true
+EOF
+  sudo install -m 0644 build/installer.desktop "$root/usr/share/applications/frameos-installer.desktop"
+  sudo install -m 0644 build/welcome.desktop "$root/usr/share/applications/org.frameos.LiveWelcome.desktop"
+  sudo install -m 0644 build/app-icons/frameos-installer.svg "$root/usr/share/icons/hicolor/scalable/apps/calamares.svg"
+  sudo install -m 0644 build/app-icons/frameos-welcome.svg "$root/usr/share/icons/hicolor/scalable/apps/org.frameos.LiveWelcome.svg"
+  # Also register icons in the active Fluent theme to avoid missing fallback icons.
+  for theme in "$root"/usr/share/icons/Fluent*; do
+    [[ -d "$theme" && -f "$theme/index.theme" ]] || continue
+    for icon in frameos-installer frameos-welcome org.frameos.LiveWelcome org.frameos.Workspace org.frameos.Modes frameos-packs calamares; do
+      src="$root/usr/share/icons/hicolor/scalable/apps/$icon.svg"
+      [[ -s "$src" ]] || exit 1
+      # hicolor is the standards-defined fallback, regardless of Fluent layout.
+      sudo test -s "$src"
+    done
+  done
+  inroot gtk-update-icon-cache -f -t /usr/share/icons/hicolor
+  for entry in frameos-installer org.frameos.LiveWelcome org.frameos.Workspace org.frameos.Modes frameos-packs; do
+    sudo test -s "$root/usr/share/applications/$entry.desktop"
+    icon=$(sudo sed -n 's/^Icon=//p' "$root/usr/share/applications/$entry.desktop")
+    sudo test -s "$root/usr/share/icons/hicolor/scalable/apps/$icon.svg"
+  done
+  sudo install -d "$root/usr/share/gnome-shell/extensions/frame-taskbar@frameos"
+  sudo cp -a build/frame-taskbar/. "$root/usr/share/gnome-shell/extensions/frame-taskbar@frameos/"
+  sudo install -m 0644 build/frame-desktop.gschema.xml "$root/usr/share/glib-2.0/schemas/org.frameos.desktop.gschema.xml"
+  inroot glib-compile-schemas /usr/share/glib-2.0/schemas
+  sudo install -m 0644 build/frameui.py "$root/usr/local/bin/frameui.py"
+  sudo python3 build/install-stable-desktop.py "$root"
+  inroot dconf update
+  sudo install -m 0755 build/layout-preview.py "$root/usr/local/bin/frameos-layout-preview"
+  sudo install -m 0644 build/layout-preview.desktop "$root/usr/share/applications/org.frameos.LayoutPreview.desktop"
+  sudo rm -f "$root/usr/sbin/policy-rc.d"
+  inroot update-initramfs -u -k all
+  kernel=$(sudo find "$root/boot" -maxdepth 1 -name 'vmlinuz-*' | sort -V | tail -1)
+  version=${kernel##*/vmlinuz-}
+  sudo cp "$kernel" "$cache/vmlinuz"
+  sudo cp "$root/boot/initrd.img-$version" "$cache/initrd"
+  inroot dpkg-query -W -f='${Package} ${Version}\n' > "$cache/filesystem.manifest"
+  sudo sed -i -E 's#https?://(mirrors\.edge\.kernel\.org/ubuntu|ftp\.uni-stuttgart\.de/ubuntu)#https://archive.ubuntu.com/ubuntu#g' "$root/etc/apt/sources.list"
+  inroot apt-get clean
+  sudo rm -rf "$root/var/lib/apt/lists/"*
+  sudo rm -f "$root/etc/resolv.conf"
+  sudo ln -s /run/systemd/resolve/stub-resolv.conf "$root/etc/resolv.conf"
+  sudo truncate -s 0 "$root/etc/machine-id"
+  for p in run sys proc dev; do sudo umount -R "$root/$p"; done
+  sudo du -sb "$root" | cut -f1 > "$cache/filesystem.size"
+  sudo mksquashfs "$root" "$cache/filesystem.squashfs.tmp" -noappend -comp zstd -Xcompression-level 3 -b 256K -no-progress
+  sudo mv "$cache/filesystem.squashfs.tmp" "$cache/filesystem.squashfs"
+  sudo chown -R "$(id -u):$(id -g)" "$cache"
+fi
+mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
+for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
+printf 'FrameOS 1.0 Part 15 Hotfix 2 AMD64\n' > "$iso/.disk/info"
+cat > "$iso/boot/grub/grub.cfg" <<'EOF'
+set default=0
+set timeout=5
+menuentry "FrameOS" {
+ linux /casper/vmlinuz boot=casper username=frameos hostname=frameos ---
+ initrd /casper/initrd
+}
+menuentry "FrameOS recovery (text console)" {
+ linux /casper/vmlinuz boot=casper username=frameos hostname=frameos nomodeset systemd.unit=multi-user.target ---
+ initrd /casper/initrd
+}
+EOF
+(cd "$iso" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
+out="$dist/FrameOS-1.0-part15-hotfix2-amd64.iso"
+grub-mkrescue -o "$out" "$iso" -- -volid FRAMEOS_1_0
+xorriso -indev "$out" -report_el_torito plain > "$dist/boot-report.txt" 2>&1
+grep -Eq 'El Torito boot img.*UEFI' "$dist/boot-report.txt"
+cp "$cache/filesystem.manifest" "$dist/package-manifest.txt"
+stat -c '%s bytes' "$out" > "$dist/size-report.txt"
+(cd "$dist" && sha256sum "$(basename "$out")" > SHA256SUMS)
