@@ -6,7 +6,7 @@ DOCK='dash-to-dock@micxgx.gmail.com'
 BARS={'openbar@neuromorph','openbar@ddevel','kiwimenu@kemma','dash-to-panel@jderose9.github.com','arcmenu@arcmenu.com'}
 def state(uuid):
  try:
-  p=Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SESSION,Gio.DBusProxyFlags.DO_NOT_AUTO_START,None,'org.gnome.Shell.Extensions','/org/gnome/Shell/Extensions','org.gnome.Shell.Extensions',None)
+  p=Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SESSION,Gio.DBusProxyFlags.NONE,None,'org.gnome.Shell.Extensions','/org/gnome/Shell/Extensions','org.gnome.Shell.Extensions',None)
   d=p.call_sync('GetExtensionInfo',GLib.Variant('(s)',(uuid,)),Gio.DBusCallFlags.NONE,2000,None).unpack()[0]
   return int(d.get('state',0)),str(d.get('error',''))
  except Exception as e:return 0,str(e)
@@ -20,11 +20,14 @@ def select(name):
  s=Gio.Settings.new('org.gnome.shell');layout=Gio.Settings.new('org.frameos.desktop')
  old=s.get_strv('enabled-extensions');base=[x for x in old if x not in BARS|{UUID,DOCK}]
  if name=='floating':
-  apply(base+[DOCK]);layout.set_string('layout','floating');return True,'GNOME dock restored'
+  import pathlib
+  ext=pathlib.Path('/usr/share/gnome-shell/extensions')
+  bars=[x for x in ('openbar@neuromorph','openbar@ddevel') if (ext/x).is_dir()][:1]
+  apply(base+[DOCK]+bars+(['kiwimenu@kemma'] if (ext/'kiwimenu@kemma').is_dir() else []));layout.set_string('layout','floating');return True,'GNOME dock restored'
  layout.set_string('layout',name)
  apply(base+[DOCK,UUID])
  error=''
- for _ in range(20):
+ for _ in range(40):
   status,error=state(UUID)
   if status==1:
    apply(base+[UUID])

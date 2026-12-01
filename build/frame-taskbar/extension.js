@@ -47,7 +47,7 @@ export default class FrameTaskbar extends Extension {
      this._menu.add_child(this._section);
      const scroll=new St.ScrollView({style_class:'frame-scroll',overlay_scrollbars:true,y_expand:true});
      this._results=new St.BoxLayout({vertical:true});
-     scroll.set_child(this._results);this._menu.add_child(scroll);
+     scroll.set_child ? scroll.set_child(this._results) : scroll.add_actor(this._results);this._menu.add_child(scroll);
      const footer=new St.BoxLayout({style_class:'frame-footer'});
      const all=new St.Button({label:'All apps',style_class:'frame-action',can_focus:true});
      all.connect('clicked',()=>{this._all=!this._all;this._renderMenu();});
@@ -56,7 +56,7 @@ export default class FrameTaskbar extends Extension {
      overview.connect('clicked',()=>{this._hide();Main.overview.show();});
      footer.add_child(overview);this._menu.add_child(footer);
      Main.layoutManager.addChrome(this._menu,{affectsStruts:false,trackFullscreen:true});
-     this._watch(this._search.clutter_text,'text-changed',()=>this._renderMenu());
+     this._watch(this._search.clutter_text,'text-changed',()=>{if(this._open){try{this._renderMenu();}catch(e){console.error('Frame Start search: '+e.stack);}}});
      this._watch(this._menu,'key-press-event',(_a,e)=>{if(e.get_key_symbol()===Clutter.KEY_Escape){this._hide();return Clutter.EVENT_STOP;}return Clutter.EVENT_PROPAGATE;});
      this._watch(this._apps,'app-state-changed',()=>this._renderApps());
      this._watch(this._apps,'installed-changed',()=>{this._renderApps();if(this._open)this._renderMenu();});
@@ -72,15 +72,15 @@ export default class FrameTaskbar extends Extension {
      const generation=this._generation;
      import('./activity.js').then(({Activity})=>{
        if(this._generation!==generation||!this._bar)return;
-       this._activity=new Activity();
+       this._activity=new Activity(()=>{this._hide();this._system?.hide();Main.panel.statusArea.dateMenu.menu.close();});
        this._bar.insert_child_at_index(this._activity.actor,3);
-       timerButton.visible=true;this._position();
+       timerButton.visible=true;this._position();console.log('FRAME_ACTIVITY_READY');
      }).catch(e=>console.error('Frame Activity unavailable: '+e.stack));
      import('./system.js').then(({SystemControls})=>{
        if(this._generation!==generation||!this._bar)return;
        this._system=new SystemControls(()=>{this._hide();this._activity?.hide();Main.panel.statusArea.dateMenu.menu.close();});
        this._bar.insert_child_at_index(this._system.actor,this._bar.get_children().indexOf(this._clock));
-       this._nativeSettings.hide();this._position();
+       this._nativeSettings.hide();this._position();console.log('FRAME_CONTROL_READY');
      }).catch(e=>console.error('Frame Control Center unavailable: '+e.stack));
      // Keep the native top panel available during preview: its menu anchors remain functional.
    } catch(e){this.disable();throw e;}
@@ -93,7 +93,9 @@ export default class FrameTaskbar extends Extension {
    this._bar.add_style_class_name('frame-layout-'+(touch?'touch':this._layout==='classic'?'classic':'frame'));
    this._list.x_align=(touch?Clutter.ActorAlign.CENTER:Clutter.ActorAlign.FILL);
    this._launchpad.visible=touch;
-   this._position();this._renderApps();appear(this._bar);
+   this._position();
+   try{this._renderApps();}catch(e){console.error('Frame apps: '+e.stack);}
+   this._bar.show();
  }
  _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;
    const touch=this._layout==='touch',floating=this._layout!=='classic'&&!touch;
@@ -117,9 +119,9 @@ export default class FrameTaskbar extends Extension {
  }
  _renderMenu(){
    this._results.destroy_all_children();
-   const q=this._search.get_text().trim().toLocaleLowerCase();
+   const q=this._search.clutter_text.get_text().trim().toLocaleLowerCase();
    this._section.text=q?'Search results':this._all?'All applications':'Pinned applications';
-   const apps=(q||this._all?this._apps.get_installed().filter(i=>i.should_show()).map(i=>this._apps.lookup_app(i.get_id())).filter(Boolean):this._favorites.getFavorites());
+   const apps=(q||this._all||!this._favorites.getFavorites().length?this._apps.get_installed().filter(i=>i.should_show()).map(i=>this._apps.lookup_app(i.get_id())).filter(Boolean):this._favorites.getFavorites());
    const sorted=(q||this._all)?apps.sort((a,b)=>a.get_name().localeCompare(b.get_name())):apps;
    let count=0;for(const app of sorted){if(q&&!app.get_name().toLocaleLowerCase().includes(q)&&!app.get_id().toLowerCase().includes(q))continue;if(++count>150)break;
      const row=new St.BoxLayout({style_class:'frame-menu-row'});row.add_child(app.create_icon_texture(30));row.add_child(new St.Label({text:app.get_name(),y_align:Clutter.ActorAlign.CENTER,x_expand:true}));
@@ -127,7 +129,7 @@ export default class FrameTaskbar extends Extension {
    }
    if(!count)this._results.add_child(new St.Label({text:'No applications found',style_class:'frame-section'}));
  }
- _toggle(){if(this._open){this._hide();return;}this._system?.hide();this._activity?.hide();this._all=false;this._search.set_text('');this._renderMenu();this._open=true;showPanel(this._menu,this._search);}
+ _toggle(){if(this._open){this._hide();return;}this._system?.hide();this._activity?.hide();this._all=false;this._search.set_text('');this._open=true;showPanel(this._menu,this._search);try{this._renderMenu();}catch(e){console.error('Frame Start: '+e.stack);this._results.destroy_all_children();const b=new St.Button({label:'Open all applications',style_class:'frame-action',can_focus:true});b.connect('clicked',()=>{this._hide();Main.overview.showApps();});this._results.add_child(b);}}
  _hide(){this._open=false;hidePanel(this._menu);}
  disable(){this._generation=(this._generation??0)+1;try{this._system?.destroy();}catch(e){console.error(e);}this._system=null;try{this._activity?.destroy();}catch(e){console.error(e);}this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
 }

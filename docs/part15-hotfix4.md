@@ -1,0 +1,2 @@
+# Hotfix 4
+Reported SystemControls ReferenceError corresponds to an earlier extension source; main already has the corrected deferred import. New metadata version 4 and explicit ISO file comparison distinguish the new build. Core Start/taskbar independent of optional service imports; log markers for each successful module constructor; Activity and Control Center remain experimental. Floating restores upstream dock and available Open Bar/Kiwi. No QEMU per request. Runtime unverified.

@@ -8,7 +8,8 @@ const PREFIX='org.mpris.MediaPlayer2.';
 const PATH='/org/mpris/MediaPlayer2';
 const IFACE='org.mpris.MediaPlayer2.Player';
 export class Activity {
- constructor(){
+ constructor(closeOthers=()=>{}){
+  this._closeOthers=closeOthers;
   this._players=new Map();this._pending=new Set();this._alive=true;this._deadline=0;this._finished=false;
   this.actor=new St.Button({style_class:'frame-activity',can_focus:true,accessible_name:'Activity',visible:false});
   const line=new St.BoxLayout({style_class:'frame-activity-line'});
@@ -76,8 +77,8 @@ export class Activity {
   const permissions=['CanGoPrevious','CanControl','CanGoNext'];
   this._mediaButtons.forEach((b,i)=>{b.visible=Boolean(p);b.reactive=Boolean(p&&this._prop(p,permissions[i]));});
  }
- position(m){if(!m)return;const w=Math.min(380,m.width-24);this.panel.set_width(w);this.panel.set_position(m.x+Math.round((m.width-w)/2),m.y+m.height-270);}
- toggle(){if(isOpen(this.panel))this.hide();else showPanel(this.panel,this.panel);}
+ position(m){if(!m)return;const w=Math.min(380,m.width-24);this.panel.set_width(w);this.panel.set_position(m.x+Math.round((m.width-w)/2),Math.max(m.y+30,m.y+m.height-300));}
+ toggle(){if(isOpen(this.panel))this.hide();else{this._closeOthers();showPanel(this.panel,this.panel);}}
  hide(){hidePanel(this.panel);}
  destroy(){resetMotion(this.panel);resetMotion(this.actor);this._alive=false;if(this._tick)GLib.source_remove(this._tick);if(this._subscription)this._bus.signal_unsubscribe(this._subscription);for(const {proxy,id} of this._players.values())proxy.disconnect(id);this._players.clear();this._pending.clear();Main.layoutManager.removeChrome(this.panel);this.panel.destroy();this.actor.destroy();}
 }
