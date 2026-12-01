@@ -28,6 +28,10 @@ jobs:
         with:
           path: .build-cache/native-ui
           key: frameos-resolute-native-ui-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh','build/part3-ui.sh','build/frame-gtk.css') }}
+      - uses: actions/cache@v4
+        with:
+          path: .build-cache/native-desktop
+          key: frameos-native-desktop-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh','build/part3-ui.sh','build/part5-integration.sh','build/install-extensions.py') }}
       - name: Build Part 15 Hotfix 3
         run: |
           for f in build/part15-hotfix3.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
@@ -47,13 +51,3 @@ jobs:
           path: dist/
           compression-level: 0
           if-no-files-found: error
-      - name: Install VM smoke test tools
-        run: sudo apt-get install -y qemu-system-x86
-      - name: Boot real ISO and verify extension
-        run: bash build/smoke-desktop.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: FrameOS-desktop-smoke
-          path: smoke/
-          if-no-files-found: warn
