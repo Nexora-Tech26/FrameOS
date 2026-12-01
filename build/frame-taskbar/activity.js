@@ -3,6 +3,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {isOpen,showPanel,hidePanel,resetMotion,appear} from './motion.js';
 const PREFIX='org.mpris.MediaPlayer2.';
 const PATH='/org/mpris/MediaPlayer2';
 const IFACE='org.mpris.MediaPlayer2.Player';
@@ -27,7 +28,7 @@ export class Activity {
   for(const [label,min] of [['1 min',1],['5 min',5],['25 min',25],['Cancel',0]]){
    const b=new St.Button({label,style_class:'frame-action',can_focus:true});b.connect('clicked',()=>{this._deadline=min?GLib.get_monotonic_time()+min*60*1000000:0;this._finished=false;this._refresh();});timer.add_child(b);
   }
-  this.panel.connect('key-press-event',(_a,e)=>{if(e.get_key_symbol()===Clutter.KEY_Escape){this.panel.hide();return Clutter.EVENT_STOP;}return Clutter.EVENT_PROPAGATE;});
+  this.panel.connect('key-press-event',(_a,e)=>{if(e.get_key_symbol()===Clutter.KEY_Escape){this.hide();return Clutter.EVENT_STOP;}return Clutter.EVENT_PROPAGATE;});
   Main.layoutManager.addChrome(this.panel,{affectsStruts:false,trackFullscreen:true});
   this._bus=Gio.DBus.session;
   this._subscription=this._bus.signal_subscribe('org.freedesktop.DBus','org.freedesktop.DBus','NameOwnerChanged','/org/freedesktop/DBus',null,Gio.DBusSignalFlags.NONE,(_c,_s,_p,_i,_n,v)=>{
@@ -64,7 +65,9 @@ export class Activity {
   const meta=this._prop(p,'Metadata')??{};const unwrap=x=>x?.deep_unpack?x.deep_unpack():x;
   const title=String(unwrap(meta['xesam:title'])??'Media playback');const artists=unwrap(meta['xesam:artist']);const artist=Array.isArray(artists)?artists.join(', '):'';
   const playing=this._prop(p,'PlaybackStatus')==='Playing';
-  this.actor.visible=Boolean(p||this._deadline||this._finished);
+  const visible=Boolean(p||this._deadline||this._finished);
+  if(visible&&!this.actor.visible)appear(this.actor);
+  else if(!visible&&this.actor.visible){resetMotion(this.actor);this.actor.hide();}
   this._icon.icon_name=this._deadline||this._finished?'alarm-symbolic':playing?'media-playback-start-symbolic':'media-playback-pause-symbolic';
   const shorten=(s,n)=>Array.from(s).length>n?Array.from(s).slice(0,n-1).join('')+'…':s;
   this._label.text=this._deadline?time:this._finished?'Timer finished':shorten(title,22);
@@ -74,7 +77,7 @@ export class Activity {
   this._mediaButtons.forEach((b,i)=>{b.visible=Boolean(p);b.reactive=Boolean(p&&this._prop(p,permissions[i]));});
  }
  position(m){if(!m)return;const w=Math.min(380,m.width-24);this.panel.set_width(w);this.panel.set_position(m.x+Math.round((m.width-w)/2),m.y+m.height-270);}
- toggle(){this.panel.visible=!this.panel.visible;if(this.panel.visible)this.panel.grab_key_focus();}
- hide(){this.panel.hide();}
- destroy(){this._alive=false;if(this._tick)GLib.source_remove(this._tick);if(this._subscription)this._bus.signal_unsubscribe(this._subscription);for(const {proxy,id} of this._players.values())proxy.disconnect(id);this._players.clear();this._pending.clear();Main.layoutManager.removeChrome(this.panel);this.panel.destroy();this.actor.destroy();}
+ toggle(){if(isOpen(this.panel))this.hide();else showPanel(this.panel,this.panel);}
+ hide(){hidePanel(this.panel);}
+ destroy(){resetMotion(this.panel);resetMotion(this.actor);this._alive=false;if(this._tick)GLib.source_remove(this._tick);if(this._subscription)this._bus.signal_unsubscribe(this._subscription);for(const {proxy,id} of this._players.values())proxy.disconnect(id);this._players.clear();this._pending.clear();Main.layoutManager.removeChrome(this.panel);this.panel.destroy();this.actor.destroy();}
 }

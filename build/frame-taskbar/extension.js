@@ -8,6 +8,7 @@ import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {Activity} from './activity.js';
 import {SystemControls} from './system.js';
+import {showPanel,hidePanel,appear,resetMotion} from './motion.js';
 export default class FrameTaskbar extends Extension {
  enable() {
    this._signals=[]; this._open=false;
@@ -75,7 +76,7 @@ export default class FrameTaskbar extends Extension {
    this._bar.add_style_class_name('frame-layout-'+(touch?'touch':this._layout==='classic'?'classic':'frame'));
    this._list.set_x_align(touch?Clutter.ActorAlign.CENTER:Clutter.ActorAlign.FILL);
    this._launchpad.visible=touch;
-   this._position();this._renderApps();
+   this._position();this._renderApps();appear(this._bar);
  }
  _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;
    const touch=this._layout==='touch',floating=this._layout!=='classic'&&!touch;
@@ -109,7 +110,7 @@ export default class FrameTaskbar extends Extension {
    }
    if(!count)this._results.add_child(new St.Label({text:'No applications found',style_class:'frame-section'}));
  }
- _toggle(){if(this._open){this._hide();return;}this._system?.hide();this._activity?.hide();this._all=false;this._search.set_text('');this._renderMenu();this._open=true;this._menu.show();this._search.grab_key_focus();}
- _hide(){this._open=false;this._menu?.hide();}
- disable(){this._system?.destroy();this._system=null;this._activity?.destroy();this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
+ _toggle(){if(this._open){this._hide();return;}this._system?.hide();this._activity?.hide();this._all=false;this._search.set_text('');this._renderMenu();this._open=true;showPanel(this._menu,this._search);}
+ _hide(){this._open=false;hidePanel(this._menu);}
+ disable(){this._system?.destroy();this._system=null;this._activity?.destroy();this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
 }

@@ -8,6 +8,7 @@ import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 import NM from 'gi://NM';
 import UPower from 'gi://UPowerGlib';
 
+import {isOpen,showPanel,hidePanel,resetMotion} from './motion.js';
 export class SystemControls {
  constructor(closeOthers){
   this._signals=[];this._alive=true;this._syncing=false;this._closeOthers=closeOthers;
@@ -63,7 +64,7 @@ export class SystemControls {
   if(present){const pct=Math.round(this._battery.percentage);const charging=this._battery.state===UPower.DeviceState.CHARGING;this._batteryIcon.icon_name='battery-level-'+Math.max(0,Math.min(100,Math.round(pct/10)*10))+(charging?'-charging':'')+'-symbolic';this._batteryLabel.text='Battery · '+pct+'%'+(charging?' · Charging':'');}
  }
  position(m){if(!m)return;const w=Math.min(380,m.width-24);this.panel.set_width(w);this.panel.set_position(m.x+m.width-w-12,m.y+m.height-365);}
- toggle(){const open=!this.panel.visible;if(open){this._closeOthers();this._refresh();}this.panel.visible=open;if(open)this.panel.grab_key_focus();}
- hide(){this.panel.hide();}
- destroy(){this._alive=false;if(this._sink)for(const id of this._sinkSignals??[])this._sink.disconnect(id);for(const [o,id] of this._signals)o.disconnect(id);Main.layoutManager.removeChrome(this.panel);this.panel.destroy();this.actor.destroy();}
+ toggle(){if(isOpen(this.panel)){this.hide();return;}this._closeOthers();this._refresh();showPanel(this.panel,this.panel);}
+ hide(){hidePanel(this.panel);}
+ destroy(){resetMotion(this.panel);this._alive=false;if(this._sink)for(const id of this._sinkSignals??[])this._sink.disconnect(id);for(const [o,id] of this._signals)o.disconnect(id);Main.layoutManager.removeChrome(this.panel);this.panel.destroy();this.actor.destroy();}
 }

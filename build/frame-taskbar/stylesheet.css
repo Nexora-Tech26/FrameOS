@@ -39,3 +39,6 @@
 .frame-layout-touch .frame-app-button,.frame-layout-touch .frame-start-button {padding:7px 10px;border-radius:12px;}
 .frame-layout-touch .frame-system-button,.frame-layout-touch .frame-clock {padding:10px 8px;}
 .frame-layout-touch .frame-app-list {spacing:8px;}
+
+/* Frame Motion: color transitions only; geometry and opacity via Clutter. */
+.frame-start-button,.frame-app-button,.frame-clock,.frame-action,.frame-menu-button,.frame-activity,.frame-system-button,.frame-control-tile {transition-duration:120ms;}
