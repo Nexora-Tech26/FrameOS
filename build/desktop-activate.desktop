@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Frame Desktop Activation
+Exec=/usr/local/bin/frameos-desktop-activate
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

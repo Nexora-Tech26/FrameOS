@@ -42,3 +42,6 @@
 
 /* Frame Motion: color transitions only; geometry and opacity via Clutter. */
 .frame-start-button,.frame-app-button,.frame-clock,.frame-action,.frame-menu-button,.frame-activity,.frame-system-button,.frame-control-tile {transition-duration:120ms;}
+
+.frame-layout-frame {background-color:rgba(35,40,49,0.75);border-radius:22px;border:1px solid rgba(220,230,245,0.15);box-shadow:0 4px 12px rgba(0,0,0,0.28);}
+.frame-start-menu,.frame-activity-panel,.frame-control-panel {border-radius:22px;border:1px solid rgba(220,230,245,0.12);}

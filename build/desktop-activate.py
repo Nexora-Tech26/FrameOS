@@ -1,0 +1,41 @@
+#!/usr/bin/python3
+import time,sys,subprocess
+from gi.repository import Gio,GLib
+UUID='frame-taskbar@frameos'
+DOCK='dash-to-dock@micxgx.gmail.com'
+BARS={'openbar@neuromorph','openbar@ddevel','kiwimenu@kemma','dash-to-panel@jderose9.github.com','arcmenu@arcmenu.com'}
+def state(uuid):
+ try:
+  p=Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SESSION,Gio.DBusProxyFlags.DO_NOT_AUTO_START,None,'org.gnome.Shell.Extensions','/org/gnome/Shell/Extensions','org.gnome.Shell.Extensions',None)
+  d=p.call_sync('GetExtensionInfo',GLib.Variant('(s)',(uuid,)),Gio.DBusCallFlags.NONE,2000,None).unpack()[0]
+  return int(d.get('state',0)),str(d.get('error',''))
+ except Exception as e:return 0,str(e)
+def apply(ids):
+ s=Gio.Settings.new('org.gnome.shell')
+ s.set_boolean('disable-user-extensions',False)
+ if 'disabled-extensions' in s.list_keys():s.set_strv('disabled-extensions',[x for x in s.get_strv('disabled-extensions') if x not in ids])
+ if not s.set_strv('enabled-extensions',list(dict.fromkeys(ids))):raise RuntimeError('settings rejected')
+ Gio.Settings.sync()
+def select(name):
+ s=Gio.Settings.new('org.gnome.shell');layout=Gio.Settings.new('org.frameos.desktop')
+ old=s.get_strv('enabled-extensions');base=[x for x in old if x not in BARS|{UUID,DOCK}]
+ if name=='floating':
+  apply(base+[DOCK]);layout.set_string('layout','floating');return True,'GNOME dock restored'
+ layout.set_string('layout',name)
+ apply(base+[DOCK,UUID])
+ error=''
+ for _ in range(20):
+  status,error=state(UUID)
+  if status==1:
+   apply(base+[UUID])
+   time.sleep(1)
+   if state(UUID)[0]==1:return True,'Frame taskbar active'
+   break
+  time.sleep(0.5)
+ apply(base+[DOCK]);layout.set_string('layout','floating')
+ return False,'Frame taskbar failed; dock restored. '+error
+if __name__=='__main__':
+ name=sys.argv[1] if len(sys.argv)>1 else Gio.Settings.new('org.frameos.desktop').get_string('layout')
+ ok,msg=select(name);print(msg,flush=True)
+ subprocess.run(['logger','-t','frame-desktop',('FRAME_SMOKE_PASS' if ok and name!='floating' else 'FRAME_SMOKE_FALLBACK')+' '+msg],check=False)
+ sys.exit(0 if ok else 1)

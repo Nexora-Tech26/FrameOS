@@ -30,8 +30,9 @@ export default class FrameTaskbar extends Extension {
      this._bar.add_child(timerButton);
      this._clock=new St.Button({style_class:'frame-clock',can_focus:true,accessible_name:'Calendar and notifications'});
      this._clock.connect('clicked',()=>{this._hide();this._system?.hide();this._activity?.hide();Main.panel.statusArea.dateMenu.menu.toggle();});
-     this._system=new SystemControls(()=>{this._hide();this._activity.hide();Main.panel.statusArea.dateMenu.menu.close();});
-     this._bar.add_child(this._system.actor);
+     this._nativeSettings=new St.Button({style_class:'frame-app-button',accessible_name:'Quick settings',can_focus:true,child:new St.Icon({icon_name:'emblem-system-symbolic',icon_size:22})});
+     this._nativeSettings.connect('clicked',()=>{this._hide();Main.panel.statusArea.quickSettings.menu.toggle();});
+     this._bar.add_child(this._nativeSettings);
      this._bar.add_child(this._clock);
      this._launchpad=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:'All applications',child:new St.Icon({icon_name:'view-app-grid-symbolic',icon_size:30})});
      this._launchpad.connect('clicked',()=>{this._hide();this._system?.hide();this._activity?.hide();Main.overview.showApps();});
@@ -44,9 +45,9 @@ export default class FrameTaskbar extends Extension {
      this._menu.add_child(this._search);
      this._section=new St.Label({text:'Pinned applications',style_class:'frame-section'});
      this._menu.add_child(this._section);
-     const scroll=new St.ScrollView({style_class:'frame-scroll',overlay_scrollbars:true});
+     const scroll=new St.ScrollView({style_class:'frame-scroll',overlay_scrollbars:true,y_expand:true});
      this._results=new St.BoxLayout({vertical:true});
-     scroll.add_child(this._results);this._menu.add_child(scroll);
+     scroll.set_child(this._results);this._menu.add_child(scroll);
      const footer=new St.BoxLayout({style_class:'frame-footer'});
      const all=new St.Button({label:'All apps',style_class:'frame-action',can_focus:true});
      all.connect('clicked',()=>{this._all=!this._all;this._renderMenu();});
@@ -65,6 +66,7 @@ export default class FrameTaskbar extends Extension {
      this._watch(Main.overview,'showing',()=>{this._hide();this._system?.hide();this._activity?.hide();});
      this._tick();this._timer=GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,15,()=>{this._tick();return GLib.SOURCE_CONTINUE;});
      this._applyLayout();
+     console.log('FRAME_TASKBAR_CORE_READY');
      // Optional modules must never prevent Start or the taskbar from loading.
      this._generation=(this._generation??0)+1;
      const generation=this._generation;
@@ -77,7 +79,7 @@ export default class FrameTaskbar extends Extension {
      import('./system.js').then(({SystemControls})=>{
        if(this._generation!==generation||!this._bar)return;
        this._system=new SystemControls(()=>{this._hide();this._activity?.hide();Main.panel.statusArea.dateMenu.menu.close();});
-       this._bar.insert_child_below(this._system.actor,this._clock);
+       this._bar.insert_child_at_index(this._system.actor,this._bar.get_children().indexOf(this._clock));
        this._nativeSettings.hide();this._position();
      }).catch(e=>console.error('Frame Control Center unavailable: '+e.stack));
      // Keep the native top panel available during preview: its menu anchors remain functional.
@@ -95,7 +97,7 @@ export default class FrameTaskbar extends Extension {
  }
  _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;
    const touch=this._layout==='touch',floating=this._layout!=='classic'&&!touch;
-   const inset=floating?12:0,h=touch?70:52,w=Math.max(200,m.width-2*inset);
+   const inset=floating?12:0,h=touch?70:56,w=Math.max(200,m.width-2*inset);
    this._activity?.position(m);this._system?.position(m);
    this._bar.set_size(w,h);this._bar.set_position(m.x+inset,m.y+m.height-h-inset);
    const mw=Math.min(touch?460:390,w),mh=Math.min(470,m.height-h-42);
@@ -127,5 +129,5 @@ export default class FrameTaskbar extends Extension {
  }
  _toggle(){if(this._open){this._hide();return;}this._system?.hide();this._activity?.hide();this._all=false;this._search.set_text('');this._renderMenu();this._open=true;showPanel(this._menu,this._search);}
  _hide(){this._open=false;hidePanel(this._menu);}
- disable(){this._generation=(this._generation??0)+1;this._system?.destroy();this._system=null;this._activity?.destroy();this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
+ disable(){this._generation=(this._generation??0)+1;try{this._system?.destroy();}catch(e){console.error(e);}this._system=null;try{this._activity?.destroy();}catch(e){console.error(e);}this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
 }
