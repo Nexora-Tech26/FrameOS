@@ -3,7 +3,7 @@ import time,sys,subprocess
 from gi.repository import Gio,GLib
 UUID='frame-taskbar@frameos'
 DOCK='dash-to-dock@micxgx.gmail.com'
-BARS={'openbar@neuromorph','openbar@ddevel','kiwimenu@kemma','dash-to-panel@jderose9.github.com','arcmenu@arcmenu.com'}
+BARS={'ubuntu-dock@ubuntu.com','openbar@neuromorph','openbar@ddevel','kiwimenu@kemma','dash-to-panel@jderose9.github.com','arcmenu@arcmenu.com'}
 def state(uuid):
  try:
   p=Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SESSION,Gio.DBusProxyFlags.NONE,None,'org.gnome.Shell.Extensions','/org/gnome/Shell/Extensions','org.gnome.Shell.Extensions',None)
@@ -25,7 +25,7 @@ def select(name):
   bars=[x for x in ('openbar@neuromorph','openbar@ddevel') if (ext/x).is_dir()][:1]
   apply(base+[DOCK]+bars+(['kiwimenu@kemma'] if (ext/'kiwimenu@kemma').is_dir() else []));layout.set_string('layout','floating');return True,'GNOME dock restored'
  layout.set_string('layout',name)
- apply(base+[DOCK,UUID])
+ apply(base+[UUID])
  error=''
  for _ in range(40):
   status,error=state(UUID)

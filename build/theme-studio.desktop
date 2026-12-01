@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Theme Studio
+Exec=/usr/local/bin/frameos-theme-studio
+Icon=org.frameos.ThemeStudio
+Categories=Settings;DesktopSettings;
+Terminal=false

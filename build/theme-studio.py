@@ -1,0 +1,46 @@
+#!/usr/bin/python3
+import pathlib,gi
+gi.require_version('Gtk','4.0')
+gi.require_version('Adw','1')
+from gi.repository import Gtk,Adw,Gio,GLib
+from frameui import setup
+class Studio(Adw.Application):
+ def __init__(self):super().__init__(application_id='org.frameos.ThemeStudio')
+ def do_activate(self):
+  if self.get_active_window():self.get_active_window().present();return
+  setup('Theme Studio','org.frameos.ThemeStudio')
+  self.s=Gio.Settings.new('org.gnome.desktop.interface')
+  self.a=Gio.Settings.new('org.gnome.desktop.a11y.interface')
+  w=Adw.ApplicationWindow(application=self,title='Theme Studio',default_width=850,default_height=650)
+  root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(Adw.HeaderBar(title_widget=Gtk.Label(label='Theme Studio')))
+  scroll=Gtk.ScrolledWindow(vexpand=True);page=Adw.PreferencesPage();scroll.set_child(page);root.append(scroll)
+  self.status=Gtk.Label(wrap=True);root.append(self.status)
+  g=Adw.PreferencesGroup(title='Appearance',description='Choose the visual character of FrameOS.');page.add(g)
+  for label,mode in [('Light','default'),('Dark','prefer-dark'),('High contrast','contrast')]:
+   row=Adw.ActionRow(title=label);b=Gtk.Button(label='Apply',valign=Gtk.Align.CENTER);b.connect('clicked',self.mode,mode);row.add_suffix(b);g.add(row)
+  g=Adw.PreferencesGroup(title='Advanced themes',description='Choose from themes actually installed on this computer. GTK4/libadwaita applications may ignore legacy GTK themes.');page.add(g)
+  home=pathlib.Path.home()
+  for label,key,dirs,marker in [('Icons','icon-theme',[pathlib.Path('/usr/share/icons'),home/'.icons',home/'.local/share/icons'],'index.theme'),('Cursor','cursor-theme',[pathlib.Path('/usr/share/icons'),home/'.icons',home/'.local/share/icons'],'cursors'),('Applications (GTK3)','gtk-theme',[pathlib.Path('/usr/share/themes'),home/'.themes',home/'.local/share/themes'],'gtk-3.0')]:
+   names=sorted({p.name for d in dirs if d.is_dir() for p in d.iterdir() if (p/marker).exists()}|{self.s.get_string(key)})
+   row=Adw.ActionRow(title=label);dd=Gtk.DropDown.new_from_strings(names);dd.set_selected(names.index(self.s.get_string(key)));dd.connect('notify::selected',lambda d,_p,k=key,n=names:self.s.set_string(k,n[d.get_selected()]));row.add_suffix(dd);g.add(row)
+  row=Adw.ActionRow(title='Shell theme',subtitle='Frame Glass is built into Frame Taskbar. External shell themes are not applied automatically.');g.add(row)
+  g=Adw.PreferencesGroup(title='Desktop layouts');page.add(g)
+  for key,label in [('frame','Frame'),('classic','Classic'),('floating','Floating'),('touch','Touch')]:
+   row=Adw.ActionRow(title=label);b=Gtk.Button(label='Apply',valign=Gtk.Align.CENTER);b.connect('clicked',self.layout,key);row.add_suffix(b);g.add(row)
+  g=Adw.PreferencesGroup(title='Motion and effects');page.add(g)
+  row=Adw.ActionRow(title='System animations');sw=Gtk.Switch(valign=Gtk.Align.CENTER);self.s.bind('enable-animations',sw,'active',Gio.SettingsBindFlags.DEFAULT);row.add_suffix(sw);g.add(row)
+  row=Adw.ActionRow(title='Jelly / wobbly windows',subtitle='Not enabled: requires a compatible GNOME 50 effect extension.');g.add(row)
+  w.set_content(root);w.present()
+ def mode(self,b,mode):
+  self.a.set_boolean('high-contrast',mode=='contrast')
+  if mode!='contrast':self.s.set_string('color-scheme',mode)
+  self.status.set_text('Appearance applied')
+ def layout(self,b,key):
+  b.set_sensitive(False)
+  p=Gio.Subprocess.new(['/usr/local/bin/frameos-desktop-activate',key],Gio.SubprocessFlags.STDOUT_PIPE|Gio.SubprocessFlags.STDERR_MERGE)
+  def done(proc,res):
+   try:_,out,_=proc.communicate_utf8_finish(res);self.status.set_text(out.strip())
+   except Exception as e:self.status.set_text(str(e))
+   b.set_sensitive(True)
+  p.communicate_utf8_async(None,None,done)
+Studio().run(None)

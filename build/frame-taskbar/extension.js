@@ -1,4 +1,6 @@
 import St from 'gi://St';
+import GObject from 'gi://GObject';
+import {NotificationCenter} from './notifications.js';
 import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
 import Gio from 'gi://Gio';
@@ -11,7 +13,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {showPanel,hidePanel,appear,resetMotion} from './motion.js';
 export default class FrameTaskbar extends Extension {
  enable() {
-   this._signals=[]; this._open=false;
+   this._signals=[]; this._open=false;this._refreshId=0;this._launchId=0;
    this._layoutSettings=new Gio.Settings({schema_id:'org.frameos.desktop'});
    this._layout=this._layoutSettings.get_string('layout');
    try {
@@ -29,9 +31,9 @@ export default class FrameTaskbar extends Extension {
      timerButton.visible=false;
      this._bar.add_child(timerButton);
      this._clock=new St.Button({style_class:'frame-clock',can_focus:true,accessible_name:'Calendar and notifications'});
-     this._clock.connect('clicked',()=>{this._hide();this._system?.hide();this._activity?.hide();Main.panel.statusArea.dateMenu.menu.toggle();});
+     this._clock.connect('clicked',()=>{this._hide();this._system?.hide();this._activity?.hide();this._notifications?.toggle();});
      this._nativeSettings=new St.Button({style_class:'frame-app-button',accessible_name:'Quick settings',can_focus:true,child:new St.Icon({icon_name:'emblem-system-symbolic',icon_size:22})});
-     this._nativeSettings.connect('clicked',()=>{this._hide();Main.panel.statusArea.quickSettings.menu.toggle();});
+     this._nativeSettings.connect('clicked',()=>{this._hide();Gio.Subprocess.new(['gnome-control-center'],Gio.SubprocessFlags.NONE);});
      this._bar.add_child(this._nativeSettings);
      this._bar.add_child(this._clock);
      this._launchpad=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:'All applications',child:new St.Icon({icon_name:'view-app-grid-symbolic',icon_size:30})});
@@ -58,29 +60,32 @@ export default class FrameTaskbar extends Extension {
      Main.layoutManager.addChrome(this._menu,{affectsStruts:false,trackFullscreen:true});
      this._watch(this._search.clutter_text,'text-changed',()=>{if(this._open){try{this._renderMenu();}catch(e){console.error('Frame Start search: '+e.stack);}}});
      this._watch(this._menu,'key-press-event',(_a,e)=>{if(e.get_key_symbol()===Clutter.KEY_Escape){this._hide();return Clutter.EVENT_STOP;}return Clutter.EVENT_PROPAGATE;});
-     this._watch(this._apps,'app-state-changed',()=>this._renderApps());
-     this._watch(this._apps,'installed-changed',()=>{this._renderApps();if(this._open)this._renderMenu();});
-     this._watch(this._favorites,'changed',()=>{this._renderApps();if(this._open)this._renderMenu();});
-     this._watch(global.display,'notify::focus-window',()=>this._renderApps());
+     this._watch(this._apps,'app-state-changed',()=>this._queueApps());
+     this._watch(this._apps,'installed-changed',()=>this._queueApps());
+     this._watch(this._favorites,'changed',()=>this._queueApps());
+     this._watch(global.display,'notify::focus-window',()=>this._queueApps());
      this._watch(Main.layoutManager,'monitors-changed',()=>this._position());
      this._watch(Main.overview,'showing',()=>{this._hide();this._system?.hide();this._activity?.hide();});
      this._tick();this._timer=GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,15,()=>{this._tick();return GLib.SOURCE_CONTINUE;});
-     this._applyLayout();
+     this._notifications=new NotificationCenter(()=>{this._hide();this._activity?.hide();this._system?.hide();});
+     this._menu.hide();this._notifications.hide();this._applyLayout();
+     try{const id=GObject.signal_lookup('overlay-key',global.display.constructor.$gtype);this._overlaySignal=GObject.signal_handler_find(global.display,{signalId:id});if(this._overlaySignal){GObject.signal_handler_block(global.display,this._overlaySignal);this._watch(global.display,'overlay-key',()=>this._toggle());}}catch(e){console.error('Frame Super: '+e.stack);}
+     this._panelWasVisible=Main.layoutManager.panelBox.visible;Main.layoutManager.panelBox.hide();
      console.log('FRAME_TASKBAR_CORE_READY');
      // Optional modules must never prevent Start or the taskbar from loading.
      this._generation=(this._generation??0)+1;
      const generation=this._generation;
      import('./activity.js').then(({Activity})=>{
        if(this._generation!==generation||!this._bar)return;
-       this._activity=new Activity(()=>{this._hide();this._system?.hide();Main.panel.statusArea.dateMenu.menu.close();});
+       this._activity=new Activity(()=>{this._hide();this._system?.hide();this._notifications?.hide();});
        this._bar.insert_child_at_index(this._activity.actor,3);
-       timerButton.visible=true;this._position();console.log('FRAME_ACTIVITY_READY');
+       this._activity.hide();timerButton.visible=true;this._position();console.log('FRAME_ACTIVITY_READY');
      }).catch(e=>console.error('Frame Activity unavailable: '+e.stack));
      import('./system.js').then(({SystemControls})=>{
        if(this._generation!==generation||!this._bar)return;
-       this._system=new SystemControls(()=>{this._hide();this._activity?.hide();Main.panel.statusArea.dateMenu.menu.close();});
+       this._system=new SystemControls(()=>{this._hide();this._activity?.hide();this._notifications?.hide();});
        this._bar.insert_child_at_index(this._system.actor,this._bar.get_children().indexOf(this._clock));
-       this._nativeSettings.hide();this._position();console.log('FRAME_CONTROL_READY');
+       this._system.hide();this._nativeSettings.hide();this._position();console.log('FRAME_CONTROL_READY');
      }).catch(e=>console.error('Frame Control Center unavailable: '+e.stack));
      // Keep the native top panel available during preview: its menu anchors remain functional.
    } catch(e){this.disable();throw e;}
@@ -99,8 +104,8 @@ export default class FrameTaskbar extends Extension {
  }
  _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;
    const touch=this._layout==='touch',floating=this._layout!=='classic'&&!touch;
-   const inset=floating?12:0,h=touch?70:56,w=Math.max(200,m.width-2*inset);
-   this._activity?.position(m);this._system?.position(m);
+   const inset=floating?14:0,h=touch?74:60,w=Math.max(200,m.width-2*inset);
+   this._activity?.position(m);this._system?.position(m);this._notifications?.position(m);
    this._bar.set_size(w,h);this._bar.set_position(m.x+inset,m.y+m.height-h-inset);
    const mw=Math.min(touch?460:390,w),mh=Math.min(470,m.height-h-42);
    this._menu.set_size(mw,mh);this._menu.set_position(m.x+Math.max(8,inset),m.y+m.height-h-inset-mh-10);
@@ -113,7 +118,7 @@ export default class FrameTaskbar extends Extension {
      const item=new St.BoxLayout({vertical:true,style_class:'frame-app-item'});
      const b=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:app.get_name(),child:app.create_icon_texture(this._layout==='touch'?40:28)});
      if(active?.get_id()===id)b.add_style_pseudo_class('checked');
-     b.connect('clicked',()=>{this._hide();const windows=app.get_windows().filter(w=>!w.skip_taskbar);if(active?.get_id()===id&&windows.length===1)windows[0].minimize();else app.activate();});
+     b.connect('clicked',()=>this._launch(app,true));
      item.add_child(b);item.add_child(new St.Widget({style_class:app.get_windows().length?'frame-indicator':'frame-indicator empty'}));this._list.add_child(item);
    }
  }
@@ -125,11 +130,13 @@ export default class FrameTaskbar extends Extension {
    const sorted=(q||this._all)?apps.sort((a,b)=>a.get_name().localeCompare(b.get_name())):apps;
    let count=0;for(const app of sorted){if(q&&!app.get_name().toLocaleLowerCase().includes(q)&&!app.get_id().toLowerCase().includes(q))continue;if(++count>150)break;
      const row=new St.BoxLayout({style_class:'frame-menu-row'});row.add_child(app.create_icon_texture(30));row.add_child(new St.Label({text:app.get_name(),y_align:Clutter.ActorAlign.CENTER,x_expand:true}));
-     const b=new St.Button({child:row,style_class:'frame-menu-button',can_focus:true,accessible_name:app.get_name()});b.connect('clicked',()=>{this._hide();app.activate();});this._results.add_child(b);
+     const b=new St.Button({child:row,style_class:'frame-menu-button',can_focus:true,accessible_name:app.get_name()});b.connect('clicked',()=>this._launch(app,false));this._results.add_child(b);
    }
    if(!count)this._results.add_child(new St.Label({text:'No applications found',style_class:'frame-section'}));
  }
- _toggle(){if(this._open){this._hide();return;}this._system?.hide();this._activity?.hide();this._all=false;this._search.set_text('');this._open=true;showPanel(this._menu,this._search);try{this._renderMenu();}catch(e){console.error('Frame Start: '+e.stack);this._results.destroy_all_children();const b=new St.Button({label:'Open all applications',style_class:'frame-action',can_focus:true});b.connect('clicked',()=>{this._hide();Main.overview.showApps();});this._results.add_child(b);}}
+ _toggle(){if(this._open){this._hide();return;}this._system?.hide();this._activity?.hide();this._notifications?.hide();this._all=false;this._search.set_text('');this._open=true;showPanel(this._menu,this._search);try{this._renderMenu();}catch(e){console.error('Frame Start: '+e.stack);this._results.destroy_all_children();const b=new St.Button({label:'Open all applications',style_class:'frame-action',can_focus:true});b.connect('clicked',()=>{this._hide();Main.overview.showApps();});this._results.add_child(b);}}
  _hide(){this._open=false;hidePanel(this._menu);}
- disable(){this._generation=(this._generation??0)+1;try{this._system?.destroy();}catch(e){console.error(e);}this._system=null;try{this._activity?.destroy();}catch(e){console.error(e);}this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
+ _queueApps(){if(this._refreshId)return;this._refreshId=GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE,()=>{this._refreshId=0;if(this._bar){try{this._renderApps();}catch(e){console.error(e);}}return GLib.SOURCE_REMOVE;});}
+ _launch(app,minimize){this._hide();this._notifications?.hide();this._system?.hide();this._activity?.hide();if(this._launchId)return;this._launchId=GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE,()=>{this._launchId=0;try{const focus=global.display.focus_window;const current=focus?Shell.WindowTracker.get_default().get_window_app(focus):null;const windows=app.get_windows().filter(w=>!w.skip_taskbar);if(minimize&&current?.get_id()===app.get_id()&&windows.length===1)windows[0].minimize();else app.activate();}catch(e){console.error(e);}return GLib.SOURCE_REMOVE;});}
+ disable(){for(const key of ['_refreshId','_launchId'])if(this[key]){GLib.source_remove(this[key]);this[key]=0;}if(this._overlaySignal){try{GObject.signal_handler_unblock(global.display,this._overlaySignal);}catch(e){console.error(e);}this._overlaySignal=0;}if(this._panelWasVisible!==undefined){Main.layoutManager.panelBox.visible=this._panelWasVisible;this._panelWasVisible=undefined;}try{this._notifications?.destroy();}catch(e){console.error(e);}this._notifications=null;this._generation=(this._generation??0)+1;try{this._system?.destroy();}catch(e){console.error(e);}this._system=null;try{this._activity?.destroy();}catch(e){console.error(e);}this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
 }

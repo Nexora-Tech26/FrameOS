@@ -33,7 +33,7 @@ class App(Adw.Application):
                 settings(sch).bind(key,sw,"active",Gio.SettingsBindFlags.DEFAULT)
             elif label.startswith("Adaptive"):
                 sw.set_active(bool(self.data.get("adaptive")));sw.connect("notify::active",self.adaptive)
-        row=Adw.ActionRow(title="Appearance");combo=Gtk.DropDown.new_from_strings(["Dark","Light"]);combo.set_selected(0 if settings("org.gnome.desktop.interface").get_string("color-scheme")=="prefer-dark" else 1);combo.connect("notify::selected",self.theme);row.add_suffix(combo);group.add(row)
+        row=Adw.ActionRow(title="Appearance",subtitle="Personalize FrameOS in Theme Studio");b=Gtk.Button(label="Open Theme Studio",valign=Gtk.Align.CENTER);b.connect("clicked",lambda *_:Gio.Subprocess.new(["/usr/local/bin/frameos-theme-studio"],Gio.SubprocessFlags.NONE));row.add_suffix(b);group.add(row)
         group=Adw.PreferencesGroup(title="App Groups",description="Save a group of installed applications and launch them together.");content.add(group)
         self.name=Adw.EntryRow(title="Group name");group.add(self.name)
         self.apps=Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE);self.apps.add_css_class("boxed-list");group.add(self.apps)
