@@ -33,3 +33,9 @@
 .frame-control-tile:hover {background-color:#46566c;}
 .frame-tile-content {spacing:7px;text-align:center;}
 .frame-control-panel .frame-action {font-size:11px;padding:8px;}
+
+.frame-layout-classic,.frame-layout-touch {border-radius:0;box-shadow:none;background-color:#232831;}
+.frame-layout-touch {padding:6px 12px;spacing:12px;}
+.frame-layout-touch .frame-app-button,.frame-layout-touch .frame-start-button {padding:7px 10px;border-radius:12px;}
+.frame-layout-touch .frame-system-button,.frame-layout-touch .frame-clock {padding:10px 8px;}
+.frame-layout-touch .frame-app-list {spacing:8px;}

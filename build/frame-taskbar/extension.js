@@ -11,6 +11,8 @@ import {SystemControls} from './system.js';
 export default class FrameTaskbar extends Extension {
  enable() {
    this._signals=[]; this._open=false;
+   this._layoutSettings=new Gio.Settings({schema_id:'org.frameos.desktop'});
+   this._layout=this._layoutSettings.get_string('layout');
    try {
      this._apps=Shell.AppSystem.get_default(); this._favorites=AppFavorites.getAppFavorites();
      this._bar=new St.BoxLayout({style_class:'frame-taskbar',reactive:true});
@@ -30,6 +32,10 @@ export default class FrameTaskbar extends Extension {
      this._system=new SystemControls(()=>{this._hide();this._activity.hide();Main.panel.statusArea.dateMenu.menu.close();});
      this._bar.add_child(this._system.actor);
      this._bar.add_child(this._clock);
+     this._launchpad=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:'All applications',child:new St.Icon({icon_name:'view-app-grid-symbolic',icon_size:30})});
+     this._launchpad.connect('clicked',()=>{this._hide();this._system?.hide();this._activity?.hide();Main.overview.showApps();});
+     this._bar.add_child(this._launchpad);
+     this._watch(this._layoutSettings,'changed::layout',()=>{this._layout=this._layoutSettings.get_string('layout');this._applyLayout();});
      Main.layoutManager.addChrome(this._bar,{affectsStruts:true,trackFullscreen:true});
      this._menu=new St.BoxLayout({vertical:true,style_class:'frame-start-menu',reactive:true,visible:false});
      this._menu.add_child(new St.Label({text:'Start',style_class:'frame-heading'}));
@@ -57,20 +63,35 @@ export default class FrameTaskbar extends Extension {
      this._watch(Main.layoutManager,'monitors-changed',()=>this._position());
      this._watch(Main.overview,'showing',()=>{this._hide();this._system?.hide();this._activity?.hide();});
      this._tick();this._timer=GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,15,()=>{this._tick();return GLib.SOURCE_CONTINUE;});
-     this._position();this._renderApps();
+     this._applyLayout();
      // Keep the native top panel available during preview: its menu anchors remain functional.
    } catch(e){this.disable();throw e;}
  }
  _watch(o,s,f){this._signals.push([o,o.connect(s,f)]);}
  _tick(){this._clock.label=GLib.DateTime.new_now_local().format('%H:%M\n%d.%m.%Y');}
- _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;this._activity?.position(m);this._system?.position(m);const w=Math.max(200,m.width-24);this._bar.set_size(w,52);this._bar.set_position(m.x+12,m.y+m.height-64);const mw=Math.min(390,w);const mh=Math.min(470,m.height-100);this._menu.set_size(mw,mh);this._menu.set_position(m.x+12,m.y+m.height-76-mh);}
+ _applyLayout(){
+   const touch=this._layout==='touch';
+   for(const cls of ['frame-layout-frame','frame-layout-classic','frame-layout-touch'])this._bar.remove_style_class_name(cls);
+   this._bar.add_style_class_name('frame-layout-'+(touch?'touch':this._layout==='classic'?'classic':'frame'));
+   this._list.set_x_align(touch?Clutter.ActorAlign.CENTER:Clutter.ActorAlign.FILL);
+   this._launchpad.visible=touch;
+   this._position();this._renderApps();
+ }
+ _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;
+   const touch=this._layout==='touch',floating=this._layout!=='classic'&&!touch;
+   const inset=floating?12:0,h=touch?70:52,w=Math.max(200,m.width-2*inset);
+   this._activity?.position(m);this._system?.position(m);
+   this._bar.set_size(w,h);this._bar.set_position(m.x+inset,m.y+m.height-h-inset);
+   const mw=Math.min(touch?460:390,w),mh=Math.min(470,m.height-h-42);
+   this._menu.set_size(mw,mh);this._menu.set_position(m.x+Math.max(8,inset),m.y+m.height-h-inset-mh-10);
+ }
  _renderApps(){
    this._list.destroy_all_children();
    const apps=[...this._favorites.getFavorites(),...this._apps.get_running()];const ids=new Set();
    const focus=global.display.focus_window;const active=focus?Shell.WindowTracker.get_default().get_window_app(focus):null;
-   for(const app of apps){const id=app.get_id();if(ids.has(id))continue;ids.add(id);if(ids.size>Math.max(3,Math.min(14,Math.floor(((Main.layoutManager.primaryMonitor?.width??1024)-460)/48))))break;
+   for(const app of apps){const id=app.get_id();if(ids.has(id))continue;ids.add(id);if(ids.size>Math.max(3,Math.min(14,Math.floor(((Main.layoutManager.primaryMonitor?.width??1024)-480)/(this._layout==='touch'?64:48)))))break;
      const item=new St.BoxLayout({vertical:true,style_class:'frame-app-item'});
-     const b=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:app.get_name(),child:app.create_icon_texture(28)});
+     const b=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:app.get_name(),child:app.create_icon_texture(this._layout==='touch'?40:28)});
      if(active?.get_id()===id)b.add_style_pseudo_class('checked');
      b.connect('clicked',()=>{this._hide();const windows=app.get_windows().filter(w=>!w.skip_taskbar);if(active?.get_id()===id&&windows.length===1)windows[0].minimize();else app.activate();});
      item.add_child(b);item.add_child(new St.Widget({style_class:app.get_windows().length?'frame-indicator':'frame-indicator empty'}));this._list.add_child(item);

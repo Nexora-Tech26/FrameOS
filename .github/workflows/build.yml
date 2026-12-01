@@ -28,18 +28,21 @@ jobs:
         with:
           path: .build-cache/native-ui
           key: frameos-resolute-native-ui-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh','build/part3-ui.sh','build/frame-gtk.css') }}
-      - name: Build Part 13 Preview
+      - name: Build Part 14 Preview
         run: |
-          for f in build/part13.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
+          for f in build/part14.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
           python3 -m py_compile build/modes.py build/install-extensions.py build/select-packs.py build/install-packs.py build/workspace.py build/adaptive.py build/guard-unpack.py build/check-target.py
           python3 -m py_compile build/layout-preview.py
           node --input-type=module --check < build/frame-taskbar/extension.js
           node --input-type=module --check < build/frame-taskbar/activity.js
           node --input-type=module --check < build/frame-taskbar/system.js
-          bash build/part13.sh
+          mkdir -p /tmp/frame-schema
+          cp build/frame-desktop.gschema.xml /tmp/frame-schema/org.frameos.desktop.gschema.xml
+          glib-compile-schemas --strict /tmp/frame-schema
+          bash build/part14.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: FrameOS-part13-preview
+          name: FrameOS-part14-preview
           path: dist/
           compression-level: 0
           if-no-files-found: error

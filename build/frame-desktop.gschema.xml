@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+ <schema id="org.frameos.desktop" path="/org/frameos/desktop/">
+  <key name="layout" type="s"><choices><choice value="frame"/><choice value="classic"/><choice value="floating"/><choice value="touch"/></choices><default>'floating'</default><summary>Desktop layout</summary></key>
+ </schema>
+</schemalist>
