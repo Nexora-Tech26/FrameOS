@@ -21,3 +21,15 @@
 .frame-activity-line {spacing:8px;}
 .frame-activity-panel {background-color:#252a33;border-radius:18px;padding:16px;spacing:12px;color:#edf2f8;box-shadow:0 5px 16px rgba(0,0,0,0.35);}
 .frame-activity-panel .frame-action {font-size:11px;padding:6px;}
+
+.frame-system-button {padding:6px 9px;border-radius:12px;color:#edf2f8;}
+.frame-system-button:hover {background-color:#414f63;}
+.frame-system-icons {spacing:7px;}
+.frame-clock {font-size:11px;text-align:center;padding:3px 8px;}
+.frame-control-panel {background-color:#252a33;border-radius:18px;padding:16px;spacing:12px;color:#edf2f8;box-shadow:0 5px 16px rgba(0,0,0,0.35);}
+.frame-control-row {spacing:8px;}
+.frame-control-tile {background-color:#363d49;border-radius:14px;padding:12px 8px;color:#edf2f8;}
+.frame-control-tile:checked {background-color:#516e92;}
+.frame-control-tile:hover {background-color:#46566c;}
+.frame-tile-content {spacing:7px;text-align:center;}
+.frame-control-panel .frame-action {font-size:11px;padding:8px;}

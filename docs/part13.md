@@ -1,0 +1,2 @@
+# Control Center preview
+Adds a bottom-right panel with NetworkManager Wi-Fi, GNOME rfkill Bluetooth, GVC volume and mute, notification banner toggle, UPower battery status, and Settings links. Taskbar shows system status and date/time. Native GNOME calendar and notification menu retained (top-panel anchor); top panel deliberately retained pending safe migration. No custom notification history or calendar yet. Network icon indicates connection type, not measured signal strength. No runtime or screenshot validation. Test on hardware with and without Wi-Fi/Bluetooth/battery.
