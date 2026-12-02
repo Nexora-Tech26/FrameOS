@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 23 — Gaming Center",
+  "description": "FrameOS Part 24 — Graphics Compatibility",
   "shell-version": [
     "50"
   ],
-  "version": 23
+  "version": 24
 }

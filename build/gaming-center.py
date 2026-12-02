@@ -21,10 +21,10 @@ class Gaming(Adw.Application):
   side=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12)
   icon=Gtk.Image.new_from_icon_name('applications-games-symbolic');icon.set_pixel_size(64);side.append(icon)
   stack=Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE);stack.set_vexpand(True);stack.set_hexpand(True)
-  for name in ('Launchers','Compatibility','Diagnostics'):
+  for name in ('Launchers','Compatibility','Graphics','Diagnostics'):
    b=Gtk.Button(label=name);b.connect('clicked',lambda _,n=name:stack.set_visible_child_name(n));side.append(b)
   main.append(bubble(side,'frame-sidebar'));body=bubble(stack);body.set_hexpand(True);main.append(body)
-  for name in ('Launchers','Compatibility','Diagnostics'):
+  for name in ('Launchers','Compatibility','Graphics','Diagnostics'):
    page=Adw.PreferencesPage();g=Adw.PreferencesGroup(title=name);page.add(g);stack.add_named(page,name)
    if name=='Launchers':
     for title,appid,exe in APPS:
@@ -34,10 +34,17 @@ class Gaming(Adw.Application):
     for title,desc,url in [('Proton','Steam compatibility tools and official game support','https://partner.steamgames.com/doc/steamhardware/proton'),('Anti-cheat','Check game-specific EAC and BattlEye support. No bypass or spoofing.','https://areweanticheatyet.com/'),('ProtonDB','Community compatibility reports','https://www.protondb.com/'),('Steam Deck Verified','Official compatibility information','https://www.steamdeck.com/en/verified')]:
      row=Adw.ActionRow(title=title,subtitle=desc);b=Gtk.Button(label='Open',valign=Gtk.Align.CENTER);b.connect('clicked',lambda _,u=url:webbrowser.open(u));row.add_suffix(b);g.add(row)
     row=Adw.ActionRow(title='Proton logging',subtitle='Set PROTON_LOG=1 %command% in Steam launch options for troubleshooting.');g.add(row)
+   elif name=='Graphics':
+    for title,desc,options in [('Balanced','Default Proton graphics backend','%command%'),('Performance','GameMode with FPS overlay','gamemoderun mangohud %command%'),('Compatibility','Use WineD3D OpenGL instead of DXVK','PROTON_USE_WINED3D=1 %command%'),('Troubleshooting','Enable Proton log','PROTON_LOG=1 %command%')]:
+     row=Adw.ActionRow(title=title,subtitle=desc);b=Gtk.Button(label='Copy Steam options',valign=Gtk.Align.CENTER);b.connect('clicked',lambda btn,o=options:self.copy_options(btn,o));row.add_suffix(b);g.add(row)
+    row=Adw.ActionRow(title='DXVK / VKD3D',subtitle='Steam Proton includes its own graphics runtimes. For standalone Wine prefixes, use Windows Bridge. Flatpak Steam needs compatible overlay extensions; host commands may not be visible.');g.add(row)
+    b=Gtk.Button(label='Open Windows Bridge');b.connect('clicked',lambda *_:subprocess.Popen(['/usr/local/bin/frameos-windows-bridge']));g.add(b)
    else:
     b=Gtk.Button(label='Run diagnostics');b.connect('clicked',self.diagnose);g.add(b)
     self.report=Gtk.Label(label='Not checked',selectable=True,wrap=True,xalign=0);g.add(self.report)
   self.status=Gtk.Label(wrap=True);root.append(main);root.append(self.status);w.set_content(root);w.present()
+ def copy_options(self,b,options):
+  b.get_clipboard().set(options);self.status.set_text('Copied: '+options+' — paste into Steam game launch options.')
  def open_app(self,b,appid,exe):
   if self.busy:return
   if shutil.which(exe):
@@ -68,7 +75,7 @@ class Gaming(Adw.Application):
   b.set_sensitive(False);self.report.set_text('Checking…')
   def work():
    lines=[]
-   for title,args in [('Wine',['wine','--version']),('Vulkan',['vulkaninfo','--summary']),('GPU',['lspci','-nnk']),('GameMode',['gamemoded','-t']),('32-bit architecture',['dpkg','--print-foreign-architectures']),('Flatpak launchers',['flatpak','list','--app','--columns=application'])]:
+   for title,args in [('MangoHud',['mangohud','--version']),('Wine',['wine','--version']),('Vulkan',['vulkaninfo','--summary']),('GPU',['lspci','-nnk']),('GameMode',['gamemoded','-t']),('32-bit architecture',['dpkg','--print-foreign-architectures']),('Flatpak launchers',['flatpak','list','--app','--columns=application'])]:
     rc,msg=command(args,20)
     if title=='GPU':msg='\n'.join(l for l in msg.splitlines() if any(x in l.lower() for x in ('vga','3d controller','display controller','kernel driver in use')))
     lines.append(title+(' — OK' if rc==0 else ' — Check required')+'\n'+msg[:1800])

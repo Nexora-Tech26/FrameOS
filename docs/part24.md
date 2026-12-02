@@ -1,0 +1,2 @@
+# Graphics compatibility
+MangoHud host package, GameMode and MangoHud launch switches for standalone Wine EXE files, explicit Winetricks dxvk and vkd3d actions for selected Wine prefixes. Winetricks downloads components on demand; its vkd3d verb is not guaranteed to be VKD3D-Proton. Steam Proton manages its own DXVK/VKD3D-Proton. Gaming Center copies Steam launch options; no automatic per-game configuration. Flatpak overlays require matching runtime extensions. No QEMU; runtime testing pending.

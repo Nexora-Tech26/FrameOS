@@ -25,7 +25,9 @@ class Bridge(Adw.Application):
   self.path=Adw.ActionRow(title='Windows file',subtitle='No file selected');g.add(self.path)
   b=Gtk.Button(label='Browse',valign=Gtk.Align.CENTER);b.connect('clicked',self.browse,w);self.path.add_suffix(b)
   self.name=Adw.EntryRow(title='Wine prefix');self.name.set_text('default');g.add(self.name)
-  for label,cb in [('Run selected file',self.run_file),('Wine configuration',lambda *_:self.run(['winecfg'])),('Installed programs',lambda *_:self.run(['wine','uninstaller'])),('Open prefix folder',self.open_prefix)]:
+  self.hud=Gtk.Switch(valign=Gtk.Align.CENTER);row=Adw.ActionRow(title='MangoHud overlay');row.add_suffix(self.hud);g.add(row)
+  self.performance=Gtk.Switch(valign=Gtk.Align.CENTER);row=Adw.ActionRow(title='GameMode');row.add_suffix(self.performance);g.add(row)
+  for label,cb in [('Install DXVK into prefix',lambda *_:self.runtime('dxvk')),('Install VKD3D into prefix',lambda *_:self.runtime('vkd3d')),('Run selected file',self.run_file),('Wine configuration',lambda *_:self.run(['winecfg'])),('Installed programs',lambda *_:self.run(['wine','uninstaller'])),('Open prefix folder',self.open_prefix)]:
    b=Gtk.Button(label=label);b.connect('clicked',cb);g.add(b)
   self.status=Gtk.Label(wrap=True);root.append(page);root.append(self.status);page.set_vexpand(True);w.set_content(root);w.present()
  def select(self,file):
@@ -45,12 +47,18 @@ class Bridge(Adw.Application):
   d=Adw.MessageDialog(transient_for=self.get_active_window(),heading='Run Windows application?',body='Only continue if you trust this file. Wine applications can access your user files.\n'+path)
   d.add_response('cancel','Cancel');d.add_response('run','Run');d.set_default_response('cancel');d.set_close_response('cancel')
   d.connect('response',lambda _,response:self.run(['wine','msiexec','/i',path] if path.lower().endswith('.msi') else ['wine',path]) if response=='run' else None);d.present()
+ def runtime(self,verb):
+  d=Adw.MessageDialog(transient_for=self.get_active_window(),heading='Install '+verb+'?',body='Winetricks will download components and modify the selected Wine prefix. Close applications using this prefix first. This does not modify Steam Proton prefixes.')
+  d.add_response('cancel','Cancel');d.add_response('install','Install');d.set_default_response('cancel');d.set_close_response('cancel');d.connect('response',lambda _,v:self.run(['winetricks',verb]) if v=='install' else None);d.present()
  def run(self,argv):
   try:
    if os.getuid()==0:raise ValueError('Do not run Wine as root.')
    p=prefix(self.name.get_text().strip())
    if not shutil.which(argv[0]):raise ValueError('Wine is not installed.')
    env=dict(os.environ,WINEPREFIX=str(p))
+   if argv[0]=='wine' and len(argv)>1 and argv[1].lower().endswith('.exe'):
+    if self.hud.get_active():env['MANGOHUD']='1'
+    if self.performance.get_active() and shutil.which('gamemoderun'):argv=['gamemoderun']+argv
    log=BASE/(p.name+'.log')
    with log.open('ab') as out:proc=subprocess.Popen(argv,env=env,stdout=out,stderr=subprocess.STDOUT)
    self.status.set_text('Started. Log: '+str(log))
