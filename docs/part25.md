@@ -1,0 +1,2 @@
+# Linux Applications
+Local DEB delegated to GNOME Software; local Flatpak bundle/reference install with confirmation; AppImage header validation, per-user copied file, desktop launcher and removal. Snap list and store link; no direct Snap installation UI. Installed list covers Flatpak, Snap and integrated AppImages; DEB management delegated to GNOME Software. Flatpak permission inspection, network deny and user override reset. AppImage FUSE 2 compatibility package. MIME handler registered without overriding defaults. No runtime tests or QEMU.
