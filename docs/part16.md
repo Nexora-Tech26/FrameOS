@@ -1,0 +1,2 @@
+# FrameUI Part 16
+Neutral grayscale translucent shell stylesheet replaces accumulated overrides. Center workspace selector uses Mutter workspace manager, app icons and Start aligned via BinLayout and center alignment. No permanent timer button; Activity capsule appears for MPRIS playback or internal active timers. GNOME Clocks stopwatch/timer has not been integrated; external timer protocol required. Shared GTK app CSS updated, no global GTK override. Blur remains opt-in. Runtime unverified; no QEMU. Installer untouched.

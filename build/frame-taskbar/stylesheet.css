@@ -1,53 +1,31 @@
-.frame-taskbar {background-color:rgba(35,40,49,0.97);border-radius:16px;padding:4px 12px;spacing:10px;box-shadow:0 3px 9px rgba(0,0,0,0.25);color:#f3f5f8;}
-.frame-start-button,.frame-app-button,.frame-clock,.frame-action {border-radius:10px;padding:5px 8px;color:#f3f5f8;}
-.frame-start-button:hover,.frame-app-button:hover,.frame-clock:hover,.frame-action:hover,.frame-app-button:checked {background-color:#465364;}
-.frame-divider {width:1px;background-color:#59616d;margin:8px 0;}
-.frame-app-list {spacing:4px;}
-.frame-app-item {spacing:1px;}
-.frame-indicator {height:2px;background-color:#9bbbe5;border-radius:2px;margin:0 13px;}
+.frame-taskbar {background-color:rgba(38,38,38,0.58);border-radius:29px;padding:4px 12px;spacing:8px;color:#f5f5f5;box-shadow:0 4px 14px rgba(0,0,0,0.18);}
+.frame-task-zone,.frame-center-zone {spacing:8px;}
+.frame-start-button,.frame-app-button,.frame-clock,.frame-system-button,.frame-action,.frame-menu-button,.frame-context-action {border-radius:14px;padding:6px 9px;color:#f5f5f5;}
+.frame-start-button:hover,.frame-app-button:hover,.frame-clock:hover,.frame-system-button:hover,.frame-action:hover,.frame-menu-button:hover,.frame-context-action:hover,.frame-app-button:checked {background-color:rgba(255,255,255,0.14);}
+.frame-divider {width:1px;height:24px;background-color:rgba(255,255,255,0.16);margin:8px 0;}
+.frame-app-list {spacing:3px;}
+.frame-app-item {height:48px;}
+.frame-indicator {height:3px;width:13px;border-radius:2px;background-color:#dedede;margin-bottom:1px;}
 .frame-indicator.empty {background-color:transparent;}
-.frame-start-menu {background-color:#252a33;border-radius:18px;padding:18px;spacing:12px;color:#edf2f8;box-shadow:0 5px 16px rgba(0,0,0,0.35);}
-.frame-heading {font-size:22px;font-weight:bold;}
-.frame-section {color:#b4c0d0;font-size:12px;}
-.frame-search {background-color:#363d49;border-radius:12px;padding:10px;color:#edf2f8;}
+.frame-workspaces {spacing:4px;padding:3px;border-radius:18px;background-color:rgba(0,0,0,0.15);}
+.frame-workspace-button {min-width:24px;min-height:24px;border-radius:12px;padding:3px;color:#ddd;}
+.frame-workspace-button:checked {background-color:rgba(255,255,255,0.25);color:white;font-weight:bold;}
+.frame-workspace-button:hover {background-color:rgba(255,255,255,0.15);}
+.frame-start-menu,.frame-control-panel,.frame-activity-panel,.frame-notification-panel,.frame-window-tools {background-color:rgba(45,45,45,0.76);border-radius:26px;padding:18px;spacing:11px;color:#f5f5f5;box-shadow:0 5px 18px rgba(0,0,0,0.25);}
+.frame-heading {font-size:21px;font-weight:bold;}
+.frame-section {color:#c6c6c6;font-size:12px;}
+.frame-search,.frame-control-tile,.frame-notification-card,.frame-action {background-color:rgba(255,255,255,0.10);border-radius:16px;padding:10px;}
 .frame-scroll {padding:2px;}
-.frame-menu-button {border-radius:10px;padding:8px;}
-.frame-menu-button:hover,.frame-menu-button:focus {background-color:#414f63;}
-.frame-menu-row {spacing:12px;}
-.frame-footer {spacing:10px;}
-.frame-action {background-color:#363d49;}
-.frame-activity {background-color:#141a23;border-radius:20px;padding:5px 12px;color:#e8eff9;margin:3px 0;}
-.frame-activity:hover {background-color:#334156;}
-.frame-activity-line {spacing:8px;}
-.frame-activity-panel {background-color:#252a33;border-radius:18px;padding:16px;spacing:12px;color:#edf2f8;box-shadow:0 5px 16px rgba(0,0,0,0.35);}
-.frame-activity-panel .frame-action {font-size:11px;padding:6px;}
-
-.frame-system-button {padding:6px 9px;border-radius:12px;color:#edf2f8;}
-.frame-system-button:hover {background-color:#414f63;}
-.frame-system-icons {spacing:7px;}
-.frame-clock {font-size:11px;text-align:center;padding:3px 8px;}
-.frame-control-panel {background-color:#252a33;border-radius:18px;padding:16px;spacing:12px;color:#edf2f8;box-shadow:0 5px 16px rgba(0,0,0,0.35);}
-.frame-control-row {spacing:8px;}
-.frame-control-tile {background-color:#363d49;border-radius:14px;padding:12px 8px;color:#edf2f8;}
-.frame-control-tile:checked {background-color:#516e92;}
-.frame-control-tile:hover {background-color:#46566c;}
-.frame-tile-content {spacing:7px;text-align:center;}
-.frame-control-panel .frame-action {font-size:11px;padding:8px;}
-
-.frame-layout-classic,.frame-layout-touch {border-radius:0;box-shadow:none;background-color:#232831;}
-.frame-layout-touch {padding:6px 12px;spacing:12px;}
-.frame-layout-touch .frame-app-button,.frame-layout-touch .frame-start-button {padding:7px 10px;border-radius:12px;}
-.frame-layout-touch .frame-system-button,.frame-layout-touch .frame-clock {padding:10px 8px;}
-.frame-layout-touch .frame-app-list {spacing:8px;}
-
-/* Frame Motion: color transitions only; geometry and opacity via Clutter. */
-.frame-start-button,.frame-app-button,.frame-clock,.frame-action,.frame-menu-button,.frame-activity,.frame-system-button,.frame-control-tile {transition-duration:120ms;}
-
-.frame-layout-frame {background-color:rgba(35,40,49,0.75);border-radius:22px;border:1px solid rgba(220,230,245,0.15);box-shadow:0 4px 12px rgba(0,0,0,0.28);}
-.frame-start-menu,.frame-activity-panel,.frame-control-panel {border-radius:22px;border:1px solid rgba(220,230,245,0.12);}
-
-.frame-taskbar,.frame-layout-frame {background-color:rgba(25,31,43,0.68);border-radius:29px;border:1px solid rgba(220,233,255,0.22);padding:5px 13px;box-shadow:0 6px 20px rgba(0,0,0,0.24);}.frame-layout-classic,.frame-layout-touch {border-radius:0;background-color:rgba(25,31,43,0.88);}.frame-start-menu,.frame-control-panel,.frame-activity-panel,.frame-notification-panel {background-color:rgba(25,31,43,0.88);border-radius:30px;border:1px solid rgba(220,233,255,0.20);padding:20px;spacing:12px;color:#f2f5fc;box-shadow:0 9px 24px rgba(0,0,0,0.32);}.frame-start-button,.frame-app-button,.frame-clock,.frame-system-button,.frame-action,.frame-menu-button {border-radius:18px;}.frame-search,.frame-control-tile,.frame-notification-card {background-color:rgba(130,155,190,0.14);border-radius:20px;padding:12px;}.frame-activity {border-radius:26px;}.frame-calendar-row{spacing:5px;}.frame-calendar-day{min-width:28px;padding:5px;text-align:center;border-radius:12px;}.frame-calendar-today{background-color:#587bb0;color:white;}.frame-notification-list,.frame-notification-card{spacing:6px;}
-
-/* Frame Glass 6 */
-.frame-taskbar,.frame-layout-frame{background-color:rgba(25,31,43,0.65);border:0;border-radius:32px;box-shadow:0 4px 16px rgba(0,0,0,0.20);}.frame-layout-classic,.frame-layout-touch{border-radius:0;}.frame-start-menu,.frame-control-panel,.frame-activity-panel,.frame-notification-panel,.frame-window-tools{background-color:rgba(24,30,42,0.80);color:#f2f5fc;border:0;border-radius:28px;padding:18px;spacing:10px;box-shadow:0 6px 18px rgba(0,0,0,0.22);}.frame-context-action{padding:9px 14px;border-radius:16px;text-align:left;color:#f2f5fc;}.frame-context-action:hover{background-color:rgba(150,180,220,0.22);}.frame-preview-card{spacing:6px;}.frame-search,.frame-control-tile,.frame-notification-card{border:0;background-color:rgba(160,180,210,0.12);}
-.popup-menu-content,.quick-settings,.message-list,.calendar,.osd-window{border-radius:24px;}.popup-menu-content,.osd-window{background-color:rgba(28,34,46,0.88);}
+.frame-menu-row,.frame-footer,.frame-control-row,.frame-system-icons,.frame-activity-line,.frame-notification-list,.frame-notification-card,.frame-calendar-row,.frame-preview-card {spacing:7px;}
+.frame-activity {background-color:rgba(20,20,20,0.70);border-radius:22px;padding:7px 12px;color:#f5f5f5;}
+.frame-control-tile:checked {background-color:rgba(255,255,255,0.28);}
+.frame-control-tile:hover {background-color:rgba(255,255,255,0.17);}
+.frame-tile-content {spacing:6px;text-align:center;}
+.frame-clock {font-size:11px;text-align:center;}
+.frame-calendar-day {min-width:28px;padding:5px;text-align:center;border-radius:12px;}
+.frame-calendar-today {background-color:rgba(255,255,255,0.25);font-weight:bold;}
+.frame-layout-classic,.frame-layout-touch {border-radius:0;}
+.frame-layout-touch .frame-app-item {height:62px;}
+.frame-layout-touch .frame-app-button,.frame-layout-touch .frame-start-button {padding:8px 10px;}
+.popup-menu-content,.osd-window {background-color:rgba(45,45,45,0.85);border-radius:22px;}
+.quick-settings,.message-list,.calendar {border-radius:22px;}

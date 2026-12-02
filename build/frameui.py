@@ -8,9 +8,11 @@ def setup(name,app_id):
  if display:
   provider=Gtk.CssProvider()
   provider.load_from_data(b"""
-.frame-root {padding:10px;}
-.frame-sidebar,.frame-content {background-color:alpha(currentColor,0.055);border-radius:18px;padding:14px;box-shadow:0 2px 6px alpha(black,0.12);}
-.frame-sidebar button,.frame-content button {border-radius:11px;}
+.frame-root {padding:12px;}
+.frame-root button {border-radius:14px;}
+.frame-root entry {border-radius:14px;}
+.frame-sidebar,.frame-content {background-color:alpha(currentColor,0.045);border-radius:24px;padding:18px;box-shadow:0 2px 6px alpha(black,0.08);}
+.frame-sidebar button,.frame-content button {border-radius:14px;}
 .frame-sidebar {min-width:145px;}
 .frame-caption {font-weight:bold;font-size:17px;}
 """)

@@ -66,9 +66,9 @@ export class Activity {
   const meta=this._prop(p,'Metadata')??{};const unwrap=x=>x?.deep_unpack?x.deep_unpack():x;
   const title=String(unwrap(meta['xesam:title'])??'Media playback');const artists=unwrap(meta['xesam:artist']);const artist=Array.isArray(artists)?artists.join(', '):'';
   const playing=this._prop(p,'PlaybackStatus')==='Playing';
-  const visible=Boolean(p||this._deadline||this._finished);
+  const visible=Boolean(p||this._deadline);
   if(visible&&!this.actor.visible)appear(this.actor);
-  else if(!visible&&this.actor.visible){resetMotion(this.actor);this.actor.hide();}
+  else if(!visible&&this.actor.visible){resetMotion(this.actor);this.actor.hide();this.hide();}
   this._icon.icon_name=this._deadline||this._finished?'alarm-symbolic':playing?'media-playback-start-symbolic':'media-playback-pause-symbolic';
   const shorten=(s,n)=>Array.from(s).length>n?Array.from(s).slice(0,n-1).join('')+'…':s;
   this._label.text=this._deadline?time:this._finished?'Timer finished':shorten(title,22);

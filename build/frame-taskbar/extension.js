@@ -22,26 +22,27 @@ export default class FrameTaskbar extends Extension {
    try {
      this._apps=Shell.AppSystem.get_default(); this._favorites=AppFavorites.getAppFavorites();
      this._bar=new St.BoxLayout({style_class:'frame-taskbar',reactive:true});
+     this._left=new St.BoxLayout({x_expand:true,y_align:Clutter.ActorAlign.CENTER,style_class:'frame-task-zone'});this._center=new St.BoxLayout({y_align:Clutter.ActorAlign.CENTER,style_class:'frame-center-zone'});this._right=new St.BoxLayout({x_expand:true,y_align:Clutter.ActorAlign.CENTER,x_align:Clutter.ActorAlign.END,style_class:'frame-task-zone'});this._bar.add_child(this._left);this._bar.add_child(this._center);this._bar.add_child(this._right);
      this._start=new St.Button({style_class:'frame-start-button',accessible_name:'Start',can_focus:true,child:new St.Icon({gicon:new Gio.FileIcon({file:Gio.File.new_for_path(this.path+'/logo.svg')}),icon_size:28})});
      this._start.connect('clicked',()=>this._toggle());
-     this._bar.add_child(this._start);
-     this._bar.add_child(new St.Widget({style_class:'frame-divider'}));
+     this._start.y_align=Clutter.ActorAlign.CENTER;this._left.add_child(this._start);
+     this._left.add_child(new St.Widget({style_class:'frame-divider'}));
      this._list=new St.BoxLayout({style_class:'frame-app-list',x_expand:true});
-     this._bar.add_child(this._list);
+     this._list.y_align=Clutter.ActorAlign.CENTER;this._left.add_child(this._list);
 
-     const timerButton=new St.Button({style_class:'frame-app-button',accessible_name:'Activity and timers',can_focus:true,child:new St.Icon({icon_name:'alarm-symbolic',icon_size:18})});
-     timerButton.connect('clicked',()=>{this._hide();this._system?.hide();this._notifications?.hide();this._tools?.hide();this._activity?.toggle();});
-     timerButton.visible=false;
-     this._bar.add_child(timerButton);
+     this._workspaces=new St.BoxLayout({style_class:'frame-workspaces',y_align:Clutter.ActorAlign.CENTER});this._center.add_child(this._workspaces);
+     this._watch(global.workspace_manager,'active-workspace-changed',()=>this._renderWorkspaces());
+     this._watch(global.workspace_manager,'notify::n-workspaces',()=>this._renderWorkspaces());
+     this._renderWorkspaces();
      this._clock=new St.Button({style_class:'frame-clock',can_focus:true,accessible_name:'Calendar and notifications'});
      this._clock.connect('clicked',()=>{this._hide();this._system?.hide();this._activity?.hide();this._notifications?.toggle();});
      this._nativeSettings=new St.Button({style_class:'frame-app-button',accessible_name:'Quick settings',can_focus:true,child:new St.Icon({icon_name:'emblem-system-symbolic',icon_size:22})});
      this._nativeSettings.connect('clicked',()=>{this._hide();Gio.Subprocess.new(['gnome-control-center'],Gio.SubprocessFlags.NONE);});
-     this._bar.add_child(this._nativeSettings);
-     this._bar.add_child(this._clock);
+     this._right.add_child(this._nativeSettings);
+     this._right.add_child(this._clock);
      this._launchpad=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:'All applications',child:new St.Icon({icon_name:'view-app-grid-symbolic',icon_size:30})});
      this._launchpad.connect('clicked',()=>{this._hide();this._system?.hide();this._activity?.hide();Main.overview.showApps();});
-     this._bar.add_child(this._launchpad);
+     this._right.add_child(this._launchpad);
      this._watch(this._layoutSettings,'changed::layout',()=>{this._layout=this._layoutSettings.get_string('layout');this._applyLayout();});
      Main.layoutManager.addChrome(this._bar,{affectsStruts:true,trackFullscreen:true});
      this._menu=new St.BoxLayout({vertical:true,style_class:'frame-start-menu',reactive:true,visible:false});
@@ -71,7 +72,7 @@ export default class FrameTaskbar extends Extension {
      this._watch(Main.overview,'showing',()=>{this._hide();this._system?.hide();this._activity?.hide();});
      this._tick();this._timer=GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,15,()=>{this._tick();return GLib.SOURCE_CONTINUE;});
      this._notifications=new NotificationCenter(()=>{this._hide();this._activity?.hide();this._system?.hide();});
-     this._tools=new WindowTools(this);this._glass=new Glass(this._layoutSettings);this._glass.attach(this._bar,18);this._glass.attach(this._menu,24);this._glass.attach(this._notifications.panel,24);this._menu.hide();this._notifications.hide();this._applyLayout();
+     this._tools=new WindowTools(this);this._glass=new Glass(this._layoutSettings);this._glass.attach(this._bar,18);this._glass.attach(this._menu,24);this._glass.attach(this._notifications.panel,24);this._glass.attach(this._tools.panel,16);this._menu.hide();this._notifications.hide();this._applyLayout();
      // The standard overlay handler calls Main.overview.toggle(). Intercept that method
      // instead of guessing signal handler IDs. Explicit overview.show() still works.
      this._originalOverviewToggle=Main.overview.toggle;
@@ -91,13 +92,13 @@ export default class FrameTaskbar extends Extension {
      import('./activity.js').then(({Activity})=>{
        if(this._generation!==generation||!this._bar)return;
        this._activity=new Activity(()=>{this._hide();this._system?.hide();this._notifications?.hide();});
-       this._bar.insert_child_at_index(this._activity.actor,3);
-       this._activity.hide();this._glass.attach(this._activity.panel,20);timerButton.visible=true;this._position();console.log('FRAME_ACTIVITY_READY');
+       this._center.add_child(this._activity.actor);this._activity.actor.y_align=Clutter.ActorAlign.CENTER;
+       this._activity.hide();this._glass.attach(this._activity.panel,20);this._position();console.log('FRAME_ACTIVITY_READY');
      }).catch(e=>console.error('Frame Activity unavailable: '+e.stack));
      import('./system.js').then(({SystemControls})=>{
        if(this._generation!==generation||!this._bar)return;
        this._system=new SystemControls(()=>{this._hide();this._activity?.hide();this._notifications?.hide();});
-       this._bar.insert_child_at_index(this._system.actor,this._bar.get_children().indexOf(this._clock));
+       this._right.insert_child_at_index(this._system.actor,0);this._system.actor.y_align=Clutter.ActorAlign.CENTER;
        this._system.hide();this._glass.attach(this._system.panel,24);this._nativeSettings.hide();this._position();console.log('FRAME_CONTROL_READY');
      }).catch(e=>console.error('Frame Control Center unavailable: '+e.stack));
      // Keep the native top panel available during preview: its menu anchors remain functional.
@@ -123,16 +124,17 @@ export default class FrameTaskbar extends Extension {
    const mw=Math.min(touch?460:390,w),mh=Math.min(470,m.height-h-42);
    this._menu.set_size(mw,mh);this._menu.set_position(m.x+Math.max(8,inset),m.y+m.height-h-inset-mh-10);
  }
+ _renderWorkspaces(){if(!this._workspaces)return;this._workspaces.destroy_all_children();const wm=global.workspace_manager;const active=wm.get_active_workspace_index();for(let i=0;i<wm.n_workspaces;i++){const b=new St.Button({label:String(i+1),style_class:'frame-workspace-button',can_focus:true,accessible_name:'Workspace '+(i+1)});if(i===active)b.add_style_pseudo_class('checked');b.connect('clicked',()=>{this._closePanels();const w=wm.get_workspace_by_index(i);if(w)w.activate(global.get_current_time());});this._workspaces.add_child(b);}}
  _renderApps(){
    this._tools?.hide();this._list.destroy_all_children();
    const apps=[...this._favorites.getFavorites(),...this._apps.get_running()];const ids=new Set();
    const focus=global.display.focus_window;const active=focus?Shell.WindowTracker.get_default().get_window_app(focus):null;
-   for(const app of apps){const id=app.get_id();if(ids.has(id))continue;ids.add(id);if(ids.size>Math.max(3,Math.min(14,Math.floor(((Main.layoutManager.primaryMonitor?.width??1024)-480)/(this._layout==='touch'?64:48)))))break;
-     const item=new St.BoxLayout({vertical:true,style_class:'frame-app-item'});
+   for(const app of apps){const id=app.get_id();if(ids.has(id))continue;ids.add(id);if(ids.size>Math.max(3,Math.min(14,Math.floor(((Main.layoutManager.primaryMonitor?.width??1024)-560)/2/(this._layout==='touch'?64:48)))))break;
+     const item=new St.Widget({layout_manager:new Clutter.BinLayout(),y_align:Clutter.ActorAlign.CENTER,style_class:'frame-app-item'});
      const b=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:app.get_name(),child:app.create_icon_texture(this._layout==='touch'?40:28)});
      if(active?.get_id()===id)b.add_style_pseudo_class('checked');
      b.connect('clicked',()=>this._launch(app,true));this._tools?.bind(b,app,true);
-     item.add_child(b);item.add_child(new St.Widget({style_class:app.get_windows().length?'frame-indicator':'frame-indicator empty'}));this._list.add_child(item);
+     b.y_align=Clutter.ActorAlign.CENTER;item.add_child(b);item.add_child(new St.Widget({x_align:Clutter.ActorAlign.CENTER,y_align:Clutter.ActorAlign.END,style_class:app.get_windows().length?'frame-indicator':'frame-indicator empty'}));this._list.add_child(item);
    }
  }
  _renderMenu(){

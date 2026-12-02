@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS desktop Hotfix 7",
+  "description": "FrameOS Part 16 — FrameUI",
   "shell-version": [
     "50"
   ],
-  "version": 7
+  "version": 16
 }
