@@ -1,0 +1,2 @@
+# Part 31 — Compatibility Center
+Adds runtime inventory, Wine log heuristics and global Standard, Verbose and Software rendering profiles for Files launches. No automatic third-party runtime downloads. Missing Darling/ADB are reported, not emulated. Wine log is overwritten on each launch. Diagnostics are heuristics, not proof of missing libraries. CI compiles Python and tests log hints; GUI and real apps remain untested.

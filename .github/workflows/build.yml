@@ -32,9 +32,9 @@ jobs:
         with:
           path: .build-cache/native-desktop
           key: frameos-native-desktop-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh','build/part3-ui.sh','build/part5-integration.sh','build/install-extensions.py') }}
-      - name: Build Part 30
+      - name: Build Part 31
         run: |
-          for f in build/part30.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
+          for f in build/part31.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
           python3 -m py_compile build/mount-image.py build/universal-open.py build/modes.py build/install-extensions.py build/select-packs.py build/install-packs.py build/workspace.py build/adaptive.py build/guard-unpack.py build/check-target.py
           python3 -m py_compile build/layout-preview.py build/frameui.py build/desktop-activate.py build/theme-studio.py build/welcome-live.py build/frame-installer.py build/windows-bridge.py build/gaming-center.py build/linux-apps.py build/mac-bridge.py build/android-bridge.py
           node --input-type=module --check < build/frame-taskbar/extension.js
@@ -47,11 +47,13 @@ jobs:
           cp build/frame-desktop.gschema.xml /tmp/frame-schema/org.frameos.desktop.gschema.xml
           glib-compile-schemas --strict /tmp/frame-schema
           node --input-type=module --check < build/frame-taskbar/motion.js
+          python3 -m py_compile build/compat_core.py build/compat-center.py
+          python3 build/test-compat.py
           python3 build/test-universal.py
-          bash build/part30.sh
+          bash build/part31.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: FrameOS-part30
+          name: FrameOS-part31
           path: dist/
           compression-level: 0
           if-no-files-found: error

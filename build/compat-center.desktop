@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Compatibility Center
+Comment=Diagnose application compatibility and choose Wine profiles
+Exec=/usr/local/bin/frameos-compat-center
+Icon=applications-system
+Terminal=false
+Categories=System;Utility;

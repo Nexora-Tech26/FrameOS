@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 import os,sys,pathlib,subprocess,shutil
+from compat_core import environment,diagnose,tail
 
 def dialog(kind,title,message):
  return subprocess.run(['zenity','--'+kind,'--title='+title,'--text='+message,'--width=480']).returncode==0
@@ -33,9 +34,11 @@ def launch(path):
   prefix=base/'default'
   if prefix.is_symlink(): raise ValueError('Invalid Wine prefix.')
   args=['wine','msiexec','/i',str(p)] if ext=='.msi' else ['wine',str(p)]
-  with (base/'default.log').open('ab') as log:
-   rc=subprocess.run(args,cwd=p.parent,env=dict(os.environ,WINEPREFIX=str(prefix)),stdout=log,stderr=subprocess.STDOUT).returncode
-  if rc: dialog('error','Wine error','Exit code '+str(rc)+'\nLog: '+str(base/'default.log'))
+  with (base/'default.log').open('wb') as log:
+   rc=subprocess.run(args,cwd=p.parent,env=dict(environment(),WINEPREFIX=str(prefix)),stdout=log,stderr=subprocess.STDOUT).returncode
+  if rc and dialog('question','Wine diagnostic','Exit code '+str(rc)+'\n'+'\n'.join(diagnose(tail()))+'\nOpen Compatibility Center?'):
+   subprocess.Popen(['/usr/local/bin/frameos-compat-center'])
+  elif rc: dialog('error','Wine error','Exit code '+str(rc)+'\nLog: '+str(base/'default.log'))
  elif kind=='image':
   subprocess.Popen(['/usr/local/bin/frameos-mount-image',str(p)])
 
