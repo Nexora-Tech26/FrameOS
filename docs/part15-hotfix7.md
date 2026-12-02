@@ -1,0 +1,1 @@
+Hotfix 7: remove popup actors from GNOME chrome visibility management; use uiGroup and explicit show/hide; hide panel and dash; replace overview.toggle with Start and best-effort overlay signal hook. Explicitly disable conflicts in dconf. No automatic fallback dock on failure; safe desktop boot entry retained. Runtime not verified. No QEMU.

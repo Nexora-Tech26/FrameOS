@@ -35,9 +35,10 @@ def select(name):
    if state(UUID)[0]==1:return True,'Frame taskbar active'
    break
   time.sleep(0.5)
- apply(base+[DOCK]);layout.set_string('layout','floating')
- return False,'Frame taskbar failed; dock restored. '+error
+ apply(base+[UUID])
+ return False,'Frame taskbar failed; recovery available through Desktop Layout. '+error
 if __name__=='__main__':
+ if 'frameos.safe' in open('/proc/cmdline').read().split():sys.exit(0)
  name=sys.argv[1] if len(sys.argv)>1 else Gio.Settings.new('org.frameos.desktop').get_string('layout')
  ok,msg=select(name);print(msg,flush=True)
  subprocess.run(['logger','-t','frame-desktop',('FRAME_SMOKE_PASS' if ok and name!='floating' else 'FRAME_SMOKE_FALLBACK')+' '+msg],check=False)

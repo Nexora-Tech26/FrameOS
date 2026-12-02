@@ -36,7 +36,7 @@ export class SystemControls {
   for(const [label,cmd] of [['Settings',['gnome-control-center']],['Network',['gnome-control-center','wifi']],['Bluetooth',['gnome-control-center','bluetooth']]]){
    const b=new St.Button({label,style_class:'frame-action',can_focus:true,x_expand:true});links.add_child(b);b.connect('clicked',()=>{this.hide();try{Gio.Subprocess.new(cmd,Gio.SubprocessFlags.NONE);}catch(e){Main.notify('FrameOS',e.message);}});
   }
-  Main.layoutManager.addChrome(this.panel,{affectsStruts:false,trackFullscreen:true});
+  Main.uiGroup.add_child(this.panel);this.panel.hide();
   this.panel.connect('key-press-event',(_a,e)=>{if(e.get_key_symbol()===Clutter.KEY_Escape){this.hide();return Clutter.EVENT_STOP;}return Clutter.EVENT_PROPAGATE;});
   try{this._mixer=Volume.getMixerControl();this._connect(this._mixer,'default-sink-changed',()=>this._bindSink());this._bindSink();}catch(e){console.warn('Frame sound: '+e.message);}
   import('gi://UPowerGlib').then(({default:UPower})=>{if(!this._alive)return;this._upower=UPower;this._power=new UPower.Client();this._battery=this._power.get_display_device();this._connect(this._battery,'notify',()=>this._refresh());this._refresh();}).catch(e=>console.warn('Frame battery: '+e.message));
@@ -65,5 +65,5 @@ export class SystemControls {
  position(m){if(!m)return;const w=Math.min(380,m.width-24);this.panel.set_width(w);this.panel.set_position(m.x+m.width-w-12,m.y+m.height-365);}
  toggle(){if(isOpen(this.panel)){this.hide();return;}this._closeOthers();this._refresh();showPanel(this.panel,this.panel);}
  hide(){hidePanel(this.panel);}
- destroy(){resetMotion(this.panel);this._alive=false;if(this._sink)for(const id of this._sinkSignals??[])this._sink.disconnect(id);for(const [o,id] of this._signals)o.disconnect(id);Main.layoutManager.removeChrome(this.panel);this.panel.destroy();this.actor.destroy();}
+ destroy(){resetMotion(this.panel);this._alive=false;if(this._sink)for(const id of this._sinkSignals??[])this._sink.disconnect(id);for(const [o,id] of this._signals)o.disconnect(id);this.panel.destroy();this.actor.destroy();}
 }

@@ -32,9 +32,9 @@ jobs:
         with:
           path: .build-cache/native-desktop
           key: frameos-native-desktop-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh','build/part3-ui.sh','build/part5-integration.sh','build/install-extensions.py') }}
-      - name: Build Part 15 Hotfix 6
+      - name: Build Part 15 Hotfix 7
         run: |
-          for f in build/part15-hotfix6.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
+          for f in build/part15-hotfix7.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
           python3 -m py_compile build/modes.py build/install-extensions.py build/select-packs.py build/install-packs.py build/workspace.py build/adaptive.py build/guard-unpack.py build/check-target.py
           python3 -m py_compile build/layout-preview.py build/frameui.py build/desktop-activate.py build/theme-studio.py build/welcome-live.py
           node --input-type=module --check < build/frame-taskbar/extension.js
@@ -47,10 +47,10 @@ jobs:
           cp build/frame-desktop.gschema.xml /tmp/frame-schema/org.frameos.desktop.gschema.xml
           glib-compile-schemas --strict /tmp/frame-schema
           node --input-type=module --check < build/frame-taskbar/motion.js
-          bash build/part15-hotfix6.sh
+          bash build/part15-hotfix7.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: FrameOS-part15-hotfix6
+          name: FrameOS-part15-hotfix7
           path: dist/
           compression-level: 0
           if-no-files-found: error

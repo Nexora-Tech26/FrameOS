@@ -1,5 +1,6 @@
 import St from 'gi://St';
 import GObject from 'gi://GObject';
+import Meta from 'gi://Meta';
 import {WindowTools} from './window-tools.js';
 import {Glass} from './glass.js';
 import {NotificationCenter} from './notifications.js';
@@ -29,7 +30,7 @@ export default class FrameTaskbar extends Extension {
      this._bar.add_child(this._list);
 
      const timerButton=new St.Button({style_class:'frame-app-button',accessible_name:'Activity and timers',can_focus:true,child:new St.Icon({icon_name:'alarm-symbolic',icon_size:18})});
-     timerButton.connect('clicked',()=>{this._hide();this._system?.hide();this._activity?.toggle();});
+     timerButton.connect('clicked',()=>{this._hide();this._system?.hide();this._notifications?.hide();this._tools?.hide();this._activity?.toggle();});
      timerButton.visible=false;
      this._bar.add_child(timerButton);
      this._clock=new St.Button({style_class:'frame-clock',can_focus:true,accessible_name:'Calendar and notifications'});
@@ -59,7 +60,7 @@ export default class FrameTaskbar extends Extension {
      const overview=new St.Button({label:'Overview',style_class:'frame-action',can_focus:true});
      overview.connect('clicked',()=>{this._hide();Main.overview.show();});
      footer.add_child(overview);this._menu.add_child(footer);
-     Main.layoutManager.addChrome(this._menu,{affectsStruts:false,trackFullscreen:true});
+     Main.uiGroup.add_child(this._menu);this._menu.hide();
      this._watch(this._search.clutter_text,'text-changed',()=>{if(this._open){try{this._renderMenu();}catch(e){console.error('Frame Start search: '+e.stack);}}});
      this._watch(this._menu,'key-press-event',(_a,e)=>{if(e.get_key_symbol()===Clutter.KEY_Escape){this._hide();return Clutter.EVENT_STOP;}return Clutter.EVENT_PROPAGATE;});
      this._watch(this._apps,'app-state-changed',()=>this._queueApps());
@@ -71,8 +72,18 @@ export default class FrameTaskbar extends Extension {
      this._tick();this._timer=GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,15,()=>{this._tick();return GLib.SOURCE_CONTINUE;});
      this._notifications=new NotificationCenter(()=>{this._hide();this._activity?.hide();this._system?.hide();});
      this._tools=new WindowTools(this);this._glass=new Glass(this._layoutSettings);this._glass.attach(this._bar,18);this._glass.attach(this._menu,24);this._glass.attach(this._notifications.panel,24);this._menu.hide();this._notifications.hide();this._applyLayout();
-     try{const id=GObject.signal_lookup('overlay-key',global.display.constructor.$gtype);this._overlaySignal=GObject.signal_handler_find(global.display,{signalId:id});if(this._overlaySignal){GObject.signal_handler_block(global.display,this._overlaySignal);this._watch(global.display,'overlay-key',()=>this._toggle());}}catch(e){console.error('Frame Super: '+e.stack);}
-     this._panelWasVisible=Main.layoutManager.panelBox.visible;this._dash=Main.overview.dash;this._dashWasVisible=this._dash?.visible;this._enforceChrome=()=>{Main.layoutManager.panelBox.hide();this._dash?.hide();};this._watch(Main.layoutManager.panelBox,'notify::visible',()=>{if(Main.layoutManager.panelBox.visible)this._enforceChrome();});if(this._dash)this._watch(this._dash,'notify::visible',()=>{if(this._dash.visible)this._enforceChrome();});this._enforceChrome();Main.overview.hide();
+     // The standard overlay handler calls Main.overview.toggle(). Intercept that method
+     // instead of guessing signal handler IDs. Explicit overview.show() still works.
+     this._originalOverviewToggle=Main.overview.toggle;
+     this._frameOverviewToggle=()=>{if(!Main.sessionMode.isLocked&&!Main.sessionMode.isGreeter)this._toggle();};
+     Main.overview.toggle=this._frameOverviewToggle;
+     this._wmSettings=new Gio.Settings({schema_id:'org.gnome.mutter'});
+     this._oldOverlay=this._wmSettings.get_string('overlay-key');
+     this._wmSettings.set_string('overlay-key','Super_L');
+     // Native overlay-key may call show() directly depending on shell release.
+     // Block the native handler only if its ID can be identified, before adding ours.
+     try{const id=GObject.signal_handler_find(global.display,{signalId:GObject.signal_lookup('overlay-key',Meta.Display.$gtype)});if(id){GObject.signal_handler_block(global.display,id);this._overlaySignal=id;this._watch(global.display,'overlay-key',()=>this._frameOverviewToggle());}}catch(e){console.warn('Frame overlay fallback: '+e.message);}
+     this._panelWasVisible=Main.layoutManager.panelBox.visible;this._dash=Main.overview.dash;this._dashWasVisible=this._dash?.visible;this._enforceChrome=()=>{Main.layoutManager.panelBox.hide();Main.panel.hide();this._dash?.hide();};this._nativePanelWasVisible=Main.panel.visible;this._watch(Main.panel,'notify::visible',()=>{if(Main.panel.visible)this._enforceChrome();});this._watch(Main.layoutManager.panelBox,'notify::visible',()=>{if(Main.layoutManager.panelBox.visible)this._enforceChrome();});if(this._dash)this._watch(this._dash,'notify::visible',()=>{if(this._dash.visible)this._enforceChrome();});this._enforceChrome();Main.overview.hide();this._closePanels();this._watch(Main.sessionMode,'updated',()=>{this._enforceChrome();this._closePanels();});
      console.log('FRAME_TASKBAR_CORE_READY');
      // Optional modules must never prevent Start or the taskbar from loading.
      this._generation=(this._generation??0)+1;
@@ -138,8 +149,9 @@ export default class FrameTaskbar extends Extension {
  }
  _toggle(){if(this._open){this._hide();return;}this._system?.hide();this._activity?.hide();this._notifications?.hide();this._tools?.hide();this._all=false;this._search.set_text('');this._open=true;showPanel(this._menu,this._search);try{this._renderMenu();}catch(e){console.error('Frame Start: '+e.stack);this._results.destroy_all_children();const b=new St.Button({label:'Open all applications',style_class:'frame-action',can_focus:true});b.connect('clicked',()=>{this._hide();Main.overview.showApps();});this._results.add_child(b);}}
  _startApps(){const ids=this._layoutSettings.get_strv('start-pins');return ids.length?ids.map(id=>this._apps.lookup_app(id)).filter(Boolean):this._favorites.getFavorites();}
+ _closePanels(){this._hide();this._system?.hide();this._activity?.hide();this._notifications?.hide();this._tools?.hide();}
  _hide(){this._open=false;hidePanel(this._menu);}
  _queueApps(){if(this._refreshId)return;this._refreshId=GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE,()=>{this._refreshId=0;if(this._bar){try{this._renderApps();}catch(e){console.error(e);}}return GLib.SOURCE_REMOVE;});}
  _launch(app,minimize){this._hide();this._notifications?.hide();this._system?.hide();this._activity?.hide();if(this._launchId)return;this._launchId=GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE,()=>{this._launchId=0;try{const focus=global.display.focus_window;const current=focus?Shell.WindowTracker.get_default().get_window_app(focus):null;const windows=app.get_windows().filter(w=>!w.skip_taskbar);if(minimize&&current?.get_id()===app.get_id()&&windows.length===1)windows[0].minimize();else app.activate();}catch(e){console.error(e);}return GLib.SOURCE_REMOVE;});}
- disable(){this._tools?.destroy();this._tools=null;this._glass?.destroy();this._glass=null;for(const key of ['_refreshId','_launchId'])if(this[key]){GLib.source_remove(this[key]);this[key]=0;}if(this._overlaySignal){try{GObject.signal_handler_unblock(global.display,this._overlaySignal);}catch(e){console.error(e);}this._overlaySignal=0;}try{this._notifications?.destroy();}catch(e){console.error(e);}this._notifications=null;this._generation=(this._generation??0)+1;try{this._system?.destroy();}catch(e){console.error(e);}this._system=null;try{this._activity?.destroy();}catch(e){console.error(e);}this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];if(this._panelWasVisible!==undefined){Main.layoutManager.panelBox.visible=this._panelWasVisible;this._panelWasVisible=undefined;}if(this._dash&&this._dashWasVisible!==undefined)this._dash.visible=this._dashWasVisible;this._dash=null;for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
+ disable(){if(this._originalOverviewToggle&&Main.overview.toggle===this._frameOverviewToggle)Main.overview.toggle=this._originalOverviewToggle;this._originalOverviewToggle=null;if(this._wmSettings&&this._oldOverlay!==undefined){this._wmSettings.set_string('overlay-key',this._oldOverlay);this._oldOverlay=undefined;}this._tools?.destroy();this._tools=null;this._glass?.destroy();this._glass=null;for(const key of ['_refreshId','_launchId'])if(this[key]){GLib.source_remove(this[key]);this[key]=0;}if(this._overlaySignal){try{GObject.signal_handler_unblock(global.display,this._overlaySignal);}catch(e){console.error(e);}this._overlaySignal=0;}try{this._notifications?.destroy();}catch(e){console.error(e);}this._notifications=null;this._generation=(this._generation??0)+1;try{this._system?.destroy();}catch(e){console.error(e);}this._system=null;try{this._activity?.destroy();}catch(e){console.error(e);}this._activity=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];if(this._nativePanelWasVisible!==undefined){Main.panel.visible=this._nativePanelWasVisible;this._nativePanelWasVisible=undefined;}if(this._panelWasVisible!==undefined){Main.layoutManager.panelBox.visible=this._panelWasVisible;this._panelWasVisible=undefined;}if(this._dash&&this._dashWasVisible!==undefined)this._dash.visible=this._dashWasVisible;this._dash=null;for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);if(actor===this._bar)Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
 }

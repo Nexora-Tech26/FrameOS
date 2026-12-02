@@ -30,7 +30,7 @@ export class Activity {
    const b=new St.Button({label,style_class:'frame-action',can_focus:true});b.connect('clicked',()=>{this._deadline=min?GLib.get_monotonic_time()+min*60*1000000:0;this._finished=false;this._refresh();});timer.add_child(b);
   }
   this.panel.connect('key-press-event',(_a,e)=>{if(e.get_key_symbol()===Clutter.KEY_Escape){this.hide();return Clutter.EVENT_STOP;}return Clutter.EVENT_PROPAGATE;});
-  Main.layoutManager.addChrome(this.panel,{affectsStruts:false,trackFullscreen:true});
+  Main.uiGroup.add_child(this.panel);this.panel.hide();
   this._bus=Gio.DBus.session;
   this._subscription=this._bus.signal_subscribe('org.freedesktop.DBus','org.freedesktop.DBus','NameOwnerChanged','/org/freedesktop/DBus',null,Gio.DBusSignalFlags.NONE,(_c,_s,_p,_i,_n,v)=>{
    const [name,oldOwner,newOwner]=v.deep_unpack();if(!name.startsWith(PREFIX))return;
@@ -80,5 +80,5 @@ export class Activity {
  position(m){if(!m)return;const w=Math.min(380,m.width-24);this.panel.set_width(w);this.panel.set_position(m.x+Math.round((m.width-w)/2),Math.max(m.y+30,m.y+m.height-300));}
  toggle(){if(isOpen(this.panel))this.hide();else{this._closeOthers();showPanel(this.panel,this.panel);}}
  hide(){hidePanel(this.panel);}
- destroy(){resetMotion(this.panel);resetMotion(this.actor);this._alive=false;if(this._tick)GLib.source_remove(this._tick);if(this._subscription)this._bus.signal_unsubscribe(this._subscription);for(const {proxy,id} of this._players.values())proxy.disconnect(id);this._players.clear();this._pending.clear();Main.layoutManager.removeChrome(this.panel);this.panel.destroy();this.actor.destroy();}
+ destroy(){resetMotion(this.panel);resetMotion(this.actor);this._alive=false;if(this._tick)GLib.source_remove(this._tick);if(this._subscription)this._bus.signal_unsubscribe(this._subscription);for(const {proxy,id} of this._players.values())proxy.disconnect(id);this._players.clear();this._pending.clear();this.panel.destroy();this.actor.destroy();}
 }
