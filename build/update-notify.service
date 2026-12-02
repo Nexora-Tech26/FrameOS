@@ -1,0 +1,5 @@
+[Unit]
+Description=FrameOS update notification
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/frameos-update-notify

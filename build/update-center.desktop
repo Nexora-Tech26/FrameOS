@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Frame Update Center
+Exec=/usr/local/bin/frameos-update-center
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;

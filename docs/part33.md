@@ -1,0 +1,2 @@
+# Part 33 — Frame Update Center
+APT simulation, index refresh, upgrades via fixed-action root helper, user Flatpak updates, recommended drivers, APT history, reboot flag, published GitHub release lookup, daily cached-index notifications. Security labels are heuristic. Driver installation requires authorization. No signed FrameOS component update repository exists, so in-place updates of custom components are not implemented. System Flatpak updates remain in GNOME Software. CI tests parser and syntax; actual updates and UI not tested.

@@ -1,0 +1,8 @@
+[Unit]
+Description=Check locally cached package updates
+[Timer]
+OnStartupSec=10min
+OnUnitActiveSec=24h
+RandomizedDelaySec=5min
+[Install]
+WantedBy=timers.target
