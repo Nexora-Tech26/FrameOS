@@ -1,0 +1,2 @@
+# Part 36 — Files integration
+Nautilus 4 context extension for local EXE/MSI, DMG/ISO, APP and packages. Disk Images lists mounted non-Snap loop volumes and opens Files or GNOME Disks for eject. Preserve read-only mounts and report actual mount errors. APP directories remain directories on double click; Mac Bridge requires compatible Darling. Debounce Start search and coalesce taskbar refresh events; no measured RAM or startup improvements yet. No removal of older build scripts or user data. CI tests routing and syntax. GUI and mounts not yet runtime verified.

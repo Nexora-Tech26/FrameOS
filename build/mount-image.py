@@ -39,11 +39,11 @@ def mount(p):
    try:
     point=item.get('mountpoint')
     if not point:
+     mount_error=''
      try:run('udisksctl','mount','--block-device',dev,'--options','ro')
-     except subprocess.CalledProcessError:
-      # GNOME automount may have raced us.
-      pass
-     point=run('lsblk','-n','-o','MOUNTPOINT',dev).strip()
+     except subprocess.CalledProcessError as e:mount_error=e.output or str(e)
+     point=run('lsblk','-dn','-o','MOUNTPOINT',dev).strip()
+     if not point and mount_error:raise RuntimeError(mount_error)
     if not point:raise RuntimeError('Mount failed: '+str(item.get('fstype')))
     mounted.append(point);subprocess.Popen(['nautilus',point])
    except Exception as e:errors.append(str(e))
@@ -61,3 +61,4 @@ if __name__=='__main__':
  except Exception as e:
   message=getattr(e,'output',None) or str(e)
   subprocess.run(['zenity','--error','--title=FrameOS Disk Image','--text='+message,'--width=500'])
+  sys.exit(1)

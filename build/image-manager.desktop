@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=FrameOS Disk Images
+Exec=/usr/local/bin/frameos-image-manager
+Icon=drive-optical
+Terminal=false
+Categories=System;Utility;

@@ -16,6 +16,10 @@ def route(path):
  if ext=='.app':return 'mac'
  return 'unknown'
 
+def is_macho(p):
+ with p.open('rb') as stream:magic=stream.read(4)
+ return magic.hex() in ('cffaedfe','cefaedfe','feedfacf','feedface','cafebabe','cafebabf','bebafeca','bfbafeca')
+
 def launch(path):
  p=pathlib.Path(path).resolve()
  if not p.exists(): raise ValueError('File not found: '+str(p))
@@ -54,7 +58,7 @@ def launch(path):
    subprocess.Popen([str(p)],cwd=p.parent)
  elif kind=='android':
   subprocess.Popen(['/usr/local/bin/frameos-android-bridge',str(p)])
- elif kind=='mac' or p.is_file():
+ elif kind=='mac' or (p.is_file() and is_macho(p)):
   subprocess.Popen(['/usr/local/bin/frameos-mac-bridge',str(p)])
  else:raise ValueError('Unsupported file format')
 

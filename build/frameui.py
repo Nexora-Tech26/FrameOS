@@ -25,7 +25,7 @@ def shell(name,content):
  title=Gtk.Label(label=name,xalign=0);title.add_css_class("frame-caption");sidebar.append(title)
  icon=Gtk.Image.new_from_icon_name("preferences-system-symbolic");icon.set_pixel_size(36);sidebar.append(icon)
  sidebar.append(Gtk.Label(label="FrameOS",xalign=0))
- for label,cmd in [("Workspace","frameos-workspace"),("Theme Studio","frameos-theme-studio"),("System Mode","frameos-modes"),("Updates","frameos-update-center"),("Recovery","frameos-recovery-center"),("Compatibility","frameos-compat-center")]:
+ for label,cmd in [("Workspace","frameos-workspace"),("Theme Studio","frameos-theme-studio"),("System Mode","frameos-modes"),("Updates","frameos-update-center"),("Recovery","frameos-recovery-center"),("Compatibility","frameos-compat-center"),("Disk Images","frameos-image-manager")]:
   if label==name:continue
   from gi.repository import Gio
   b=Gtk.Button(label=label);b.connect("clicked",lambda _b,c=cmd:Gio.Subprocess.new(["/usr/local/bin/"+c],Gio.SubprocessFlags.NONE));sidebar.append(b)

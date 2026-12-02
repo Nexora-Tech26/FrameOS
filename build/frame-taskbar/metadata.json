@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 35 — connected control center",
+  "description": "FrameOS Part 36 — Files integration",
   "shell-version": [
     "50"
   ],
-  "version": 35
+  "version": 36
 }
