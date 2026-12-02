@@ -1,0 +1,2 @@
+# Part 29 Hotfix 1
+DMG and ISO now route to read-only UDisks loop attachment and filesystem mount, opening mounted paths in Nautilus. UDIF images are converted using dmg2img. Unsupported APFS/encrypted images are reported rather than silently extracted. Nautilus sidebar/eject behavior depends on GVfs/UDisks and needs VM verification. APP execution remains limited to supported Darling binaries; no full macOS runtime is bundled. Wine keeps trust prompts. No runtime tests performed.

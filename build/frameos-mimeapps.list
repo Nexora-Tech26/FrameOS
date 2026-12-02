@@ -7,3 +7,4 @@ application/vnd.microsoft.portable-executable=org.frameos.WindowsBridge.desktop;
 application/x-apple-diskimage=org.frameos.MacBridge.desktop;
 application/x-apple-disk-image=org.frameos.MacBridge.desktop;
 application/x-mach-binary=org.frameos.MacBridge.desktop;
+application/x-cd-image=org.frameos.MacBridge.desktop;

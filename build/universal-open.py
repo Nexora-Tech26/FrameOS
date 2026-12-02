@@ -24,19 +24,9 @@ def launch(path):
   with (base/'default.log').open('ab') as log:
    rc=subprocess.run(args,cwd=p.parent,env=dict(os.environ,WINEPREFIX=str(prefix)),stdout=log,stderr=subprocess.STDOUT).returncode
   if rc: dialog('error','Wine error','Exit code '+str(rc)+'\nLog: '+str(base/'default.log'))
- elif ext=='.dmg':
-  if not dialog('question','Apple disk image','Open the DMG in Archive Manager? Extracting a macOS application does not make it compatible with Linux.'): return
-  if shutil.which('file-roller'):
-   subprocess.Popen(['file-roller',str(p)])
-  else:
-   tool=shutil.which('7zz') or shutil.which('7z')
-   if not tool: raise ValueError('No supported archive reader installed.')
-   dest=subprocess.check_output(['zenity','--file-selection','--directory','--title=Choose extraction directory'],text=True).strip()
-   import tempfile
-   out=tempfile.mkdtemp(prefix='FrameOS-DMG-',dir=dest)
-   rc=subprocess.run([tool,'x','-aos','-o'+out,'--',str(p)]).returncode
-   if rc: raise ValueError('DMG extraction failed. Some APFS or encrypted images are unsupported.')
-   subprocess.Popen(['nautilus',out])
+ elif ext in ('.dmg','.iso'):
+  subprocess.Popen(['/usr/local/bin/frameos-mount-image',str(p)])
+
  else:
   subprocess.Popen(['/usr/local/bin/frameos-mac-bridge',str(p)])
 
