@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Frame Gaming Center
+Exec=/usr/local/bin/frameos-gaming-center
+Icon=applications-games
+Categories=Game;System;
+Terminal=false

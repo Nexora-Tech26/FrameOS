@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 22 — Windows Bridge",
+  "description": "FrameOS Part 23 — Gaming Center",
   "shell-version": [
     "50"
   ],
-  "version": 22
+  "version": 23
 }

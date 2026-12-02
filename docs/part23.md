@@ -1,0 +1,2 @@
+# Gaming Center
+Optional user-confirmed Flathub installs: Steam, Heroic, Lutris, ProtonUp-Qt. Proton and GE-Proton managed by Steam/ProtonUp-Qt, not bundled. Vulkan 32/64-bit Mesa libraries and diagnostic tool installed. NVIDIA proprietary drivers must be configured separately. Anti-cheat references Steamworks and community compatibility reports; no universal translation or bypass. No QEMU. Test launchers, actual games, GPU drivers and publisher-supported anti-cheat manually. Part 24 graphics runtimes next.
