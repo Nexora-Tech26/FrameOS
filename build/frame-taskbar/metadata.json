@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 19 — Installer and Activity Providers",
+  "description": "FrameOS Part 21 — Theme Studio",
   "shell-version": [
     "50"
   ],
-  "version": 19
+  "version": 21
 }

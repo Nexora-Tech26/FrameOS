@@ -11,13 +11,13 @@
 .frame-workspace-button {min-width:24px;min-height:24px;border-radius:12px;padding:3px;color:#ddd;}
 .frame-workspace-button:checked {background-color:rgba(255,255,255,0.25);color:white;font-weight:bold;}
 .frame-workspace-button:hover {background-color:rgba(255,255,255,0.15);}
-.frame-start-menu,.frame-control-panel,.frame-activity-panel,.frame-notification-panel,.frame-window-tools {background-color:rgba(45,45,45,0.76);border-radius:26px;padding:18px;spacing:11px;color:#f5f5f5;box-shadow:0 5px 18px rgba(0,0,0,0.25);}
+.frame-start-menu,.frame-control-panel,.frame-notification-panel,.frame-window-tools {background-color:rgba(45,45,45,0.76);border-radius:26px;padding:18px;spacing:11px;color:#f5f5f5;box-shadow:0 5px 18px rgba(0,0,0,0.25);}
 .frame-heading {font-size:21px;font-weight:bold;}
 .frame-section {color:#c6c6c6;font-size:12px;}
 .frame-search,.frame-control-tile,.frame-notification-card,.frame-action {background-color:rgba(255,255,255,0.10);border-radius:16px;padding:10px;}
 .frame-scroll {padding:2px;}
-.frame-menu-row,.frame-footer,.frame-control-row,.frame-system-icons,.frame-activity-line,.frame-notification-list,.frame-notification-card,.frame-calendar-row,.frame-preview-card {spacing:7px;}
-.frame-activity {background-color:rgba(20,20,20,0.70);border-radius:22px;padding:7px 12px;color:#f5f5f5;}
+.frame-menu-row,.frame-footer,.frame-control-row,.frame-system-icons,.frame-notification-list,.frame-notification-card,.frame-calendar-row,.frame-preview-card {spacing:7px;}
+
 .frame-control-tile:checked {background-color:rgba(255,255,255,0.28);}
 .frame-control-tile:hover {background-color:rgba(255,255,255,0.17);}
 .frame-tile-content {spacing:6px;text-align:center;}

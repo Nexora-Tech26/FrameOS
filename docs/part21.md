@@ -1,0 +1,1 @@
+Part 21: live opacity, corner radius and experimental blur controls; wallpaper chooser and reset. Activity removed from active build. Part 20 Subiquity migration not implemented: Calamares retained. No QEMU; runtime unverified.

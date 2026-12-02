@@ -11,6 +11,7 @@ class Studio(Adw.Application):
   setup('Theme Studio','org.frameos.ThemeStudio')
   self.s=Gio.Settings.new('org.gnome.desktop.interface')
   self.a=Gio.Settings.new('org.gnome.desktop.a11y.interface')
+  self.frame=Gio.Settings.new('org.frameos.desktop')
   w=Adw.ApplicationWindow(application=self,title='Theme Studio',default_width=850,default_height=650)
   root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(Adw.HeaderBar(title_widget=Gtk.Label(label='Theme Studio')))
   scroll=Gtk.ScrolledWindow(vexpand=True);page=Adw.PreferencesPage();scroll.set_child(page);root.append(shell('Theme Studio',scroll))
@@ -30,8 +31,24 @@ class Studio(Adw.Application):
   g=Adw.PreferencesGroup(title='Motion and effects');page.add(g)
   row=Adw.ActionRow(title='System animations');sw=Gtk.Switch(valign=Gtk.Align.CENTER);self.s.bind('enable-animations',sw,'active',Gio.SettingsBindFlags.DEFAULT);row.add_suffix(sw);g.add(row)
   row=Adw.ActionRow(title='Glass blur (experimental)',subtitle='Enable background blur. Disable if your GPU or VM is unstable.');blur=Gtk.Switch(valign=Gtk.Align.CENTER);Gio.Settings.new('org.frameos.desktop').bind('glass-blur',blur,'active',Gio.SettingsBindFlags.DEFAULT);row.add_suffix(blur);g.add(row)
-  row=Adw.ActionRow(title='Jelly / wobbly windows',subtitle='Not enabled: requires a compatible GNOME 50 effect extension.');g.add(row)
+  g=Adw.PreferencesGroup(title='Frame Glass',description='Changes apply immediately to Frame Shell.');page.add(g)
+  for label,key,lo,hi in [('Taskbar opacity','taskbar-opacity',35,100),('Menu opacity','panel-opacity',45,100),('Corner radius','corner-radius',0,36),('Blur radius','blur-radius',0,36)]:
+   row=Adw.ActionRow(title=label);scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,lo,hi,1);scale.set_size_request(155,-1);scale.set_draw_value(True);scale.set_value(self.frame.get_int(key));scale.connect('value-changed',lambda s,k=key:self.frame.set_int(k,int(s.get_value())));row.add_suffix(scale);g.add(row)
+  row=Adw.ActionRow(title='Reset Glass settings');b=Gtk.Button(label='Reset',valign=Gtk.Align.CENTER);b.connect('clicked',self.reset_glass);row.add_suffix(b);g.add(row)
+  g=Adw.PreferencesGroup(title='Wallpaper');page.add(g)
+  row=Adw.ActionRow(title='Choose wallpaper',subtitle='Use a local image for both light and dark modes');b=Gtk.Button(label='Browse',valign=Gtk.Align.CENTER);b.connect('clicked',self.wallpaper,w);row.add_suffix(b);g.add(row)
   w.set_content(root);w.present()
+ def reset_glass(self,*a):
+  for key in ('glass-blur','taskbar-opacity','panel-opacity','corner-radius','blur-radius'):self.frame.reset(key)
+  self.status.set_text('Glass defaults restored; reopen Theme Studio to refresh sliders.')
+ def wallpaper(self,b,w):
+  dialog=Gtk.FileChooserNative.new('Choose wallpaper',w,Gtk.FileChooserAction.OPEN,'Open','Cancel')
+  f=Gtk.FileFilter();f.set_name('Images');f.add_pixbuf_formats();dialog.add_filter(f)
+  def selected(d,response):
+   if response==Gtk.ResponseType.ACCEPT:
+    uri=d.get_file().get_uri();s=Gio.Settings.new('org.gnome.desktop.background');s.set_string('picture-uri',uri);s.set_string('picture-uri-dark',uri);self.status.set_text('Wallpaper applied')
+   d.destroy()
+  dialog.connect('response',selected);dialog.show()
  def mode(self,b,mode):
   self.a.set_boolean('high-contrast',mode=='contrast')
   if mode!='contrast':self.s.set_string('color-scheme',mode)

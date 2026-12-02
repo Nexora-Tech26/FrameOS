@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Activity Clock
-Exec=/usr/local/bin/frameos-activity-clock
-Icon=org.gnome.clocks
-Categories=Utility;Clock;
-Terminal=false
