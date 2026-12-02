@@ -4,11 +4,23 @@ import os,sys,pathlib,subprocess,shutil
 def dialog(kind,title,message):
  return subprocess.run(['zenity','--'+kind,'--title='+title,'--text='+message,'--width=480']).returncode==0
 
+def route(path):
+ ext=pathlib.Path(path).suffix.lower()
+ if ext in ('.exe','.msi'):return 'windows'
+ if ext in ('.dmg','.iso'):return 'image'
+ if ext=='.deb':return 'deb'
+ if ext=='.appimage':return 'appimage'
+ if ext in ('.flatpak','.flatpakref'):return 'flatpak'
+ if ext=='.apk':return 'android'
+ if ext=='.app':return 'mac'
+ return 'unknown'
+
 def launch(path):
  p=pathlib.Path(path).resolve()
  if not p.exists(): raise ValueError('File not found: '+str(p))
  ext=p.suffix.lower()
- if ext in ('.exe','.msi'):
+ kind=route(p)
+ if kind=='windows':
   if os.getuid()==0: raise ValueError('Wine must not run as root.')
   if p.name.lower().startswith('rufus') and ext=='.exe':
    if dialog('question','Rufus compatibility','Rufus needs Windows USB and disk APIs. Wine is not a reliable way to write boot media. Open GNOME Disks instead?'):
@@ -24,11 +36,24 @@ def launch(path):
   with (base/'default.log').open('ab') as log:
    rc=subprocess.run(args,cwd=p.parent,env=dict(os.environ,WINEPREFIX=str(prefix)),stdout=log,stderr=subprocess.STDOUT).returncode
   if rc: dialog('error','Wine error','Exit code '+str(rc)+'\nLog: '+str(base/'default.log'))
- elif ext in ('.dmg','.iso'):
+ elif kind=='image':
   subprocess.Popen(['/usr/local/bin/frameos-mount-image',str(p)])
 
- else:
+ elif kind=='deb':
+  subprocess.Popen(['gnome-software','--local-filename='+str(p)])
+ elif kind=='flatpak':
+  subprocess.Popen(['gnome-software','--local-filename='+str(p)])
+ elif kind=='appimage':
+  with p.open('rb') as src:header=src.read(11)
+  if not (header.startswith(b'\x7fELF') and header[8:10]==b'AI' and header[10] in (1,2)):raise ValueError('Invalid AppImage header')
+  if dialog('question','Run AppImage','Run trusted application '+p.name+'?'):
+   p.chmod(p.stat().st_mode | 0o100)
+   subprocess.Popen([str(p)],cwd=p.parent)
+ elif kind=='android':
+  subprocess.Popen(['/usr/local/bin/frameos-android-bridge',str(p)])
+ elif kind=='mac' or p.is_file():
   subprocess.Popen(['/usr/local/bin/frameos-mac-bridge',str(p)])
+ else:raise ValueError('Unsupported file format')
 
 if __name__=='__main__':
  if len(sys.argv)==1: subprocess.Popen(['/usr/local/bin/frameos-windows-bridge'])

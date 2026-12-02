@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=FrameOS Universal Installer
+Comment=Open local application packages
+Exec=/usr/local/bin/frameos-universal-open %F
+Icon=system-software-install
+Terminal=false
+NoDisplay=true
+MimeType=application/vnd.debian.binary-package;application/x-deb;application/vnd.appimage;application/x-iso9660-appimage;application/vnd.flatpak;application/vnd.flatpak.ref;application/vnd.android.package-archive;

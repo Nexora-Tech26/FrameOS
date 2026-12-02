@@ -1,0 +1,2 @@
+# Part 30 — Universal Installer integration
+System and GNOME MIME defaults route local Linux and Android packages to the universal router. AppImage validates the header and runs after confirmation. DEB and Flatpak use GNOME Software. APK uses Android Bridge (requires a device/runtime). Existing user overrides remain respected. APP directories still require the Nautilus context script or Mac Bridge; full macOS GUI execution is not provided. CI runs format routing tests, not GUI execution. DMG handling inherited from Part 29 hotfix. No runtime tests performed.
