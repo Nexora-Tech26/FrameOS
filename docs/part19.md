@@ -1,0 +1,2 @@
+# Part 19
+Installer branding only: neutral grays, softer buttons, sidebar palette and slideshow. No installer module or partition change. Activity providers support MPRIS and opt-in per-user JSON records via frameos-activity CLI. Example: frameos-activity download --label Download --kind download --progress 42; frameos-activity download --clear. Native Activity Clock publishes timer and stopwatch; unmodified GNOME Clocks not integrated. Third-party apps must publish records or expose MPRIS; no universal automatic task discovery. No QEMU; runtime unverified.

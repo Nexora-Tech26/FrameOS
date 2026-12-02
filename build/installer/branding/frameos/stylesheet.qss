@@ -1,29 +1,29 @@
 /* FrameUI installer: restrained flat surfaces, raised controls via edge contrast. */
-QWidget { font-family: Inter, "Sans Serif"; font-size: 13px; color: #e6e8ed; }
-QMainWindow,QDialog,QWidget#centralwidget { background: #1d2025; }
+QWidget { font-family: Inter, "Sans Serif"; font-size: 13px; color: #f2f2f2; }
+QMainWindow,QDialog,QWidget#centralwidget { background: #202020; }
 QLabel { background: transparent; }
-#sidebarApp { background: #252930; border-radius: 18px; padding: 8px; }
-QPushButton,QToolButton { background: #2c3139; border: 1px solid #414853; border-bottom: 2px solid #171a1f; border-radius: 11px; padding: 9px 18px; min-height: 20px; }
-QPushButton:hover,QToolButton:hover { background: #363d47; }
-QPushButton:pressed,QToolButton:pressed { background: #252930; border-bottom-width: 1px; }
-QPushButton:default { background: #a8c3e9; color: #192d49; border-color: #a8c3e9; font-weight: 600; }
-QPushButton:disabled,QToolButton:disabled { background: #252930; color: #a8b0bc; border-color: #414853; }
-QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QPlainTextEdit,QTextEdit { background: #2c3139; border: 1px solid #414853; border-radius: 9px; padding: 7px; selection-background-color: #3b506b; selection-color: #e6e8ed; }
-QLineEdit:focus,QComboBox:focus,QPushButton:focus { border-color: #a8c3e9; }
-QAbstractItemView { background: #2c3139; border: 1px solid #414853; border-radius: 12px; selection-background-color: #3b506b; selection-color: #e6e8ed; }
-QHeaderView::section { background: #252930; padding: 7px; border: none; }
-QGroupBox { background: #2c3139; border: 1px solid #414853; border-radius: 15px; margin-top: 14px; padding: 12px; }
+#sidebarApp { background: #292929; border-radius: 18px; padding: 8px; }
+QPushButton,QToolButton { background: #333333; border: 1px solid #494949; border-bottom: 2px solid #242424; border-radius: 16px; padding: 9px 18px; min-height: 20px; }
+QPushButton:hover,QToolButton:hover { background: #424242; }
+QPushButton:pressed,QToolButton:pressed { background: #292929; border-bottom-width: 1px; }
+QPushButton:default { background: #e6e6e6; color: #222222; border-color: #e6e6e6; font-weight: 600; }
+QPushButton:disabled,QToolButton:disabled { background: #292929; color: #aaaaaa; border-color: #494949; }
+QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QPlainTextEdit,QTextEdit { background: #333333; border: 1px solid #494949; border-radius: 14px; padding: 7px; selection-background-color: #555555; selection-color: #f2f2f2; }
+QLineEdit:focus,QComboBox:focus,QPushButton:focus { border-color: #e6e6e6; }
+QAbstractItemView { background: #333333; border: 1px solid #494949; border-radius: 12px; selection-background-color: #555555; selection-color: #f2f2f2; }
+QHeaderView::section { background: #292929; padding: 7px; border: none; }
+QGroupBox { background: #333333; border: 1px solid #494949; border-radius: 20px; margin-top: 14px; padding: 12px; }
 QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 5px; }
-QProgressBar { background: #252930; border: none; border-radius: 7px; min-height: 14px; text-align:center; }
-QProgressBar::chunk { background: #a8c3e9; border-radius: 7px; }
+QProgressBar { background: #292929; border: none; border-radius: 7px; min-height: 14px; text-align:center; }
+QProgressBar::chunk { background: #e6e6e6; border-radius: 7px; }
 QCheckBox,QRadioButton { spacing: 8px; padding: 4px; }
-QListView#products { background: #252930; border: none; border-radius: 15px; padding: 8px; }
-QListView#products::item { background: #2c3139; border: 1px solid #414853; border-radius: 12px; padding: 10px; margin: 4px; min-height: 34px; }
-QListView#products::item:hover { background: #363d47; }
-QListView#products::item:selected { background: #3b506b; color: #e6e8ed; border-color: #a8c3e9; }
+QListView#products { background: #292929; border: none; border-radius: 20px; padding: 8px; }
+QListView#products::item { background: #333333; border: 1px solid #494949; border-radius: 12px; padding: 10px; margin: 4px; min-height: 34px; }
+QListView#products::item:hover { background: #424242; }
+QListView#products::item:selected { background: #555555; color: #f2f2f2; border-color: #e6e6e6; }
 QLabel#productName { font-size: 23px; font-weight: 600; }
 QLabel#productDescription { font-size: 13px; }
-QMenu { background: #2c3139; border: 1px solid #414853; padding: 5px; }
-QMenu::item:selected { background: #3b506b; }
+QMenu { background: #333333; border: 1px solid #494949; padding: 5px; }
+QMenu::item:selected { background: #555555; }
 QScrollBar:vertical { width: 10px; background: transparent; }
-QScrollBar::handle:vertical { background: #414853; border-radius: 5px; min-height: 24px; }
+QScrollBar::handle:vertical { background: #494949; border-radius: 5px; min-height: 24px; }

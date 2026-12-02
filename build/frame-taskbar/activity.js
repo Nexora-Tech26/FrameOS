@@ -1,4 +1,5 @@
 import St from 'gi://St';
+import {ActivityProviders} from './activity-providers.js';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Clutter from 'gi://Clutter';
@@ -40,7 +41,7 @@ export class Activity {
    try{const [names]=c.call_finish(res).deep_unpack();if(this._alive)for(const n of names)if(n.startsWith(PREFIX))this._add(n);}catch(e){if(this._alive)console.warn('Frame Activity: '+e.message);}
   });
   this._tick=GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,1,()=>{this._refresh();return GLib.SOURCE_CONTINUE;});
-  this._refresh();
+  this._providers=new ActivityProviders();this._refresh();
  }
  _add(name){
   if(!this._alive||this._players.has(name)||this._pending.has(name))return;
@@ -66,14 +67,14 @@ export class Activity {
   const meta=this._prop(p,'Metadata')??{};const unwrap=x=>x?.deep_unpack?x.deep_unpack():x;
   const title=String(unwrap(meta['xesam:title'])??'Media playback');const artists=unwrap(meta['xesam:artist']);const artist=Array.isArray(artists)?artists.join(', '):'';
   const playing=this._prop(p,'PlaybackStatus')==='Playing';
-  const visible=Boolean(p||this._deadline);
+  const external=this._providers?.read()??[];const task=external[0];const visible=Boolean(p||this._deadline||task);
   if(visible&&!this.actor.visible)appear(this.actor);
   else if(!visible&&this.actor.visible){resetMotion(this.actor);this.actor.hide();this.hide();}
   this._icon.icon_name=this._deadline||this._finished?'alarm-symbolic':playing?'media-playback-start-symbolic':'media-playback-pause-symbolic';
   const shorten=(s,n)=>Array.from(s).length>n?Array.from(s).slice(0,n-1).join('')+'…':s;
-  this._label.text=this._deadline?time:this._finished?'Timer finished':shorten(title,22);
-  this._title.text=p?shorten(title,38):'Activity';
-  this._detail.text=[p?(playing?'Playing':'Paused')+(artist?' · '+shorten(artist,32):''):'',this._deadline?'Timer · '+time:this._finished?'Timer finished':''].filter(Boolean).join('\n')||'Start a timer';
+  this._label.text=task?shorten(task.label+(task.detail?' · '+task.detail:''),32):this._deadline?time:shorten(title,22);if(task)this._icon.icon_name=task.icon;
+  this._title.text=task?shorten(task.label,38):p?shorten(title,38):'Activity';
+  this._detail.text=[...external.map(t=>t.label+(t.detail?' · '+t.detail:'')),p?(playing?'Playing':'Paused')+(artist?' · '+shorten(artist,32):''):'',this._deadline?'Timer · '+time:''].filter(Boolean).join('\n')||'Start a timer';
   const permissions=['CanGoPrevious','CanControl','CanGoNext'];
   this._mediaButtons.forEach((b,i)=>{b.visible=Boolean(p);b.reactive=Boolean(p&&this._prop(p,permissions[i]));});
  }

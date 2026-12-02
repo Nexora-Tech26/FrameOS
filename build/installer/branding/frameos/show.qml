@@ -1,7 +1,7 @@
 import QtQuick
 Rectangle {
     id: root
-    color: "#191b21"
+    color: "#202020"
     function onActivate() { motion.start() }
     function onLeave() { motion.stop() }
     Rectangle {
@@ -10,8 +10,8 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: -50
-        color: "#303b52"
-        Rectangle { anchors.centerIn: parent; width: 74; height: 74; radius: 20; border.width: 4; border.color: "#a3b9f5"; color: "transparent" }
+        color: "#383838"
+        Rectangle { anchors.centerIn: parent; width: 74; height: 74; radius: 20; border.width: 4; border.color: "#dedede"; color: "transparent" }
         SequentialAnimation on opacity {
             id: motion; running: false; loops: Animation.Infinite
             NumberAnimation { to: 0.55; duration: 1100; easing.type: Easing.InOutQuad }

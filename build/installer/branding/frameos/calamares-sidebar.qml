@@ -17,14 +17,14 @@ Rectangle {
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 38
                 radius: 10
-                color: index == ViewManager.currentStepIndex ? "#414751" : "transparent"
+                color: index == ViewManager.currentStepIndex ? "#484848" : "transparent"
                 Behavior on color { ColorAnimation { duration: 180 } }
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 8; spacing: 8
                     Rectangle {
                         Layout.preferredWidth: 22; Layout.preferredHeight: 22; radius: 11
-                        color: index <= ViewManager.currentStepIndex ? "#a3b9f5" : "#393939"
-                        Text { anchors.centerIn: parent; text: index < ViewManager.currentStepIndex ? "✓" : String(index+1); color: index <= ViewManager.currentStepIndex ? "#18233b" : "#c8c8c8"; font.pixelSize: 12; font.bold: true }
+                        color: index <= ViewManager.currentStepIndex ? "#dedede" : "#393939"
+                        Text { anchors.centerIn: parent; text: index < ViewManager.currentStepIndex ? "✓" : String(index+1); color: index <= ViewManager.currentStepIndex ? "#222222" : "#c8c8c8"; font.pixelSize: 12; font.bold: true }
                     }
                     Text { Layout.fillWidth: true; text: display; elide: Text.ElideRight; color: index == ViewManager.currentStepIndex ? "#ffffff" : "#c4c4c4"; font.pixelSize: 13 }
                 }
