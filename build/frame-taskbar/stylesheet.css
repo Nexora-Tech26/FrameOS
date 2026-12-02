@@ -4,8 +4,8 @@
 .frame-start-button:hover,.frame-app-button:hover,.frame-clock:hover,.frame-system-button:hover,.frame-action:hover,.frame-menu-button:hover,.frame-context-action:hover,.frame-app-button:checked {background-color:rgba(255,255,255,0.14);}
 .frame-divider {width:1px;height:24px;background-color:rgba(255,255,255,0.16);margin:8px 0;}
 .frame-app-list {spacing:3px;}
-.frame-app-item {height:48px;}
-.frame-indicator {height:3px;width:13px;border-radius:2px;background-color:#dedede;margin-bottom:1px;}
+.frame-app-item {spacing:2px;}
+.frame-indicator {height:3px;width:13px;border-radius:2px;background-color:#dedede;margin-bottom:0;}
 .frame-indicator.empty {background-color:transparent;}
 .frame-workspaces {spacing:4px;padding:3px;border-radius:18px;background-color:rgba(0,0,0,0.15);}
 .frame-workspace-button {min-width:24px;min-height:24px;border-radius:12px;padding:3px;color:#ddd;}
@@ -25,7 +25,7 @@
 .frame-calendar-day {min-width:28px;padding:5px;text-align:center;border-radius:12px;}
 .frame-calendar-today {background-color:rgba(255,255,255,0.25);font-weight:bold;}
 .frame-layout-classic,.frame-layout-touch {border-radius:0;}
-.frame-layout-touch .frame-app-item {height:62px;}
+.frame-layout-touch .frame-app-item {spacing:2px;}
 .frame-layout-touch .frame-app-button,.frame-layout-touch .frame-start-button {padding:8px 10px;}
 .popup-menu-content,.osd-window {background-color:rgba(45,45,45,0.85);border-radius:22px;}
 .quick-settings,.message-list,.calendar {border-radius:22px;}
@@ -39,3 +39,15 @@
 .frame-start-tile-content StLabel{font-size:11px;text-align:center;}
 .frame-start-subheading{font-weight:bold;font-size:14px;padding:10px 4px 5px;}
 .frame-start-footer{spacing:8px;padding:10px 2px 0;border-top:1px solid rgba(255,255,255,0.12);}
+
+/* Part 18: indicator occupies its own row below icon, never overlays the image. */
+.frame-app-item .frame-app-button,.frame-app-item .frame-start-button {padding:4px 8px;min-height:28px;}
+.frame-light {background-color:rgba(245,245,245,0.82);color:#242424;}
+.frame-light .frame-app-button,.frame-light .frame-start-button,.frame-light .frame-clock,.frame-light .frame-system-button,.frame-light .frame-menu-button,.frame-light .frame-context-action,.frame-light .frame-start-tile,.frame-light .frame-action,.frame-light .frame-workspace-button {color:#242424;}
+.frame-light .frame-section {color:#555;}
+.frame-light .frame-indicator {background-color:#424242;}
+.frame-light .frame-indicator.empty {background-color:transparent;}
+.frame-light .frame-search,.frame-light .frame-control-tile,.frame-light .frame-notification-card,.frame-light .frame-action {background-color:rgba(0,0,0,0.08);color:#242424;}
+.frame-light .frame-app-button:hover,.frame-light .frame-start-button:hover,.frame-light .frame-menu-button:hover,.frame-light .frame-start-tile:hover,.frame-light .frame-workspace-button:checked {background-color:rgba(0,0,0,0.14);}
+.frame-contrast {background-color:#111;color:#fff;border:2px solid #fff;}
+.frame-contrast .frame-action,.frame-contrast .frame-search,.frame-contrast .frame-control-tile {background-color:#222;color:white;border:1px solid white;}

@@ -1,0 +1,2 @@
+# Part 18
+Running indicator moved from overlay BinLayout into separate vertical row, Start uses matching spacer. Frame panels follow GNOME color scheme and high contrast settings; notification center adds native DND and clearing current notifications. Existing Start and installer preserved. No QEMU; runtime unverified. Native GNOME Settings Appearance page not patched.
