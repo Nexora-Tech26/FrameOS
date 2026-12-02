@@ -11,7 +11,7 @@ class App(Gtk.Application):
   box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12)
   for edge in ("top","bottom","start","end"):getattr(box,"set_margin_"+edge)(20)
   self.buttons=[]
-  for key,label in [("frame","Frame — floating taskbar"),("classic","Classic — full-width taskbar"),("touch","Touch — larger controls"),("floating","Floating — restore GNOME dock")]:
+  for key,label in [("frame","FrameOS — floating taskbar"),("floating","Dock — macOS-like"),("classic","Classic — full-width taskbar")]:
    b=Gtk.Button(label=label);b.connect("clicked",self.apply,key);box.append(b);self.buttons.append(b)
   self.status=Gtk.Label(wrap=True);box.append(self.status);w.set_child(box);w.present()
  def apply(self,b,name):

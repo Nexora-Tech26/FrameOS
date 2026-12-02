@@ -19,12 +19,11 @@ def apply(ids):
 def select(name):
  s=Gio.Settings.new('org.gnome.shell');layout=Gio.Settings.new('org.frameos.desktop')
  old=s.get_strv('enabled-extensions');base=[x for x in old if x not in BARS|{UUID,DOCK}]
- if name=='floating':
-  import pathlib
-  ext=pathlib.Path('/usr/share/gnome-shell/extensions')
-  bars=[x for x in ('openbar@neuromorph','openbar@ddevel') if (ext/x).is_dir()][:1]
-  apply(base+[DOCK]+bars+(['kiwimenu@kemma'] if (ext/'kiwimenu@kemma').is_dir() else []));layout.set_string('layout','floating');return True,'GNOME dock restored'
+ if name=='touch':name='frame'
+ if name not in ('frame','classic','floating'):return False,'Unknown desktop layout'
+ # Keep the same extension loaded; change only its internal layout.
  layout.set_string('layout',name)
+ if UUID in old and not any(x in BARS|{DOCK} for x in old) and state(UUID)[0]==1:return True,'Desktop layout applied'
  apply(base+[UUID])
  error=''
  for _ in range(40):

@@ -26,7 +26,7 @@ class Studio(Adw.Application):
    row=Adw.ActionRow(title=label);dd=Gtk.DropDown.new_from_strings(names);dd.set_selected(names.index(self.s.get_string(key)));dd.connect('notify::selected',lambda d,_p,k=key,n=names:self.s.set_string(k,n[d.get_selected()]));row.add_suffix(dd);g.add(row)
   row=Adw.ActionRow(title='Shell theme',subtitle='Frame Glass is built into Frame Taskbar. External shell themes are not applied automatically.');g.add(row)
   g=Adw.PreferencesGroup(title='Desktop layouts');page.add(g)
-  for key,label in [('frame','Frame'),('classic','Classic'),('floating','Floating'),('touch','Touch')]:
+  for key,label in [('frame','FrameOS'),('floating','Dock'),('classic','Classic')]:
    row=Adw.ActionRow(title=label);b=Gtk.Button(label='Apply',valign=Gtk.Align.CENTER);b.connect('clicked',self.layout,key);row.add_suffix(b);g.add(row)
   g=Adw.PreferencesGroup(title='Motion and effects');page.add(g)
   row=Adw.ActionRow(title='System animations');sw=Gtk.Switch(valign=Gtk.Align.CENTER);self.s.bind('enable-animations',sw,'active',Gio.SettingsBindFlags.DEFAULT);row.add_suffix(sw);g.add(row)

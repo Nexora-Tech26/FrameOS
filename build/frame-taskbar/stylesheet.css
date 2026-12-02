@@ -24,9 +24,7 @@
 .frame-clock {font-size:11px;text-align:center;}
 .frame-calendar-day {min-width:28px;padding:5px;text-align:center;border-radius:12px;}
 .frame-calendar-today {background-color:rgba(255,255,255,0.25);font-weight:bold;}
-.frame-layout-classic,.frame-layout-touch {border-radius:0;}
-.frame-layout-touch .frame-app-item {spacing:2px;}
-.frame-layout-touch .frame-app-button,.frame-layout-touch .frame-start-button {padding:8px 10px;}
+.frame-layout-classic {border-radius:0;}
 .popup-menu-content,.osd-window {background-color:rgba(45,45,45,0.85);border-radius:22px;}
 .quick-settings,.message-list,.calendar {border-radius:22px;}
 
@@ -51,3 +49,5 @@
 .frame-light .frame-app-button:hover,.frame-light .frame-start-button:hover,.frame-light .frame-menu-button:hover,.frame-light .frame-start-tile:hover,.frame-light .frame-workspace-button:checked {background-color:rgba(0,0,0,0.14);}
 .frame-contrast {background-color:#111;color:#fff;border:2px solid #fff;}
 .frame-contrast .frame-action,.frame-contrast .frame-search,.frame-contrast .frame-control-tile {background-color:#222;color:white;border:1px solid white;}
+
+.frame-layout-dock {padding:4px 12px;spacing:5px;}

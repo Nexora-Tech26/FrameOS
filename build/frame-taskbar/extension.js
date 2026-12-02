@@ -20,7 +20,7 @@ export default class FrameTaskbar extends Extension {
  enable() {
    this._signals=[]; this._open=false;this._refreshId=0;this._launchId=0;
    this._layoutSettings=new Gio.Settings({schema_id:'org.frameos.desktop'});
-   this._layout=this._layoutSettings.get_string('layout');
+   this._layout=this._layoutSettings.get_string('layout');if(this._layout==='touch')this._layout='frame';
    try {
      this._apps=Shell.AppSystem.get_default(); this._favorites=AppFavorites.getAppFavorites();
      this._bar=new St.BoxLayout({style_class:'frame-taskbar',reactive:true});
@@ -89,7 +89,7 @@ export default class FrameTaskbar extends Extension {
      // Native overlay-key may call show() directly depending on shell release.
      // Block the native handler only if its ID can be identified, before adding ours.
      try{const id=GObject.signal_handler_find(global.display,{signalId:GObject.signal_lookup('overlay-key',Meta.Display.$gtype)});if(id){GObject.signal_handler_block(global.display,id);this._overlaySignal=id;this._watch(global.display,'overlay-key',()=>this._frameOverviewToggle());}}catch(e){console.warn('Frame overlay fallback: '+e.message);}
-     this._panelWasVisible=Main.layoutManager.panelBox.visible;this._dash=Main.overview.dash;this._dashWasVisible=this._dash?.visible;this._enforceChrome=()=>{Main.layoutManager.panelBox.hide();Main.panel.hide();this._dash?.hide();};this._nativePanelWasVisible=Main.panel.visible;this._watch(Main.panel,'notify::visible',()=>{if(Main.panel.visible)this._enforceChrome();});this._watch(Main.layoutManager.panelBox,'notify::visible',()=>{if(Main.layoutManager.panelBox.visible)this._enforceChrome();});if(this._dash)this._watch(this._dash,'notify::visible',()=>{if(this._dash.visible)this._enforceChrome();});this._enforceChrome();Main.overview.hide();this._closePanels();this._watch(Main.sessionMode,'updated',()=>{this._enforceChrome();this._closePanels();});
+     this._panelWasVisible=Main.layoutManager.panelBox.visible;this._dash=Main.overview.dash;this._dashWasVisible=this._dash?.visible;this._enforceChrome=()=>{if(this._layout==='floating')return;Main.layoutManager.panelBox.hide();Main.panel.hide();this._dash?.hide();};this._nativePanelWasVisible=Main.panel.visible;this._watch(Main.panel,'notify::visible',()=>{if(Main.panel.visible)this._enforceChrome();});this._watch(Main.layoutManager.panelBox,'notify::visible',()=>{if(Main.layoutManager.panelBox.visible)this._enforceChrome();});if(this._dash)this._watch(this._dash,'notify::visible',()=>{if(this._dash.visible)this._enforceChrome();});this._enforceChrome();this._updateNativePanel();Main.overview.hide();this._closePanels();this._watch(Main.sessionMode,'updated',()=>{this._enforceChrome();this._closePanels();});
      console.log('FRAME_TASKBAR_CORE_READY');
      // Optional modules must never prevent Start or the taskbar from loading.
      this._generation=(this._generation??0)+1;
@@ -98,7 +98,7 @@ export default class FrameTaskbar extends Extension {
        if(this._generation!==generation||!this._bar)return;
        this._system=new SystemControls(()=>{this._hide();this._notifications?.hide();});
        this._right.insert_child_at_index(this._system.actor,0);this._system.actor.y_align=Clutter.ActorAlign.CENTER;
-       this._system.hide();this._glass.attach(this._system.panel,24);this._syncTheme();this._nativeSettings.hide();this._position();console.log('FRAME_CONTROL_READY');
+       this._system.hide();this._system.actor.visible=this._layout!=='floating';this._glass.attach(this._system.panel,24);this._syncTheme();this._nativeSettings.hide();this._position();console.log('FRAME_CONTROL_READY');
      }).catch(e=>console.error('Frame Control Center unavailable: '+e.stack));
      // Keep the native top panel available during preview: its menu anchors remain functional.
    } catch(e){this.disable();throw e;}
@@ -106,21 +106,24 @@ export default class FrameTaskbar extends Extension {
  _syncTheme(){const contrast=this._a11y.get_boolean('high-contrast'),light=this._interface.get_string('color-scheme')!=='prefer-dark';for(const actor of [this._bar,this._menu,this._tools?.panel,this._notifications?.panel,this._system?.panel]){if(!actor)continue;actor.remove_style_class_name('frame-light');actor.remove_style_class_name('frame-contrast');if(contrast)actor.add_style_class_name('frame-contrast');else if(light)actor.add_style_class_name('frame-light');}this._glass?.update();}
  _watch(o,s,f){this._signals.push([o,o.connect(s,f)]);}
  _tick(){this._clock.label=GLib.DateTime.new_now_local().format('%H:%M\n%d.%m.%Y');}
+ _updateNativePanel(){if(this._layout==='floating'){Main.layoutManager.panelBox.show();Main.panel.show();}else this._enforceChrome?.();}
  _applyLayout(){
-   const touch=this._layout==='touch';
-   for(const cls of ['frame-layout-frame','frame-layout-classic','frame-layout-touch'])this._bar.remove_style_class_name(cls);
-   this._bar.add_style_class_name('frame-layout-'+(touch?'touch':this._layout==='classic'?'classic':'frame'));
-   this._list.x_align=(touch?Clutter.ActorAlign.CENTER:Clutter.ActorAlign.FILL);
-   this._launchpad.visible=touch;
+   const dock=this._layout==='floating';
+   for(const cls of ['frame-layout-frame','frame-layout-classic','frame-layout-dock'])this._bar.remove_style_class_name(cls);
+   this._bar.add_style_class_name('frame-layout-'+(dock?'dock':this._layout==='classic'?'classic':'frame'));
+   this._left.x_expand=!dock;this._right.x_expand=!dock;this._list.x_expand=!dock;
+   this._list.x_align=dock?Clutter.ActorAlign.CENTER:Clutter.ActorAlign.FILL;
+   this._center.visible=!dock;this._clock.visible=!dock;this._nativeSettings.visible=!dock&&!this._system;if(this._system)this._system.actor.visible=!dock;
+   this._launchpad.visible=dock;this._updateNativePanel();
    this._position();
-   try{this._renderApps();}catch(e){console.error('Frame apps: '+e.stack);}
+   try{this._renderApps();this._position();}catch(e){console.error('Frame apps: '+e.stack);}
    this._bar.show();
  }
  _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;
-   const touch=this._layout==='touch',floating=this._layout!=='classic'&&!touch;
-   const inset=floating?14:0,h=touch?74:60,w=Math.max(200,m.width-2*inset);
+   const dock=this._layout==='floating',floating=this._layout!=='classic';
+   const inset=floating?14:0,h=60,w=dock?Math.min(m.width-28,Math.max(240, this._list.get_n_children()*48+150)):Math.max(200,m.width-2*inset);
    this._system?.position(m);this._notifications?.position(m);this._banners?.update();
-   this._bar.set_size(w,h);this._bar.set_position(m.x+inset,m.y+m.height-h-inset);
+   this._bar.set_size(w,h);this._bar.set_position(m.x+(dock?Math.round((m.width-w)/2):inset),m.y+m.height-h-inset);
    const mw=Math.min(610,w),mh=Math.min(640,m.height-h-42);
    this._menu.set_size(mw,mh);this._menu.set_position(m.x+Math.max(8,inset),m.y+m.height-h-inset-mh-10);
  }
@@ -129,9 +132,9 @@ export default class FrameTaskbar extends Extension {
    this._tools?.hide();this._list.destroy_all_children();
    const apps=[...this._favorites.getFavorites(),...this._apps.get_running()];const ids=new Set();
    const focus=global.display.focus_window;const active=focus?Shell.WindowTracker.get_default().get_window_app(focus):null;
-   for(const app of apps){const id=app.get_id();if(ids.has(id))continue;ids.add(id);if(ids.size>Math.max(3,Math.min(14,Math.floor(((Main.layoutManager.primaryMonitor?.width??1024)-560)/2/(this._layout==='touch'?64:48)))))break;
+   for(const app of apps){const id=app.get_id();if(ids.has(id))continue;ids.add(id);if(ids.size>Math.max(3,Math.min(14,Math.floor(((Main.layoutManager.primaryMonitor?.width??1024)-560)/2/48))))break;
      const item=new St.BoxLayout({vertical:true,y_align:Clutter.ActorAlign.CENTER,style_class:'frame-app-item'});
-     const b=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:app.get_name(),child:app.create_icon_texture(this._layout==='touch'?40:28)});
+     const b=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:app.get_name(),child:app.create_icon_texture(28)});
      if(active?.get_id()===id)b.add_style_pseudo_class('checked');
      b.connect('clicked',()=>this._launch(app,true));this._tools?.bind(b,app,true);
      b.y_align=Clutter.ActorAlign.CENTER;item.add_child(b);item.add_child(new St.Widget({x_align:Clutter.ActorAlign.CENTER,style_class:app.get_windows().some(w=>!w.skip_taskbar)?'frame-indicator':'frame-indicator empty'}));this._list.add_child(item);

@@ -15,7 +15,7 @@ class App(Adw.Application):
         header=Adw.HeaderBar();header.set_title_widget(Gtk.Label(label='System Mode'))
         title=Gtk.Label(label="System Mode"); title.add_css_class("title-1"); box.append(title)
         self.status=Gtk.Label(wrap=True); box.append(self.status)
-        for name,desc in [("Basic","Standard desktop"),("Touch","Touch workflow; choose Touch layout separately"),("Play","Reduced animations for gaming")]:
+        for name,desc in [("Basic","Standard desktop"),("Play","Reduced animations for gaming")]:
             b=Gtk.Button(label=name+" — "+desc); b.connect("clicked",self.apply,name); box.append(b)
         root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(header);root.append(shell('System Mode',box));w.set_content(root); w.present()
     def apply(self,button,name):
