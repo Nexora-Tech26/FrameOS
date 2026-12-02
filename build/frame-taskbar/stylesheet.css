@@ -51,3 +51,14 @@
 .frame-contrast .frame-action,.frame-contrast .frame-search,.frame-contrast .frame-control-tile {background-color:#222;color:white;border:1px solid white;}
 
 .frame-layout-dock {padding:4px 12px;spacing:5px;}
+
+/* Part 35 — connected surfaces */
+.frame-control-panel {padding:16px;spacing:9px;}
+.frame-connected-card {background-color:rgba(255,255,255,0.08);border-radius:20px;padding:12px;spacing:7px;}
+.frame-connected-action {border-radius:12px;padding:8px;background-color:rgba(255,255,255,0.08);}
+.frame-connected-action:hover {background-color:rgba(255,255,255,0.18);}
+.frame-control-tile:checked {background-color:rgba(160,145,235,0.42);}
+.frame-action:checked {background-color:rgba(160,145,235,0.42);}
+.frame-light .frame-connected-card,.frame-light .frame-connected-action {background-color:rgba(0,0,0,0.07);color:#242424;}
+.frame-light .frame-action:checked,.frame-light .frame-control-tile:checked {background-color:rgba(112,90,195,0.24);}
+.frame-contrast .frame-connected-card {border:1px solid white;}

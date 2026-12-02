@@ -76,7 +76,7 @@ export default class FrameTaskbar extends Extension {
      this._watch(Main.overview,'showing',()=>{this._hide();this._system?.hide();});
      this._tick();this._timer=GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,15,()=>{this._tick();return GLib.SOURCE_CONTINUE;});
      try{this._banners=new BannerPosition();}catch(e){console.warn(e);}
-     this._notifications=new NotificationCenter(()=>{this._hide();this._system?.hide();});
+     this._notifications=new NotificationCenter(()=>{this._hide();this._system?.hide();},()=>this._system?.toggle());
      this._tools=new WindowTools(this);this._glass=new Glass(this._layoutSettings);this._glass.attach(this._bar,18);this._glass.attach(this._menu,24);this._glass.attach(this._notifications.panel,24);this._glass.attach(this._tools.panel,16);this._interface=new Gio.Settings({schema_id:'org.gnome.desktop.interface'});this._a11y=new Gio.Settings({schema_id:'org.gnome.desktop.a11y.interface'});this._watch(this._interface,'changed::color-scheme',()=>this._syncTheme());this._watch(this._a11y,'changed::high-contrast',()=>this._syncTheme());this._syncTheme();this._menu.hide();this._notifications.hide();this._applyLayout();
      // The standard overlay handler calls Main.overview.toggle(). Intercept that method
      // instead of guessing signal handler IDs. Explicit overview.show() still works.
@@ -96,7 +96,7 @@ export default class FrameTaskbar extends Extension {
      const generation=this._generation;
      import('./system.js').then(({SystemControls})=>{
        if(this._generation!==generation||!this._bar)return;
-       this._system=new SystemControls(()=>{this._hide();this._notifications?.hide();});
+       this._system=new SystemControls(()=>{this._hide();this._notifications?.hide();},()=>this._notifications?.toggle());
        this._right.insert_child_at_index(this._system.actor,0);this._system.actor.y_align=Clutter.ActorAlign.CENTER;
        this._system.hide();this._system.actor.visible=this._layout!=='floating';this._glass.attach(this._system.panel,24);this._syncTheme();this._nativeSettings.hide();this._position();console.log('FRAME_CONTROL_READY');
      }).catch(e=>console.error('Frame Control Center unavailable: '+e.stack));

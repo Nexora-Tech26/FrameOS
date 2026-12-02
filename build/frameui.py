@@ -14,7 +14,7 @@ def setup(name,app_id):
 .frame-sidebar,.frame-content {background-color:alpha(currentColor,0.045);border-radius:24px;padding:18px;box-shadow:0 2px 6px alpha(black,0.08);}
 .frame-sidebar button,.frame-content button {border-radius:14px;}
 .frame-sidebar {min-width:145px;}
-.frame-caption {font-weight:bold;font-size:17px;}
+ .frame-caption {font-weight:bold;font-size:17px;}\n.frame-root .suggested-action {border-radius:14px;}
 """)
   Gtk.StyleContext.add_provider_for_display(display,provider,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 def bubble(child,kind="frame-content"):
@@ -25,7 +25,7 @@ def shell(name,content):
  title=Gtk.Label(label=name,xalign=0);title.add_css_class("frame-caption");sidebar.append(title)
  icon=Gtk.Image.new_from_icon_name("preferences-system-symbolic");icon.set_pixel_size(36);sidebar.append(icon)
  sidebar.append(Gtk.Label(label="FrameOS",xalign=0))
- for label,cmd in [("Workspace","frameos-workspace"),("Theme Studio","frameos-theme-studio"),("System Mode","frameos-modes")]:
+ for label,cmd in [("Workspace","frameos-workspace"),("Theme Studio","frameos-theme-studio"),("System Mode","frameos-modes"),("Updates","frameos-update-center"),("Recovery","frameos-recovery-center"),("Compatibility","frameos-compat-center")]:
   if label==name:continue
   from gi.repository import Gio
   b=Gtk.Button(label=label);b.connect("clicked",lambda _b,c=cmd:Gio.Subprocess.new(["/usr/local/bin/"+c],Gio.SubprocessFlags.NONE));sidebar.append(b)

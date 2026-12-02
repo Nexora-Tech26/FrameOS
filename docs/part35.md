@@ -1,0 +1,2 @@
+# Part 35 — Control Center 2.0
+Connected audio and power surfaces; live network name and output volume; notification/control shortcuts; power profiles via existing D-Bus service when available; links to maintenance applications. Fade-in respects GNOME animation preference; no closing animation to avoid stale overlapping actors. Device selection uses GNOME Settings, not an inline device chooser. Dock layout retains native GNOME panel. CI checks syntax; actual UI and D-Bus runtime not verified.
