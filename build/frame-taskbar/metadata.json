@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 16 — FrameUI",
+  "description": "FrameOS Part 17 — Applications and Start",
   "shell-version": [
     "50"
   ],
-  "version": 16
+  "version": 17
 }

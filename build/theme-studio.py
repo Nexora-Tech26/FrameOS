@@ -3,7 +3,7 @@ import pathlib,gi
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,Gio,GLib
-from frameui import setup
+from frameui import setup, shell
 class Studio(Adw.Application):
  def __init__(self):super().__init__(application_id='org.frameos.ThemeStudio')
  def do_activate(self):
@@ -13,7 +13,7 @@ class Studio(Adw.Application):
   self.a=Gio.Settings.new('org.gnome.desktop.a11y.interface')
   w=Adw.ApplicationWindow(application=self,title='Theme Studio',default_width=850,default_height=650)
   root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(Adw.HeaderBar(title_widget=Gtk.Label(label='Theme Studio')))
-  scroll=Gtk.ScrolledWindow(vexpand=True);page=Adw.PreferencesPage();scroll.set_child(page);root.append(scroll)
+  scroll=Gtk.ScrolledWindow(vexpand=True);page=Adw.PreferencesPage();scroll.set_child(page);root.append(shell('Theme Studio',scroll))
   self.status=Gtk.Label(wrap=True);root.append(self.status)
   g=Adw.PreferencesGroup(title='Appearance',description='Choose the visual character of FrameOS.');page.add(g)
   for label,mode in [('Light','default'),('Dark','prefer-dark'),('High contrast','contrast')]:

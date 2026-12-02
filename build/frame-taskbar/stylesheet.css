@@ -29,3 +29,13 @@
 .frame-layout-touch .frame-app-button,.frame-layout-touch .frame-start-button {padding:8px 10px;}
 .popup-menu-content,.osd-window {background-color:rgba(45,45,45,0.85);border-radius:22px;}
 .quick-settings,.message-list,.calendar {border-radius:22px;}
+
+/* Frame Start 17 */
+.frame-start-menu {padding:20px;spacing:12px;}
+.frame-start-grid-row{spacing:4px;}
+.frame-start-tile{width:82px;height:76px;border-radius:16px;padding:5px;color:#f5f5f5;}
+.frame-start-tile:hover,.frame-start-tile:focus{background-color:rgba(255,255,255,0.14);}
+.frame-start-tile-content{spacing:6px;}
+.frame-start-tile-content StLabel{font-size:11px;text-align:center;}
+.frame-start-subheading{font-weight:bold;font-size:14px;padding:10px 4px 5px;}
+.frame-start-footer{spacing:8px;padding:10px 2px 0;border-top:1px solid rgba(255,255,255,0.12);}

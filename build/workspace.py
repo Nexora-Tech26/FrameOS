@@ -36,7 +36,7 @@ class App(Adw.Application):
         row=Adw.ActionRow(title="Appearance",subtitle="Personalize FrameOS in Theme Studio");b=Gtk.Button(label="Open Theme Studio",valign=Gtk.Align.CENTER);b.connect("clicked",lambda *_:Gio.Subprocess.new(["/usr/local/bin/frameos-theme-studio"],Gio.SubprocessFlags.NONE));row.add_suffix(b);group.add(row)
         group=Adw.PreferencesGroup(title="App Groups",description="Save a group of installed applications and launch them together.");content.add(group)
         self.name=Adw.EntryRow(title="Group name");group.add(self.name)
-        self.apps=Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE);self.apps.add_css_class("boxed-list");group.add(self.apps)
+        self.apps=Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE);self.apps.add_css_class("boxed-list");appscroll=Gtk.ScrolledWindow(min_content_height=180,max_content_height=260,propagate_natural_height=True);appscroll.set_child(self.apps);group.add(appscroll)
         self.checks=[]
         for app in sorted(Gio.AppInfo.get_all(),key=lambda a:a.get_display_name().lower()):
             if not app.should_show() or not app.get_id(): continue
