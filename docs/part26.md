@@ -1,0 +1,2 @@
+# Experimental Mac Bridge
+GTK4 frontend, Info.plist and Mach-O architecture inspection, x86_64 slice validation, optional existing Darling executable invocation, runtime test and shell, log file. Darling runtime is not bundled because Ubuntu 26.04 compatibility has not been verified; official package link is provided. No automatic root operations, Apple Silicon translation, DMG/PKG installer or GUI compatibility guarantee. No runtime tests. Part 27 Android next.

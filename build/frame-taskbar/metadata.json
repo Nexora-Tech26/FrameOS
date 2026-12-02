@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 25 — Linux Applications",
+  "description": "FrameOS Part 26 — Experimental Mac Bridge",
   "shell-version": [
     "50"
   ],
-  "version": 25
+  "version": 26
 }

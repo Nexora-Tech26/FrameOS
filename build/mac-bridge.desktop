@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mac Bridge (Experimental)
+Exec=/usr/local/bin/frameos-mac-bridge %F
+Icon=computer
+Categories=System;Utility;
+Terminal=false
+MimeType=application/x-mach-binary;
