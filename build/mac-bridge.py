@@ -87,5 +87,5 @@ class MacBridge(Adw.Application):
   if not self.target:self.status.set_text('Select a compatible executable first.');return
   p=str(self.target)
   d=Adw.MessageDialog(transient_for=self.get_active_window(),heading='Run macOS program?',body='Run only trusted software. Darling may access your user files. GUI programs may fail.\n'+p)
-  d.add_response('cancel','Cancel');d.add_response('run','Run');d.set_default_response('cancel');d.set_close_response('cancel');d.connect('response',lambda _,v:self.execute(['darling',p]) if v=='run' else None);d.present()
+  d.add_response('cancel','Cancel');d.add_response('run','Run');d.set_default_response('cancel');d.set_close_response('cancel');d.connect('response',lambda _,v:self.execute(['darling','shell','/Volumes/SystemRoot'+p]) if v=='run' else None);d.present()
 MacBridge().run(sys.argv)

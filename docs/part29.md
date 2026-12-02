@@ -1,0 +1,2 @@
+# Part 29
+Default MIME associations route EXE/MSI to Wine with a trust prompt and shared prefix. Rufus is redirected to GNOME Disks on confirmation. DMG opens an archive reader; some images are unsupported. APP directories remain directories in Nautilus: use the Mac Bridge folder picker or the Nautilus script on new accounts. Darling is not bundled and GUI compatibility is limited. No runtime tests performed.

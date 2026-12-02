@@ -1,0 +1,9 @@
+[Default Applications]
+application/x-ms-dos-executable=org.frameos.WindowsBridge.desktop;
+application/x-msdownload=org.frameos.WindowsBridge.desktop;
+application/x-msi=org.frameos.WindowsBridge.desktop;
+application/x-msi-installer=org.frameos.WindowsBridge.desktop;
+application/vnd.microsoft.portable-executable=org.frameos.WindowsBridge.desktop;
+application/x-apple-diskimage=org.frameos.MacBridge.desktop;
+application/x-apple-disk-image=org.frameos.MacBridge.desktop;
+application/x-mach-binary=org.frameos.MacBridge.desktop;

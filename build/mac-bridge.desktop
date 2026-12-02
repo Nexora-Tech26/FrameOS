@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Mac Bridge (Experimental)
-Exec=/usr/local/bin/frameos-mac-bridge %F
+Exec=/usr/local/bin/frameos-universal-open %F
 Icon=computer
 Categories=System;Utility;
 Terminal=false
-MimeType=application/x-mach-binary;
+MimeType=application/x-mach-binary;application/x-apple-diskimage;application/x-apple-disk-image;

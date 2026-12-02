@@ -2,7 +2,7 @@
 Type=Application
 Name=Windows Bridge
 Comment=Run trusted Windows applications with Wine
-Exec=/usr/local/bin/frameos-windows-bridge %F
+Exec=/usr/local/bin/frameos-universal-open %F
 Icon=application-x-ms-dos-executable
 Terminal=false
 Categories=System;Utility;
