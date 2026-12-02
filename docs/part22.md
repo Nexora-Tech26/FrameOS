@@ -1,0 +1,1 @@
+Wine from Ubuntu repositories, 32/64-bit packages, Winetricks, GTK4 launcher, per-user named prefixes, explicit EXE/MSI confirmation, logs and Wine configuration. Prefixes are not security sandboxes. Desktop MIME handler registered, not forced default. Part 23 official gaming compatibility planned, not implemented. Subiquity preview unchanged. No QEMU; runtime unverified.

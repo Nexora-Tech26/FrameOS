@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Bridge
+Comment=Run trusted Windows applications with Wine
+Exec=/usr/local/bin/frameos-windows-bridge %F
+Icon=application-x-ms-dos-executable
+Terminal=false
+Categories=System;Utility;
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/x-msi-installer;application/vnd.microsoft.portable-executable;
