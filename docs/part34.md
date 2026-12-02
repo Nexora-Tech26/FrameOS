@@ -1,0 +1,2 @@
+# Part 34 — Recovery and System Health
+Fix confirmed Part 33 APT failure: replace policykit-1 with polkitd and pkexec. Add local diagnostics, reports, selected dconf backups/restoration, persistent user safe desktop marker, package repair without dependency removals, APT cache cleaning and GNOME Disks SMART access. Backups are not full snapshots. Safe desktop is user-level extension recovery, not a guarantee of boot recovery. CI includes mock backup tests. Actual GUI, package repair and hardware checks remain untested.

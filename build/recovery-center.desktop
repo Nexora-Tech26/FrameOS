@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Frame Recovery & System Health
+Exec=/usr/local/bin/frameos-recovery-center
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Settings;

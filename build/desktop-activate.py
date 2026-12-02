@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-import time,sys,subprocess
+import time,sys,subprocess,os,pathlib
 from gi.repository import Gio,GLib
 UUID='frame-taskbar@frameos'
 DOCK='dash-to-dock@micxgx.gmail.com'
@@ -39,6 +39,10 @@ def select(name):
  return False,'Frame taskbar failed; recovery available through Desktop Layout. '+error
 if __name__=='__main__':
  if 'frameos.safe' in open('/proc/cmdline').read().split():sys.exit(0)
+ marker=pathlib.Path(os.environ.get('XDG_CONFIG_HOME',str(pathlib.Path.home()/'.config')))/'frameos/safe-desktop'
+ if marker.exists() and len(sys.argv)==1:
+  Gio.Settings.new('org.gnome.shell').set_boolean('disable-user-extensions',True)
+  Gio.Settings.sync();sys.exit(0)
  name=sys.argv[1] if len(sys.argv)>1 else Gio.Settings.new('org.frameos.desktop').get_string('layout')
  ok,msg=select(name);print(msg,flush=True)
  subprocess.run(['logger','-t','frame-desktop',('FRAME_SMOKE_PASS' if ok else 'FRAME_SMOKE_FALLBACK')+' '+msg],check=False)
