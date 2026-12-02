@@ -22,7 +22,8 @@ def select(name):
  if name=='touch':name='frame'
  if name not in ('frame','classic','floating'):return False,'Unknown desktop layout'
  # Keep the same extension loaded; change only its internal layout.
- layout.set_string('layout',name)
+ if not layout.set_string('layout',name):return False,'Layout setting rejected'
+ Gio.Settings.sync()
  if UUID in old and not any(x in BARS|{DOCK} for x in old) and state(UUID)[0]==1:return True,'Desktop layout applied'
  apply(base+[UUID])
  error=''
@@ -34,11 +35,11 @@ def select(name):
    if state(UUID)[0]==1:return True,'Frame taskbar active'
    break
   time.sleep(0.5)
- apply(base+[UUID])
+ apply(base+[DOCK])
  return False,'Frame taskbar failed; recovery available through Desktop Layout. '+error
 if __name__=='__main__':
  if 'frameos.safe' in open('/proc/cmdline').read().split():sys.exit(0)
  name=sys.argv[1] if len(sys.argv)>1 else Gio.Settings.new('org.frameos.desktop').get_string('layout')
  ok,msg=select(name);print(msg,flush=True)
- subprocess.run(['logger','-t','frame-desktop',('FRAME_SMOKE_PASS' if ok and name!='floating' else 'FRAME_SMOKE_FALLBACK')+' '+msg],check=False)
+ subprocess.run(['logger','-t','frame-desktop',('FRAME_SMOKE_PASS' if ok else 'FRAME_SMOKE_FALLBACK')+' '+msg],check=False)
  sys.exit(0 if ok else 1)

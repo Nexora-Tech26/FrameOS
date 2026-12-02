@@ -33,3 +33,12 @@ QMenu { background: #333333; border: 1px solid #494949; padding: 5px; }
 QMenu::item:selected { background: #555555; }
 QScrollBar:vertical { width: 10px; background: transparent; }
 QScrollBar::handle:vertical { background: #494949; border-radius: 5px; min-height: 24px; }
+
+/* Part 28: explicit viewport, partition tables and navigation surfaces. */
+QScrollArea > QWidget > QWidget, QStackedWidget > QWidget, QTableView, QTreeView, QListView { background-color: #242424; color: #f2f2f2; }
+QTableView,QTreeView { gridline-color:#404040; alternate-background-color:#303030; }
+QHeaderView { background:#242424; color:#f2f2f2; }
+QStatusBar,QDialogButtonBox { background:#242424; }
+QPushButton:default { background:#a99af4; color:#191527; border-color:#a99af4; }
+QProgressBar::chunk { background:#a99af4; }
+QComboBox QAbstractItemView { background:#303030; color:#f2f2f2; }

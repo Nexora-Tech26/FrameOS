@@ -1,0 +1,2 @@
+# Part 28
+Builds on Part 27 Hotfix 1. Touch remains removed. FrameOS, Dock and Classic share one extension; layout changes are deferred to idle and guarded with rollback for JS errors. Native panel changes are skipped on lock/greeter. Calamares stays the installer; partitioning modules unchanged. Dark QSS explicitly covers viewports and partition tables. Test in VM: switch FrameOS/Dock/Classic repeatedly, lock/unlock, open notifications, launch installer, inspect every page and complete BIOS/UEFI installs. Static CI checks are not runtime verification.

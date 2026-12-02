@@ -4,7 +4,6 @@ gi.require_version("Gtk","4.0")
 gi.require_version("Adw","1")
 from gi.repository import Gtk, Adw, Gio
 from frameui import setup, shell
-uuid="dash-to-dock@micxgx.gmail.com"
 class App(Adw.Application):
     def __init__(self): super().__init__(application_id="org.frameos.Modes")
     def do_activate(self):

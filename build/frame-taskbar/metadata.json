@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 27 Hotfix 1 — stable layout switching",
+  "description": "FrameOS Part 28 — desktop and installer polish",
   "shell-version": [
     "50"
   ],
-  "version": 28
+  "version": 29
 }
