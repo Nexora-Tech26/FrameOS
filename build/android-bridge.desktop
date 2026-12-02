@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Android Bridge
+Exec=/usr/local/bin/frameos-android-bridge %F
+Icon=phone
+Categories=System;Utility;
+Terminal=false
+MimeType=application/vnd.android.package-archive;
