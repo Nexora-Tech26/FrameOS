@@ -15,8 +15,8 @@ class Welcome(Adw.Application):
   body=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=20)
   for edge in ('top','bottom','start','end'):getattr(body,'set_margin_'+edge)(24)
   logo=Gtk.Image.new_from_icon_name('org.frameos.LiveWelcome');logo.set_pixel_size(88);body.append(logo)
-  heading=Gtk.Label(label='Make yourself at home.');heading.add_css_class('title-1');body.append(heading)
-  sub=Gtk.Label(label='Welcome to FrameOS 1.0. Choose how you want to get started.',wrap=True);sub.add_css_class('dim-label');body.append(sub)
+  heading=Gtk.Label(label='Welcome to FrameOS');heading.add_css_class('title-1');body.append(heading)
+  sub=Gtk.Label(label='Choose how you want to get started.',wrap=True);sub.add_css_class('dim-label');body.append(sub)
   cards=Gtk.Box(spacing=16,homogeneous=True);body.append(cards)
   for title,desc,icon,install in [('Try FrameOS','Explore the desktop without changing your disks.','computer-symbolic',False),('Install FrameOS','Set up your computer with FrameOS.','drive-harddisk-symbolic',True)]:
    col=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12);col.set_hexpand(True)
@@ -31,11 +31,16 @@ class Welcome(Adw.Application):
   if not install:w.close();return
   b.set_sensitive(False)
   try:p=subprocess.Popen(['/usr/local/bin/frameos-install'])
-  except OSError:b.set_sensitive(True);return
+  except OSError as e:
+   b.set_sensitive(True);self.error(w,str(e));return
   def poll():
    if p.poll() is None:return True
    b.set_sensitive(True)
    if p.returncode==0:w.close()
+   else:self.error(w,'The installer exited with code '+str(p.returncode)+'. See ~/.local/state/frameos-installer.log.')
    return False
   GLib.timeout_add(500,poll)
+ def error(self,w,message):
+  d=Adw.MessageDialog(transient_for=w,heading='Installer could not complete',body=message)
+  d.add_response('close','Close');d.present()
 Welcome().run(sys.argv)

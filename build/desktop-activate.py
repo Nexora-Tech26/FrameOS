@@ -30,8 +30,7 @@ def select(name):
  for _ in range(40):
   status,error=state(UUID)
   if status==1:
-   apply(base+[UUID])
-   time.sleep(1)
+   time.sleep(0.5)
    if state(UUID)[0]==1:return True,'Frame taskbar active'
    break
   time.sleep(0.5)
