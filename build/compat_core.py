@@ -20,7 +20,7 @@ def environment():
 def report():
  return '\n'.join(name+': '+(shutil.which(cmd) or 'Not installed') for name,cmd in TOOLS.items())
 def diagnose(log):
- patterns=[(r'(?i)(vcruntime|msvcp)[0-9_]*\\.dll','Visual C++ runtime may be missing.'),(r'(?i)(mscoree|hostfxr|coreclr)\\.dll','A .NET runtime may be required.'),(r'(?i)(failed to create vulkan|vulkan initialization failed|VK_ERROR)','Check Vulkan drivers and GPU support.'),(r'(?i)(bad exe format|wrong architecture|c000007b)','Check executable architecture and 32-bit dependencies.')]
+ patterns=[(r'(?i)(vcruntime|msvcp)[0-9_]*\.dll','Visual C++ runtime may be missing.'),(r'(?i)(mscoree|hostfxr|coreclr)\.dll','A .NET runtime may be required.'),(r'(?i)(failed to create vulkan|vulkan initialization failed|VK_ERROR)','Check Vulkan drivers and GPU support.'),(r'(?i)(bad exe format|wrong architecture|c000007b)','Check executable architecture and 32-bit dependencies.')]
  return [hint for pattern,hint in patterns if re.search(pattern,log)]
 def tail():
  p=DATA/'wine/default.log'

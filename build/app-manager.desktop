@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Application Manager
+Comment=Manage Windows applications and Wine environments
+Exec=/usr/local/bin/frameos-app-manager
+Icon=applications-system
+Terminal=false
+Categories=System;Utility;

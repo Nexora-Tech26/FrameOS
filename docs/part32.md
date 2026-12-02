@@ -1,0 +1,2 @@
+# Part 32 — Application Manager
+Scans Program Files folders for executable candidates in FrameOS-managed Wine prefixes; does not parse installed-product registry or auto-register all applications. User can add/remove Start shortcuts, launch with individual profile, create prefix, use Wine uninstaller, update via wineboot and request selected Winetricks components. Existing data not deleted. CI adds scanning/path validation tests and fixes overescaped diagnostic regex. GUI and Wine execution not yet tested.

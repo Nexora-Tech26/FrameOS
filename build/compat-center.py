@@ -17,7 +17,7 @@ class Center(Adw.Application):
   row=Adw.ComboRow(title='Launch profile',model=Gtk.StringList.new(list(PROFILES)))
   selected=load().get('profile','Standard');row.set_selected(list(PROFILES).index(selected) if selected in PROFILES else 0)
   row.connect('notify::selected',lambda r,_:save(list(PROFILES)[r.get_selected()]));g.add(row)
-  for label,cmd in [('Windows Bridge',['frameos-windows-bridge']),('Mac Bridge',['frameos-mac-bridge']),('Android Bridge',['frameos-android-bridge'])]:
+  for label,cmd in [('Application Manager',['frameos-app-manager']),('Windows Bridge',['frameos-windows-bridge']),('Mac Bridge',['frameos-mac-bridge']),('Android Bridge',['frameos-android-bridge'])]:
    b=Gtk.Button(label=label);b.connect('clicked',lambda _,c=cmd:self.launch(c));g.add(b)
   g=Adw.PreferencesGroup(title='Runtime diagnostics');page.add(g)
   self.status=Gtk.Label(xalign=0,wrap=True,selectable=True);g.add(self.status)
