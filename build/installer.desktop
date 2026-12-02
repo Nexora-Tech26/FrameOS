@@ -8,4 +8,4 @@ Icon=frameos-installer
 Terminal=false
 Categories=System;
 StartupNotify=true
-StartupWMClass=calamares
+StartupWMClass=org.frameos.Installer

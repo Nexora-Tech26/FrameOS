@@ -10,7 +10,7 @@ install -d -m 0755 /var/log/frameos
 exec > >(tee -a /var/log/frameos/install-cleanup.log) 2>&1
 echo "Preparing installed system; retaining live packages until optional post-install maintenance."
 rm -f /etc/xdg/autostart/frameos-welcome.desktop /etc/xdg/autostart/frameos-install-mode.desktop /etc/xdg/autostart/frameos-safe-desktop.desktop
-rm -f /usr/share/applications/frameos-installer.desktop /usr/share/applications/frameos-welcome.desktop /usr/share/applications/org.frameos.LiveWelcome.desktop /usr/local/bin/frameos-install /usr/local/bin/frameos-welcome /usr/local/bin/frameos-safe-desktop
+rm -f /usr/share/applications/frameos-installer.desktop /usr/share/applications/frameos-welcome.desktop /usr/share/applications/org.frameos.LiveWelcome.desktop /usr/local/bin/frameos-install /usr/local/bin/frameos-install-legacy /usr/local/bin/frameos-welcome /usr/local/bin/frameos-safe-desktop
 # Hide package-provided installer launchers without modifying the package database.
 for f in /usr/share/applications/*calamares*.desktop; do
   [[ -f "$f" ]] || continue
