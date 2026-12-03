@@ -4,6 +4,7 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import {WindowTools} from './window-tools.js';
 import {Glass} from './glass.js';
+import {containsActor} from './panel-dismiss.js';
 import {BannerPosition} from './banner-position.js';
 import {NotificationCenter} from './notifications.js';
 import Clutter from 'gi://Clutter';
@@ -73,7 +74,9 @@ export default class FrameTaskbar extends Extension {
      this._watch(global.display,'notify::focus-window',()=>this._queueApps());
      this._watch(global.display,'window-created',()=>this._queueApps());
      this._watch(Main.layoutManager,'monitors-changed',()=>this._position());
-     this._watch(Main.overview,'showing',()=>{this._hide();this._system?.hide();});
+     this._watch(Main.overview,'showing',()=>this._closePanels());
+     this._watch(global.stage,'captured-event',(_stage,event)=>this._outsideEvent(event));
+     this._watch(global.display,'notify::focus-window',()=>{if(global.display.focus_window)this._closePanels();});
      this._tick();this._timer=GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,15,()=>{this._tick();return GLib.SOURCE_CONTINUE;});
      try{this._banners=new BannerPosition();}catch(e){console.warn(e);}
      this._notifications=new NotificationCenter(()=>{this._hide();this._system?.hide();},()=>this._system?.toggle());
@@ -102,6 +105,22 @@ export default class FrameTaskbar extends Extension {
      }).catch(e=>console.error('Frame Control Center unavailable: '+e.stack));
      // Keep the native top panel available during preview: its menu anchors remain functional.
    } catch(e){this.disable();throw e;}
+ }
+ _outsideEvent(event){
+  const type=event.type();
+  const panels=[this._menu,this._system?.panel,this._notifications?.panel,this._tools?.panel].filter(a=>a?.visible);
+  if(!panels.length)return Clutter.EVENT_PROPAGATE;
+  if(type===Clutter.EventType.KEY_PRESS&&event.get_key_symbol()===Clutter.KEY_Escape){this._closePanels();return Clutter.EVENT_STOP;}
+  if(type!==Clutter.EventType.BUTTON_PRESS&&type!==Clutter.EventType.TOUCH_BEGIN)return Clutter.EVENT_PROPAGATE;
+  try{
+   const [x,y]=event.get_coords();
+   const target=global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE,x,y);
+   if(panels.some(p=>containsActor(p,target)))return Clutter.EVENT_PROPAGATE;
+   // Preserve the toggle button's own click handling, including switching panels.
+   if([this._start,this._clock,this._system?.actor].some(a=>a&&containsActor(a,target)))return Clutter.EVENT_PROPAGATE;
+   this._closePanels();
+  }catch(err){console.warn('Frame outside click: '+err.message);}
+  return Clutter.EVENT_PROPAGATE;
  }
  _syncTheme(){const contrast=this._a11y.get_boolean('high-contrast'),light=this._interface.get_string('color-scheme')!=='prefer-dark';for(const actor of [this._bar,this._menu,this._tools?.panel,this._notifications?.panel,this._system?.panel]){if(!actor)continue;actor.remove_style_class_name('frame-light');actor.remove_style_class_name('frame-contrast');if(contrast)actor.add_style_class_name('frame-contrast');else if(light)actor.add_style_class_name('frame-light');}this._glass?.update();}
  _watch(o,s,f){this._signals.push([o,o.connect(s,f)]);}
@@ -172,5 +191,5 @@ export default class FrameTaskbar extends Extension {
  _hide(){this._open=false;hidePanel(this._menu);}
  _queueApps(){if(this._refreshId)return;this._refreshId=GLib.timeout_add(GLib.PRIORITY_DEFAULT,80,()=>{this._refreshId=0;if(this._bar){try{this._renderApps();}catch(e){console.error(e);}}return GLib.SOURCE_REMOVE;});}
  _launch(app,minimize){this._hide();this._notifications?.hide();this._system?.hide();if(this._launchId)return;this._launchId=GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE,()=>{this._launchId=0;try{const focus=global.display.focus_window;const current=focus?Shell.WindowTracker.get_default().get_window_app(focus):null;const windows=app.get_windows().filter(w=>!w.skip_taskbar);if(minimize&&current?.get_id()===app.get_id()&&windows.length===1)windows[0].minimize();else {app.activate();const id=app.get_id();if(id){const old=this._layoutSettings.get_strv('recent-apps');this._layoutSettings.set_strv('recent-apps',[id,...old.filter(x=>x!==id)].slice(0,20));}}}catch(e){console.error(e);}return GLib.SOURCE_REMOVE;});}
- disable(){if(this._originalOverviewToggle&&Main.overview.toggle===this._frameOverviewToggle)Main.overview.toggle=this._originalOverviewToggle;this._originalOverviewToggle=null;if(this._wmSettings&&this._oldOverlay!==undefined){this._wmSettings.set_string('overlay-key',this._oldOverlay);this._oldOverlay=undefined;}this._tools?.destroy();this._tools=null;this._glass?.destroy();this._glass=null;for(const key of ['_refreshId','_launchId','_layoutChangeId','_searchId'])if(this[key]){GLib.source_remove(this[key]);this[key]=0;}if(this._overlaySignal){try{GObject.signal_handler_unblock(global.display,this._overlaySignal);}catch(e){console.error(e);}this._overlaySignal=0;}try{this._banners?.destroy();}catch(e){console.error(e);}this._banners=null;try{this._notifications?.destroy();}catch(e){console.error(e);}this._notifications=null;this._generation=(this._generation??0)+1;try{this._system?.destroy();}catch(e){console.error(e);}this._system=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];if(this._nativePanelWasVisible!==undefined){Main.panel.visible=this._nativePanelWasVisible;this._nativePanelWasVisible=undefined;}if(this._panelWasVisible!==undefined){Main.layoutManager.panelBox.visible=this._panelWasVisible;this._panelWasVisible=undefined;}if(this._dash&&this._dashWasVisible!==undefined)this._dash.visible=this._dashWasVisible;this._dash=null;for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);if(actor===this._bar)Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
+ disable(){if(this._originalOverviewToggle&&Main.overview.toggle===this._frameOverviewToggle)Main.overview.toggle=this._originalOverviewToggle;this._originalOverviewToggle=null;if(this._wmSettings&&this._oldOverlay!==undefined){this._wmSettings.set_string('overlay-key',this._oldOverlay);this._oldOverlay=undefined;}this._glass?.destroy();this._glass=null;this._tools?.destroy();this._tools=null;for(const key of ['_refreshId','_launchId','_layoutChangeId','_searchId'])if(this[key]){GLib.source_remove(this[key]);this[key]=0;}if(this._overlaySignal){try{GObject.signal_handler_unblock(global.display,this._overlaySignal);}catch(e){console.error(e);}this._overlaySignal=0;}try{this._banners?.destroy();}catch(e){console.error(e);}this._banners=null;try{this._notifications?.destroy();}catch(e){console.error(e);}this._notifications=null;this._generation=(this._generation??0)+1;try{this._system?.destroy();}catch(e){console.error(e);}this._system=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];if(this._nativePanelWasVisible!==undefined){Main.panel.visible=this._nativePanelWasVisible;this._nativePanelWasVisible=undefined;}if(this._panelWasVisible!==undefined){Main.layoutManager.panelBox.visible=this._panelWasVisible;this._panelWasVisible=undefined;}if(this._dash&&this._dashWasVisible!==undefined)this._dash.visible=this._dashWasVisible;this._dash=null;for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);if(actor===this._bar)Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
 }

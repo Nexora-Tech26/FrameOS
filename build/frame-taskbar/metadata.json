@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 36 — Files integration",
+  "description": "FrameOS Part 38 — Glass and panel dismissal",
   "shell-version": [
     "50"
   ],
-  "version": 36
+  "version": 38
 }

@@ -30,7 +30,7 @@ class Studio(Adw.Application):
    row=Adw.ActionRow(title=label);b=Gtk.Button(label='Apply',valign=Gtk.Align.CENTER);b.connect('clicked',self.layout,key);row.add_suffix(b);g.add(row)
   g=Adw.PreferencesGroup(title='Motion and effects');page.add(g)
   row=Adw.ActionRow(title='System animations');sw=Gtk.Switch(valign=Gtk.Align.CENTER);self.s.bind('enable-animations',sw,'active',Gio.SettingsBindFlags.DEFAULT);row.add_suffix(sw);g.add(row)
-  row=Adw.ActionRow(title='Glass blur (experimental)',subtitle='Enable background blur. Disable if your GPU or VM is unstable.');blur=Gtk.Switch(valign=Gtk.Align.CENTER);Gio.Settings.new('org.frameos.desktop').bind('glass-blur',blur,'active',Gio.SettingsBindFlags.DEFAULT);row.add_suffix(blur);g.add(row)
+  row=Adw.ActionRow(title='Glass blur',subtitle='Enable background blur. Disable if your GPU or VM is unstable.');blur=Gtk.Switch(valign=Gtk.Align.CENTER);Gio.Settings.new('org.frameos.desktop').bind('glass-blur',blur,'active',Gio.SettingsBindFlags.DEFAULT);row.add_suffix(blur);g.add(row)
   g=Adw.PreferencesGroup(title='Frame Glass',description='Changes apply immediately to Frame Shell.');page.add(g)
   for label,key,lo,hi in [('Taskbar opacity','taskbar-opacity',35,100),('Menu opacity','panel-opacity',45,100),('Corner radius','corner-radius',0,36),('Blur radius','blur-radius',0,36)]:
    row=Adw.ActionRow(title=label);scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,lo,hi,1);scale.set_size_request(155,-1);scale.set_draw_value(True);scale.set_value(self.frame.get_int(key));scale.connect('value-changed',lambda s,k=key:self.frame.set_int(k,int(s.get_value())));row.add_suffix(scale);g.add(row)
