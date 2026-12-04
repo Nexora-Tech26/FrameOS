@@ -30,3 +30,6 @@ headerbar .linked, headerbar windowcontrols {
 headerbar .linked button, headerbar windowcontrols button {
  border-radius: 11px; margin: 1px;
 }
+
+/* Semantic accent, with libadwaita foreground and light/dark surfaces retained. */
+.navigation-sidebar row:selected {background-color:alpha(#5791ff,0.20);}

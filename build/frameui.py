@@ -1,10 +1,21 @@
 import gi
 gi.require_version("Gtk","4.0")
 from gi.repository import Gtk,Gdk,GLib
+from gi.repository import Gio
 from pathlib import Path
 _provider=None
+_palette_provider=None
+_style_manager=None
+
+def apply_palette(*_):
+ if _palette_provider is None or _style_manager is None:return
+ if _style_manager.get_high_contrast():
+  _palette_provider.load_from_data(b'');return
+ dark=_style_manager.get_dark()
+ colors={'window_bg_color':'#18191d' if dark else '#f2f3f6','window_fg_color':'#f5f5f7' if dark else '#17171b','view_bg_color':'#26272d' if dark else '#ffffff','view_fg_color':'#f5f5f7' if dark else '#17171b','card_bg_color':'#303139' if dark else '#ffffff','card_fg_color':'#f5f5f7' if dark else '#17171b','accent_bg_color':'#5791ff' if dark else '#0057d9','accent_fg_color':'#101722' if dark else '#ffffff','accent_color':'#9bbdff' if dark else '#0057d9'}
+ _palette_provider.load_from_data(('\\n'.join('@define-color '+k+' '+v+';' for k,v in colors.items())).replace('\\n','\n').encode())
 def setup(name,app_id):
- global _provider
+ global _provider,_palette_provider,_style_manager
  GLib.set_application_name(name)
  GLib.set_prgname(app_id)
  display=Gdk.Display.get_default()
@@ -14,6 +25,16 @@ def setup(name,app_id):
   if not path.is_file():path=Path(__file__).with_name('frame-app.css')
   if path.is_file():_provider.load_from_path(str(path))
   Gtk.StyleContext.add_provider_for_display(display,_provider,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+  try:
+   gi.require_version('Adw','1')
+   from gi.repository import Adw
+   _style_manager=Adw.StyleManager.get_default()
+   _palette_provider=Gtk.CssProvider()
+   Gtk.StyleContext.add_provider_for_display(display,_palette_provider,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION+1)
+   _style_manager.connect('notify::dark',apply_palette)
+   _style_manager.connect('notify::high-contrast',apply_palette)
+   apply_palette()
+  except Exception as exc:print('FrameUI palette fallback:',exc)
 def bubble(child,kind="frame-content"):
  box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=10);box.add_css_class(kind);box.append(child);return box
 def shell(name,content):

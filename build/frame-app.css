@@ -36,3 +36,12 @@ entry,searchentry {border-radius:12px;}
 .frame-window {background-color:mix(@window_bg_color,@view_bg_color,0.35);}
 .frame-sidebar-bubble,.frame-window-content {background-color:mix(@view_bg_color,@window_bg_color,0.15);border-color:alpha(currentColor,0.18);}
 .frame-window-content .frame-settings-content, .frame-window-content .frame-settings-content scrolledwindow, .frame-window-content .frame-settings-content viewport {background-color:transparent;}
+
+/* FrameUI surfaces: keep native semantic foreground colors and theme preference. */
+.frame-window {background-color:mix(@window_bg_color,@view_bg_color,0.10);}
+.frame-sidebar-bubble,.frame-window-content {background-color:@view_bg_color;border-radius:26px;}
+.frame-window .boxed-list {border-radius:20px;}
+.frame-sidebar-bubble row:selected {background-color:alpha(#5791ff,0.22);}
+.frame-window button.suggested-action {background-color:#0057d9;color:#fff;}
+.frame-window button.suggested-action:hover {background-color:#004bbd;}
+.frame-window button.suggested-action:disabled {background-color:alpha(currentColor,0.10);color:alpha(currentColor,0.5);}

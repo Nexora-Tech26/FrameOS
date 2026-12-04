@@ -22,9 +22,9 @@ images:
   productLogo: logo.svg
   productWelcome: logo.svg
 style:
-  SidebarBackground: "#222b3b"
+  SidebarBackground: "#27282e"
   SidebarText: "#eeeeee"
   SidebarTextCurrent: "#ffffff"
-  SidebarBackgroundCurrent: "#3d506e"
+  SidebarBackgroundCurrent: "#304b78"
 slideshow: show.qml
 slideshowAPI: 2
