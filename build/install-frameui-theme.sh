@@ -6,7 +6,7 @@ trap 'rm -rf "$work"' EXIT
 git clone --depth 1 https://github.com/vinceliuice/Orchis-theme.git "$work/orchis"
 mkdir -p "$work/themes" "$work/home"
 # Installer default color variant is Orchis blue; install light and dark.
-HOME="$work/home" bash "$work/orchis/install.sh" -d "$work/themes" -n FrameUI -c light dark
+HOME="$work/home" bash "$work/orchis/install.sh" -d "$work/themes" -n FrameUI -c light dark --tweaks macos
 sudo install -d "$root/usr/share/themes" "$root/usr/share/doc/frameui-orchis"
 # Modify the actual installed GTK3 theme, preserving upstream CSS and resources.
 for theme_dir in "$work/themes"/FrameUI*; do

@@ -88,6 +88,7 @@ jobs:
           python3 -m py_compile build/frameicons_preferences.py build/frameicons_panel.py
           python3 build/test-frameicons-preferences.py
           python3 build/test-squircle56.py
+          python3 build/test-macstyle.py
           bash build/part56.sh
           (cd dist && sha256sum -c SHA256SUMS)
           grep -Eq 'El Torito boot img.*BIOS' dist/boot-report.txt

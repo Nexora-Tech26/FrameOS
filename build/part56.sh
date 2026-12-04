@@ -3,7 +3,7 @@ set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 base="$PWD/.build-cache/minimal"
 desktop="$PWD/.build-cache/native-desktop"
-cache="$PWD/.build-cache/part56"
+cache="$PWD/.build-cache/part56-macstyle"
 root="$PWD/.installer-root"
 iso="$PWD/.installer-iso"
 dist="$PWD/dist"
@@ -66,7 +66,7 @@ if [[ ! -s "$cache/filesystem.squashfs" || ! -s "$cache/initrd" || ! -s "$cache/
 
   sudo tee "$root/etc/dconf/db/local.d/30-frame-window-controls" >/dev/null <<'EOF'
 [org/gnome/desktop/wm/preferences]
-button-layout=':minimize,maximize,close'
+button-layout='close,minimize,maximize:'
 EOF
   inroot dconf update
   sudo install -D -m 0755 build/cleanup-installed.sh "$root/usr/local/lib/frameos/cleanup-installed.sh"
