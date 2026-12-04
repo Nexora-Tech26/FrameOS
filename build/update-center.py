@@ -3,7 +3,7 @@ import gi,os,subprocess,threading,shutil,pathlib,urllib.request,json
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,GLib
-from frameui import setup
+from frameui import setup, window_content
 from update_core import packages,flatpaks,history,version,command
 class Center(Adw.Application):
  def __init__(self):super().__init__(application_id='org.frameos.UpdateCenter');self.busy=False
@@ -33,7 +33,7 @@ class Center(Adw.Application):
   self.button(g,'Check reboot requirement',lambda:self.work(lambda:'Restart required' if pathlib.Path('/run/reboot-required').exists() else 'No APT reboot flag'))
   self.status=Gtk.Label(wrap=True,xalign=0);root.append(self.status)
   self.output=Gtk.TextView(editable=False,monospace=True,wrap_mode=Gtk.WrapMode.WORD_CHAR);scroll=Gtk.ScrolledWindow(min_content_height=130,max_content_height=220);scroll.set_child(self.output);root.append(scroll)
-  w.set_content(root);w.present()
+  window_content(w,root);w.present()
  def button(self,g,label,cb):
   b=Gtk.Button(label=label);b.connect('clicked',lambda *_:self.safe(cb));g.add(b);self.buttons.append(b)
  def safe(self,cb):

@@ -3,7 +3,7 @@ import gi,subprocess,shutil,os,threading
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,GLib
-from frameui import setup
+from frameui import setup, window_content
 from compat_core import PROFILES,load,save,report,tail,diagnose
 class Center(Adw.Application):
  def __init__(self):super().__init__(application_id='org.frameos.CompatibilityCenter')
@@ -24,7 +24,7 @@ class Center(Adw.Application):
   b=Gtk.Button(label='Refresh diagnostic report');b.connect('clicked',self.refresh);g.add(b)
   b=Gtk.Button(label='Copy diagnostic report');b.connect('clicked',lambda *_:w.get_clipboard().set(self.status.get_text()));g.add(b)
   b=Gtk.Button(label='Open Wine log');b.connect('clicked',lambda *_:self.launch(['xdg-open',str(__import__('compat_core').DATA/'wine/default.log')]));g.add(b)
-  self.refresh();w.set_content(root);w.present()
+  self.refresh();window_content(w,root);w.present()
  def refresh(self,*a):
   log=tail();self.status.set_text(report()+'\n\nLast Wine log: '+('available' if log else 'not available')+'\n'+'\n'.join(diagnose(log)))
  def launch(self,args):

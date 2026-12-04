@@ -3,7 +3,7 @@ import gi,threading,subprocess
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,GLib
-from frameui import setup
+from frameui import setup, window_content
 from recovery_core import backup,list_backups,restore,safe,report,export_report,run
 class Recovery(Adw.Application):
  def __init__(self):super().__init__(application_id='org.frameos.RecoveryCenter');self.busy=False
@@ -29,7 +29,7 @@ class Recovery(Adw.Application):
    self.button(g,label,lambda label=label,action=action:self.confirm(label+'?','Administrator authorization required. Save work before package maintenance.',lambda:self.work(lambda:run(['pkexec','/usr/local/lib/frameos/recovery-helper',action]))))
   self.status=Gtk.Label(xalign=0,wrap=True);root.append(self.status)
   self.output=Gtk.TextView(editable=False,monospace=True,wrap_mode=Gtk.WrapMode.WORD_CHAR);sc=Gtk.ScrolledWindow(min_content_height=170);sc.set_child(self.output);root.append(sc);self.last=''
-  w.set_content(root);w.present()
+  window_content(w,root);w.present()
  def button(self,g,label,cb):
   b=Gtk.Button(label=label);b.connect('clicked',lambda *_:self.guard(cb));g.add(b);self.buttons.append(b)
  def guard(self,cb):

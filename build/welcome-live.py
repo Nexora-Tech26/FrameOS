@@ -3,7 +3,7 @@ import sys,subprocess,gi
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,GLib
-from frameui import setup,bubble
+from frameui import setup,bubble, window_content
 if 'boot=casper' not in open('/proc/cmdline').read().split():raise SystemExit(0)
 class Welcome(Adw.Application):
  def __init__(self):super().__init__(application_id='org.frameos.LiveWelcome')
@@ -27,7 +27,7 @@ class Welcome(Adw.Application):
    if install:b.add_css_class('suggested-action')
    b.connect('clicked',self.choose,w,install);col.append(b);cards.append(bubble(col))
   note=Gtk.Label(label='Before installing, back up your important files.',wrap=True);note.add_css_class('dim-label');body.append(note)
-  root.append(body);w.set_content(root);w.present()
+  root.append(body);window_content(w,root);w.present()
  def choose(self,b,w,install):
   if not install:w.close();return
   b.set_sensitive(False)

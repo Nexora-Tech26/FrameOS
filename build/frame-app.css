@@ -1,12 +1,20 @@
-/* FrameOS Minimal: shared application geometry; colors follow libadwaita. */
+/* Frame Bubble UI — One UI inspired, adaptive native libadwaita palette.
+   Keep contrast, focus indicators, system color scheme and native window semantics. */
+.frame-window {padding:10px;background-color:@window_bg_color;}
+.frame-window-content {background-color:@view_bg_color;border-radius:22px;border:1px solid alpha(currentColor,0.07);box-shadow:0 3px 12px alpha(black,0.10),inset 0 1px alpha(white,0.07);}
+.frame-window-content > headerbar {background:transparent;box-shadow:none;border:0;padding:6px 10px 4px;min-height:42px;border-radius:22px 22px 0 0;}
+.frame-window-content > headerbar windowcontrols {background-color:alpha(currentColor,0.065);border-radius:16px;padding:3px 5px;margin:2px 3px;box-shadow:0 1px 3px alpha(black,0.08),inset 0 1px alpha(white,0.10);}
+.frame-window-content > headerbar windowcontrols button {border-radius:11px;background:transparent;box-shadow:none;margin:1px;padding:3px;min-width:24px;min-height:24px;}
+.frame-window-content > headerbar windowcontrols button:hover {background-color:alpha(currentColor,0.13);}
+.frame-window-content > headerbar windowcontrols button.close:hover {background-color:#b44c58;color:white;}
+.frame-window-content > headerbar button:not(.flat):not(.circular):not(.pill) {border-radius:12px;box-shadow:0 1px 3px alpha(black,0.08);}
 .frame-root {padding:12px;}
 .frame-content {padding:8px;}
-.frame-settings-sidebar {padding:10px;}
-.frame-settings-sidebar row {border-radius:8px;padding:6px;}
-.frame-settings-content {padding:8px;}
+.frame-settings-sidebar {padding:10px;border-radius:18px;background-color:alpha(currentColor,0.045);}
+.frame-settings-sidebar row {border-radius:12px;padding:7px;}
+.frame-settings-content {padding:10px;}
 .frame-caption {font-weight:600;font-size:16px;}
-button:not(.circular):not(.pill):not(.flat) {border-radius:9px;}
-entry, searchentry {border-radius:9px;}
-.boxed-list {border-radius:12px;}
-headerbar {box-shadow:none;}
-.frame-root .suggested-action {border-radius:9px;}
+button:not(.circular):not(.pill):not(.flat) {border-radius:12px;}
+entry,searchentry {border-radius:12px;}
+.boxed-list {border-radius:16px;}
+.frame-root .suggested-action {border-radius:12px;}

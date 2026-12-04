@@ -3,7 +3,7 @@ import pathlib,gi
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,Gio,GLib
-from frameui import setup, shell
+from frameui import setup, shell, window_content
 class Studio(Adw.Application):
  def __init__(self):super().__init__(application_id='org.frameos.ThemeStudio')
  def do_activate(self):
@@ -37,7 +37,7 @@ class Studio(Adw.Application):
   row=Adw.ActionRow(title='Reset Glass settings');b=Gtk.Button(label='Reset',valign=Gtk.Align.CENTER);b.connect('clicked',self.reset_glass);row.add_suffix(b);g.add(row)
   g=Adw.PreferencesGroup(title='Wallpaper');page.add(g)
   row=Adw.ActionRow(title='Choose wallpaper',subtitle='Use a local image for both light and dark modes');b=Gtk.Button(label='Browse',valign=Gtk.Align.CENTER);b.connect('clicked',self.wallpaper,w);row.add_suffix(b);g.add(row)
-  w.set_content(root);w.present()
+  window_content(w,root);w.present()
  def reset_glass(self,*a):
   for key in ('glass-blur','taskbar-opacity','panel-opacity','corner-radius','blur-radius'):self.frame.reset(key)
   self.status.set_text('Glass defaults restored; reopen Theme Studio to refresh sliders.')

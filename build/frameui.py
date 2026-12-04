@@ -20,3 +20,14 @@ def shell(name,content):
  # Each tool has its own header. Avoid repeating a navigation sidebar inside it.
  root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.add_css_class("frame-root")
  body=bubble(content);body.set_hexpand(True);body.set_vexpand(True);root.set_vexpand(True);root.append(body);return root
+
+def window_content(window,root):
+ # Keep the native Adw.HeaderBar (drag, double-click, accessibility, window actions).
+ # Its native Gtk.WindowControls receive capsule styling; no custom WM emulation.
+ outer=Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+ outer.add_css_class('frame-window')
+ root.add_css_class('frame-window-content')
+ root.set_hexpand(True);root.set_vexpand(True)
+ outer.append(root)
+ window.set_content(outer)
+ return outer

@@ -9,7 +9,7 @@ export class Glass{
  const surface=!(root&&!classic)&&!(bubble&&classic);
  const alpha=this.settings.get_int(root||bubble?'taskbar-opacity':'panel-opacity')/100;
  const corner=root&&classic?0:this.settings.get_int('corner-radius');
- const rgb=light?'238,242,248':'26,30,38';
+ const rgb=light?'242,245,251':'26,30,40';
  const blur=surface&&!contrast&&this.settings.get_boolean('glass-blur')&&Shell.BlurEffect&&Shell.BlurMode?.BACKGROUND!==undefined;
  const radius=this.settings.get_int('blur-radius');
  const style=!surface?'background-color:transparent;border-color:transparent;box-shadow:none;':contrast?'':`background-color:rgba(${rgb},${alpha});border-radius:${corner}px;`;

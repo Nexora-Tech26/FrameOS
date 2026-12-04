@@ -3,7 +3,7 @@ import gi,subprocess
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,Gio,GLib
-from frameui import setup
+from frameui import setup, window_content
 SECTIONS=[
  ('Network','network-wireless-symbolic',[('Wi-Fi','Manage wireless connections',['gnome-control-center','wifi']),('Network','Ethernet, VPN and proxy',['gnome-control-center','network'])]),
  ('Bluetooth','bluetooth-symbolic',[('Bluetooth devices','Pair and manage devices',['gnome-control-center','bluetooth'])]),
@@ -39,7 +39,7 @@ class Settings(Adw.Application):
   self.status=Gtk.Label(wrap=True);root.append(self.status)
   self.list.connect('row-selected',lambda _,r:self.stack.set_visible_child_name(self.rows[r.get_index()][1]) if r else None)
   search.connect('search-changed',lambda s:self.filter(s.get_text()))
-  self.list.select_row(next(r for r,n,_ in self.rows if n=='Appearance'));w.set_content(root);w.present()
+  self.list.select_row(next(r for r,n,_ in self.rows if n=='Appearance'));window_content(w,root);w.present()
  def filter(self,q):
   q=q.casefold().strip();visible=[]
   for row,name,keywords in self.rows:

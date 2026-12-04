@@ -3,7 +3,7 @@ import gi, json, pathlib, subprocess
 gi.require_version("Gtk","4.0")
 gi.require_version("Adw","1")
 from gi.repository import Gtk, Adw, Gio
-from frameui import setup, shell
+from frameui import setup, shell, window_content
 class App(Adw.Application):
     def __init__(self): super().__init__(application_id="org.frameos.Modes")
     def do_activate(self):
@@ -16,7 +16,7 @@ class App(Adw.Application):
         self.status=Gtk.Label(wrap=True); box.append(self.status)
         for name,desc in [("Basic","Standard desktop"),("Play","Reduced animations for gaming")]:
             b=Gtk.Button(label=name+" — "+desc); b.connect("clicked",self.apply,name); box.append(b)
-        root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(header);root.append(shell('System Mode',box));w.set_content(root); w.present()
+        root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(header);root.append(shell('System Mode',box));window_content(w,root); w.present()
     def apply(self,button,name):
         try:
             # Modes are independent of desktop layouts. Never enable a competing dock.

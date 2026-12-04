@@ -64,3 +64,11 @@
 .frame-start-button:checked {background-color:rgba(154,174,234,0.25);}
 .frame-control-tile:checked,.frame-action:checked {background-color:rgba(152,178,242,0.28);}
 .frame-start-menu,.frame-control-panel,.frame-notification-panel,.frame-window-tools {border-color:rgba(255,255,255,0.15);box-shadow:0 5px 20px rgba(0,0,0,0.24);}
+
+/* Frame Bubble shared palette and gentle depth. */
+.frame-bubble {border-color:rgba(210,222,255,0.15);box-shadow:0 3px 12px rgba(10,15,28,0.24);}
+.frame-start-menu,.frame-control-panel,.frame-notification-panel,.frame-window-tools {border-color:rgba(210,222,255,0.15);box-shadow:0 5px 20px rgba(10,15,28,0.26);}
+.frame-light.frame-bubble,.frame-light.frame-start-menu,.frame-light.frame-control-panel,.frame-light.frame-notification-panel,.frame-light.frame-window-tools {border-color:rgba(255,255,255,0.85);box-shadow:0 3px 12px rgba(30,45,75,0.12);}
+.frame-control-tile:checked,.frame-action:checked,.frame-start-button:checked {background-color:rgba(153,177,242,0.28);}
+.frame-light .frame-control-tile:checked,.frame-light .frame-action:checked,.frame-light .frame-start-button:checked {background-color:rgba(93,125,210,0.20);color:#293e70;}
+.frame-contrast.frame-bubble,.frame-contrast.frame-start-menu,.frame-contrast.frame-control-panel,.frame-contrast.frame-notification-panel,.frame-contrast.frame-window-tools {border:2px solid white;box-shadow:none;}

@@ -3,7 +3,7 @@ import gi,os,subprocess,threading
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,GLib
-from frameui import setup
+from frameui import setup, window_content
 from wine_apps import prefixes,prefix,scan,shortcut,remove_shortcut,set_profile,profiles,key,PROFILES
 class Manager(Adw.Application):
  def __init__(self):super().__init__(application_id='org.frameos.ApplicationManager');self.generation=0
@@ -21,7 +21,7 @@ class Manager(Adw.Application):
   self.runtime=Adw.ComboRow(title='Additional component',model=Gtk.StringList.new(['vcrun2022','corefonts','dxvk']));g.add(self.runtime)
   b=Gtk.Button(label='Install selected component');b.connect('clicked',lambda *_:self.confirm('Install component?','Winetricks downloads software and changes this Wine prefix.',lambda:self.command(['winetricks',['vcrun2022','corefonts','dxvk'][self.runtime.get_selected()]])));g.add(b)
   self.group=Adw.PreferencesGroup(title='Detected programs');page.add(self.group);self.rows=[]
-  self.status=Gtk.Label(wrap=True);root.append(self.status);w.set_content(root);w.present()
+  self.status=Gtk.Label(wrap=True);root.append(self.status);window_content(w,root);w.present()
   self.choice.connect('notify::selected',self.refresh);self.refresh()
  def name(self):return self.names[self.choice.get_selected()]
  def confirm(self,title,body,cb):

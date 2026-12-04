@@ -3,7 +3,7 @@ import gi,subprocess,threading,json,pathlib,re
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,GLib
-from frameui import setup
+from frameui import setup, window_content
 class Images(Adw.Application):
  def __init__(self):super().__init__(application_id='org.frameos.ImageManager')
  def do_activate(self):
@@ -16,7 +16,7 @@ class Images(Adw.Application):
   for label,cb in [('Mount image',lambda *_:self.pick(w)),('Refresh mounted images',self.refresh),('Manage / eject in Disks',lambda *_:subprocess.Popen(['gnome-disks']))]:
    b=Gtk.Button(label=label);b.connect('clicked',cb);g.add(b)
   self.group=Adw.PreferencesGroup(title='Mounted image volumes');page.add(self.group);self.rows=[]
-  self.status=Gtk.Label(wrap=True);root.append(self.status);w.set_content(root);w.present();self.refresh()
+  self.status=Gtk.Label(wrap=True);root.append(self.status);window_content(w,root);w.present();self.refresh()
  def pick(self,w):
   d=Gtk.FileChooserNative.new('Choose disk image',w,Gtk.FileChooserAction.OPEN,'Mount','Cancel')
   f=Gtk.FileFilter();f.set_name('Disk images')

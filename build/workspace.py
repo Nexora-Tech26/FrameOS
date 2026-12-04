@@ -3,7 +3,7 @@ import json, pathlib, os, subprocess, gi
 gi.require_version("Gtk","4.0")
 gi.require_version("Adw","1")
 from gi.repository import Gtk, Adw, Gio, GLib
-from frameui import setup, shell
+from frameui import setup, shell, window_content
 P=pathlib.Path(GLib.get_user_config_dir())/"frameos"/"workspace.json"
 def load():
     try: return json.loads(P.read_text())
@@ -43,7 +43,7 @@ class App(Adw.Application):
             ch=Gtk.CheckButton(label=app.get_display_name());self.apps.append(ch);self.checks.append((ch,app.get_id()))
         b=Gtk.Button(label="Save group");b.connect("clicked",self.save_group);group.add(b)
         self.groups=Adw.PreferencesGroup(title="Saved groups");content.add(self.groups);self.refresh()
-        w.set_content(root);w.present()
+        window_content(w,root);w.present()
     def profile(self,b,name):
         settings("org.gnome.desktop.notifications").set_boolean("show-banners",name not in ("Focus","Play"))
         settings("org.gnome.desktop.interface").set_boolean("enable-animations",name!="Play")
