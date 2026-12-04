@@ -15,7 +15,7 @@ export class SystemControls {
   const icons=new St.BoxLayout({style_class:'frame-system-icons'});
   this._networkIcon=new St.Icon({icon_name:'network-offline-symbolic',icon_size:17});icons.add_child(this._networkIcon);
   this._volumeIcon=new St.Icon({icon_name:'audio-volume-muted-symbolic',icon_size:17});icons.add_child(this._volumeIcon);
-  this._batteryIcon=new St.Icon({icon_name:'battery-missing-symbolic',icon_size:17,visible:false});icons.add_child(this._batteryIcon);
+  this._batteryIcon=new St.Icon({icon_name:'battery-missing-symbolic',icon_size:17,visible:false});icons.add_child(this._batteryIcon);this._btIcon=new St.Icon({icon_name:'bluetooth-active-symbolic',icon_size:17,visible:false});icons.add_child(this._btIcon);
   this.actor.set_child(icons);this.actor.connect('clicked',()=>this.toggle());
   this.panel=new St.BoxLayout({vertical:true,style_class:'frame-control-panel',reactive:true,visible:false});
   const header=new St.BoxLayout({style_class:'frame-control-row'});
@@ -72,7 +72,7 @@ export class SystemControls {
   const primary=this._nm?.get_primary_connection();const type=primary?.get_connection_type();
   this._networkIcon.icon_name=type==='802-3-ethernet'?'network-wired-symbolic':type==='802-11-wireless'?'network-wireless-signal-good-symbolic':wifi?'network-wireless-acquiring-symbolic':'network-offline-symbolic';
   this._networkLabel.text=primary?(primary.get_id?.()??'Connected'):(wifi?'Wi-Fi enabled · not connected':'No active connection');
-  const btAvailable=Boolean(this._rf('BluetoothHasAirplaneMode'));this._state(this._bt,btAvailable&&!this._rf('BluetoothAirplaneMode')&&!this._rf('BluetoothHardwareAirplaneMode'),btAvailable&&!this._rf('BluetoothHardwareAirplaneMode'));
+  const btAvailable=Boolean(this._rf('BluetoothHasAirplaneMode'));this._btIcon.visible=btAvailable&&!this._rf('BluetoothAirplaneMode')&&!this._rf('BluetoothHardwareAirplaneMode');this._state(this._bt,btAvailable&&!this._rf('BluetoothAirplaneMode')&&!this._rf('BluetoothHardwareAirplaneMode'),btAvailable&&!this._rf('BluetoothHardwareAirplaneMode'));
   this._state(this._dnd,!this._dndSettings.get_boolean('show-banners'));
   const sink=this._sink;const v=sink?Math.max(0,Math.min(1,sink.volume/this._mixer.get_vol_max_norm())):0;const muted=!sink||sink.is_muted;
   this._syncing=true;this._slider.value=v;this._slider.reactive=Boolean(sink);this._mute.reactive=Boolean(sink);this._mute.label=muted?'Unmute':'Mute';this._syncing=false;
@@ -81,7 +81,7 @@ export class SystemControls {
   const present=Boolean(this._battery?.is_present)&&this._battery?.kind===this._upower?.DeviceKind.BATTERY;this._batteryIcon.visible=present;this._batteryLabel.visible=present;
   if(present){const pct=Math.round(this._battery.percentage);const charging=this._battery.state===this._upower.DeviceState.CHARGING;this._batteryIcon.icon_name='battery-level-'+Math.max(0,Math.min(100,Math.round(pct/10)*10))+(charging?'-charging':'')+'-symbolic';this._batteryLabel.text='Battery · '+pct+'%'+(charging?' · Charging':'');}
  }
- position(m){if(!m)return;this._monitor=m;const w=Math.min(360,m.width-24);this.panel.set_width(w);const h=this.panel.get_preferred_height(w)[1];this.panel.set_position(m.x+m.width-w-14,m.y+Math.max(8,m.height-h-86));}
+ position(m){if(!m)return;this._monitor=m;const w=Math.min(360,m.width-24);this.panel.set_width(w);const h=this.panel.get_preferred_height(w)[1];const [x]=this.actor.get_transformed_position();this.panel.set_position(Math.max(m.x+8,Math.min(x+this.actor.width-w,m.x+m.width-w-8)),m.y+Math.max(8,m.height-h-78));}
  toggle(){if(isOpen(this.panel)){this.hide();return;}this._closeOthers();this._refresh();this._refreshProfiles();this.position(this._monitor);showPanel(this.panel,this.panel);}
  hide(){hidePanel(this.panel);}
  destroy(){resetMotion(this.panel);this._alive=false;if(this._sink)for(const id of this._sinkSignals??[])this._sink.disconnect(id);for(const [o,id] of this._signals)o.disconnect(id);this.panel.destroy();this.actor.destroy();}

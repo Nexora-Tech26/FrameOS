@@ -3,7 +3,21 @@ export class Glass{
  constructor(settings){this.settings=settings;this.items=[];this.pending=0;this.ids=['glass-blur','taskbar-opacity','panel-opacity','corner-radius','blur-radius','layout'].map(k=>settings.connect('changed::'+k,()=>this.queue()));}
  attach(actor,radius){if(!actor)return;const item={actor,radius,last:null};this.items.push(item);this.apply(item);}
  queue(){if(this.pending)return;this.pending=GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE,()=>{this.pending=0;this.update();return GLib.SOURCE_REMOVE;});}
- apply(item){try{const {actor}=item;const bar=actor.has_style_class_name('frame-taskbar'),contrast=actor.has_style_class_name('frame-contrast'),light=actor.has_style_class_name('frame-light');const alpha=this.settings.get_int(bar?'taskbar-opacity':'panel-opacity')/100;const corner=bar&&this.settings.get_string('layout')==='classic'?0:this.settings.get_int('corner-radius');const rgb=light?'245,245,245':'38,38,38';const blur=!contrast&&this.settings.get_boolean('glass-blur')&&Shell.BlurEffect&&Shell.BlurMode?.BACKGROUND!==undefined;const radius=this.settings.get_int('blur-radius');const style=contrast?'':`background-color:rgba(${rgb},${alpha});border-radius:${corner}px;`;const key=JSON.stringify([style,!!blur,radius]);if(item.last===key)return;actor.remove_effect_by_name('frame-glass');actor.set_style(style);if(blur){let effect;try{effect=new Shell.BlurEffect({mode:Shell.BlurMode.BACKGROUND,sigma:radius,brightness:1.0});}catch(e){effect=new Shell.BlurEffect({mode:Shell.BlurMode.BACKGROUND,radius,brightness:1.0});}actor.add_effect_with_name('frame-glass',effect);}item.last=key;}catch(e){console.warn('Frame Glass fallback: '+e.message);}}
+ apply(item){try{
+ const {actor}=item,root=actor.has_style_class_name('frame-taskbar'),bubble=actor.has_style_class_name('frame-bubble'),classic=this.settings.get_string('layout')==='classic';
+ const contrast=actor.has_style_class_name('frame-contrast'),light=actor.has_style_class_name('frame-light');
+ const surface=!(root&&!classic)&&!(bubble&&classic);
+ const alpha=this.settings.get_int(root||bubble?'taskbar-opacity':'panel-opacity')/100;
+ const corner=root&&classic?0:this.settings.get_int('corner-radius');
+ const rgb=light?'238,242,248':'26,30,38';
+ const blur=surface&&!contrast&&this.settings.get_boolean('glass-blur')&&Shell.BlurEffect&&Shell.BlurMode?.BACKGROUND!==undefined;
+ const radius=this.settings.get_int('blur-radius');
+ const style=!surface?'background-color:transparent;border-color:transparent;box-shadow:none;':contrast?'':`background-color:rgba(${rgb},${alpha});border-radius:${corner}px;`;
+ const key=JSON.stringify([style,!!blur,radius]);if(item.last===key)return;
+ actor.remove_effect_by_name('frame-glass');actor.set_style(style);
+ if(blur){let effect;try{effect=new Shell.BlurEffect({mode:Shell.BlurMode.BACKGROUND,sigma:radius,brightness:1.0});}catch(e){effect=new Shell.BlurEffect({mode:Shell.BlurMode.BACKGROUND,radius,brightness:1.0});}actor.add_effect_with_name('frame-glass',effect);}
+ item.last=key;
+ }catch(e){console.warn('Frame Glass fallback: '+e.message);}}
  update(){for(const item of this.items)this.apply(item);}
  destroy(){if(this.pending){GLib.source_remove(this.pending);this.pending=0;}for(const id of this.ids)this.settings.disconnect(id);for(const {actor} of this.items){try{actor.remove_effect_by_name('frame-glass');actor.set_style(null);}catch(e){}}this.items=[];}
 }

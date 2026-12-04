@@ -48,3 +48,19 @@
 .frame-contrast .frame-action,.frame-contrast .frame-search,.frame-contrast .frame-control-tile {background-color:#222;color:white;border:1px solid white;}
 
 .frame-action:checked {background-color:rgba(170,160,225,0.30);}
+
+/* Frame Bubble: transparent carrier, independent surfaces and restrained depth. */
+.frame-taskbar.frame-layout-frame,.frame-taskbar.frame-layout-dock {background-color:transparent;box-shadow:none;border:0;padding:0;spacing:10px;}
+.frame-taskbar .frame-task-zone {spacing:10px;}
+.frame-bubble {border-radius:20px;padding:7px 11px;background-color:rgba(26,30,38,0.70);border:1px solid rgba(255,255,255,0.12);box-shadow:0 3px 10px rgba(0,0,0,0.20);}
+.frame-start-bubble {padding:4px;}
+.frame-app-list.frame-bubble {padding:4px 8px;spacing:4px;}
+.frame-workspaces.frame-bubble {padding:5px 8px;}
+.frame-clock.frame-bubble {font-size:11px;text-align:center;padding:5px 14px;}
+.frame-connected-button {color:inherit;}
+.frame-light.frame-bubble {background-color:rgba(238,242,248,0.75);border-color:rgba(255,255,255,0.80);box-shadow:0 3px 10px rgba(30,40,60,0.12);}
+.frame-contrast.frame-bubble {background-color:#111;border:2px solid white;box-shadow:none;}
+.frame-layout-classic .frame-bubble {background-color:transparent;border-color:transparent;box-shadow:none;padding:4px 8px;}
+.frame-start-button:checked {background-color:rgba(154,174,234,0.25);}
+.frame-control-tile:checked,.frame-action:checked {background-color:rgba(152,178,242,0.28);}
+.frame-start-menu,.frame-control-panel,.frame-notification-panel,.frame-window-tools {border-color:rgba(255,255,255,0.15);box-shadow:0 5px 20px rgba(0,0,0,0.24);}

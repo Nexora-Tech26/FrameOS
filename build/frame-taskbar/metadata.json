@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 41 — Minimal applications",
+  "description": "FrameOS Part 42 — Bubble Desktop",
   "shell-version": [
     "50"
   ],
-  "version": 41
+  "version": 42
 }
