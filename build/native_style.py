@@ -1,0 +1,38 @@
+#!/usr/bin/python3
+"""Manage only FrameOS's own marked GTK CSS import, preserving user CSS."""
+import os,pathlib,sys,tempfile
+CONFIG=pathlib.Path(os.environ.get('XDG_CONFIG_HOME') or pathlib.Path.home()/'.config')
+MARK='/* FrameOS managed native style */'
+IMPORT='@import url("file:///usr/share/frameos/frame-gtk.css");'
+BLOCK=MARK+'\n'+IMPORT+'\n'
+def paths():return [CONFIG/v/'gtk.css' for v in ('gtk-3.0','gtk-4.0')]
+def enabled():
+ return all(p.is_file() and BLOCK in p.read_text() for p in paths())
+def configure(active):
+ for p in paths():
+  if p.is_symlink():raise OSError('Custom CSS is a symlink; edit it manually: '+str(p))
+  if not p.exists() and not active:continue
+  p.parent.mkdir(parents=True,exist_ok=True)
+  old=p.read_text() if p.exists() else ''
+  clean=old.replace(BLOCK,'')
+  new=BLOCK+clean if active else clean
+  if old==new:continue
+  fd,tmp=tempfile.mkstemp(prefix='.frame-css-',dir=p.parent)
+  try:
+   with os.fdopen(fd,'w') as stream:stream.write(new)
+   os.replace(tmp,p)
+  finally:
+   if os.path.exists(tmp):os.unlink(tmp)
+def first_run():
+ marker=CONFIG/'frameos'/'native-style-initialized'
+ if marker.exists():return
+ # Respect existing custom style files. New installations get the overlay.
+ if not any(p.exists() or p.is_symlink() for p in paths()):configure(True)
+ marker.parent.mkdir(parents=True,exist_ok=True);marker.touch()
+if __name__=='__main__':
+ try:
+  if '--first-run' in sys.argv:first_run()
+  elif '--enable' in sys.argv:configure(True)
+  elif '--disable' in sys.argv:configure(False)
+  else:raise SystemExit('Use --first-run, --enable or --disable')
+ except OSError as e:print(e,file=sys.stderr);raise SystemExit(1)

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=FrameOS native style initialization
+Exec=/usr/bin/python3 /usr/local/bin/native_style.py --first-run
+NoDisplay=true
+OnlyShowIn=GNOME;

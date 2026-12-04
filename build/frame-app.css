@@ -18,3 +18,9 @@ button:not(.circular):not(.pill):not(.flat) {border-radius:12px;}
 entry,searchentry {border-radius:12px;}
 .boxed-list {border-radius:16px;}
 .frame-root .suggested-action {border-radius:12px;}
+
+.frame-sidebar-bubble {background-color:@view_bg_color;border:1px solid alpha(currentColor,0.07);border-radius:22px;box-shadow:0 3px 12px alpha(black,0.10),inset 0 1px alpha(white,0.07);padding:14px;}
+.frame-sidebar-bubble list.navigation-sidebar {background:transparent;}
+.frame-sidebar-bubble row:selected {background-color:alpha(@accent_color,0.16);}
+.frame-window-content > headerbar button.flat:not(.circular) {background-color:alpha(currentColor,0.055);border-radius:12px;}
+.frame-window-content > headerbar button.flat:hover {background-color:alpha(currentColor,0.12);}

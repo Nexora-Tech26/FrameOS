@@ -31,3 +31,6 @@ def window_content(window,root):
  outer.append(root)
  window.set_content(outer)
  return outer
+
+def split_content(window,root):
+ root.set_hexpand(True);root.set_vexpand(True);window.set_content(root);return root

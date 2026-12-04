@@ -3,7 +3,8 @@ import gi,subprocess
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,Gio,GLib
-from frameui import setup, window_content
+from frameui import setup, split_content
+from native_style import enabled, configure
 SECTIONS=[
  ('Network','network-wireless-symbolic',[('Wi-Fi','Manage wireless connections',['gnome-control-center','wifi']),('Network','Ethernet, VPN and proxy',['gnome-control-center','network'])]),
  ('Bluetooth','bluetooth-symbolic',[('Bluetooth devices','Pair and manage devices',['gnome-control-center','bluetooth'])]),
@@ -22,13 +23,15 @@ class Settings(Adw.Application):
   setup('Settings','org.frameos.Settings')
   self.interface=Gio.Settings.new('org.gnome.desktop.interface');self.frame=Gio.Settings.new('org.frameos.desktop')
   w=Adw.ApplicationWindow(application=self,title='Settings',default_width=880,default_height=620)
-  root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(Adw.HeaderBar(title_widget=Gtk.Label(label='Settings')))
-  split=Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL);split.set_position(220);split.set_vexpand(True);root.append(split)
-  side=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8);side.add_css_class('frame-settings-sidebar')
+  root=Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,spacing=10);root.add_css_class('frame-window')
+  content=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);content.add_css_class('frame-window-content');content.append(Adw.HeaderBar(title_widget=Gtk.Label(label='Settings')))
+  
+  side=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8);side.add_css_class('frame-settings-sidebar');side.add_css_class('frame-sidebar-bubble');side.set_size_request(200,-1);side.set_vexpand(True)
+  heading=Gtk.Label(label='Settings',xalign=0);heading.add_css_class('title-2');side.append(heading)
   search=Gtk.SearchEntry(placeholder_text='Search settings');side.append(search)
   self.list=Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE);self.list.add_css_class('navigation-sidebar')
-  scroll=Gtk.ScrolledWindow(vexpand=True);scroll.set_child(self.list);side.append(scroll);split.set_start_child(side);split.set_resize_start_child(False);split.set_shrink_start_child(False)
-  self.stack=Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE);self.stack.set_hexpand(True);split.set_end_child(self.stack)
+  scroll=Gtk.ScrolledWindow(vexpand=True);scroll.set_child(self.list);side.append(scroll);root.append(side)
+  self.stack=Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE);self.stack.set_hexpand(True);self.stack.set_vexpand(True);content.append(self.stack);root.append(content);content.set_hexpand(True)
   self.rows=[]
   for name,icon,items in SECTIONS:
    row=Gtk.ListBoxRow();box=Gtk.Box(spacing=10);box.append(Gtk.Image.new_from_icon_name(icon));box.append(Gtk.Label(label=name,xalign=0));row.set_child(box);self.list.append(row);self.rows.append((row,name,' '.join(x[0]+' '+x[1] for x in items)))
@@ -36,10 +39,11 @@ class Settings(Adw.Application):
    for label,desc,cmd in items:self.link(group,label,desc,cmd)
    if name=='Appearance':self.appearance(page,group)
    self.stack.add_named(page,name)
-  self.status=Gtk.Label(wrap=True);root.append(self.status)
+  self.status=Gtk.Label(wrap=True,visible=False);content.append(self.status)
+  self.status.connect('notify::label',lambda label,_:label.set_visible(bool(label.get_text())))
   self.list.connect('row-selected',lambda _,r:self.stack.set_visible_child_name(self.rows[r.get_index()][1]) if r else None)
   search.connect('search-changed',lambda s:self.filter(s.get_text()))
-  self.list.select_row(next(r for r,n,_ in self.rows if n=='Appearance'));window_content(w,root);w.present()
+  self.list.select_row(next(r for r,n,_ in self.rows if n=='Appearance'));split_content(w,root);w.present()
  def filter(self,q):
   q=q.casefold().strip();visible=[]
   for row,name,keywords in self.rows:
@@ -67,6 +71,11 @@ class Settings(Adw.Application):
   advanced=Adw.ExpanderRow(title='Advanced effects');effects.add(advanced)
   for label,key,lo,hi in [('Blur intensity','blur-radius',0,36),('Panel opacity','panel-opacity',45,100),('Taskbar opacity','taskbar-opacity',35,100),('Corner radius','corner-radius',0,36)]:
    r=Adw.ActionRow(title=label);scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,lo,hi,1);scale.set_size_request(155,-1);scale.set_draw_value(True);scale.set_value(self.frame.get_int(key));scale.connect('value-changed',lambda s,k=key:self.frame.set_int(k,int(s.get_value())));r.add_suffix(scale);advanced.add_row(r)
+  row=Adw.ActionRow(title='Native application styling',subtitle='Bubble toolbar and navigation styling. Reopen applications to apply.');sw=Gtk.Switch(valign=Gtk.Align.CENTER,active=enabled());row.add_suffix(sw);effects.add(row)
+  def toggle_native(widget,*_):
+   try:configure(widget.get_active());self.status.set_text('Reopen applications to apply the change.')
+   except OSError as exc:self.status.set_text(str(exc))
+  sw.connect('notify::active',toggle_native)
   self.link(effects,'Advanced appearance','Icons, cursor and wallpaper',['frameos-theme-studio'])
   self.link(effects,'Wallpaper','Desktop and lock screen background settings',['gnome-control-center','background'])
 Settings().run(None)

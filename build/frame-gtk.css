@@ -1,7 +1,10 @@
-/* Optional GTK overlay. Leave native widget colors, focus and window controls intact. */
-button:not(.circular):not(.pill):not(.flat) {border-radius:9px;}
-entry, searchentry {border-radius:9px;}
-placessidebar {padding:4px;}
-placessidebar row {margin:1px 3px;padding:4px 6px;border-radius:8px;}
-.frame-content {padding:8px;}
-.frame-content .boxed-list {border-radius:12px;}
+/* FrameOS native GTK3/GTK4 overlay. No widget removal or layout replacement. */
+headerbar {box-shadow:none;}
+headerbar button:not(.circular):not(.pill):not(.close):not(.minimize):not(.maximize) {border-radius:12px;background-color:alpha(currentColor,0.055);}
+headerbar button:hover {background-color:alpha(currentColor,0.12);}
+headerbar windowcontrols {border-radius:16px;background-color:alpha(currentColor,0.065);padding:3px 5px;}
+headerbar windowcontrols button {border-radius:10px;padding:3px;margin:1px;}
+headerbar entry, headerbar searchentry, headerbar .linked {border-radius:12px;}
+placessidebar {margin:6px;padding:6px;border-radius:18px;background-color:alpha(currentColor,0.045);box-shadow:0 2px 6px alpha(black,0.07);}
+placessidebar row {margin:1px 3px;padding:4px 6px;border-radius:10px;}
+.navigation-sidebar {border-radius:14px;}
