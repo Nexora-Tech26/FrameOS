@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 44 — Bubble Applications",
+  "description": "FrameOS Part 45 — Horizon Experience",
   "shell-version": [
     "50"
   ],
-  "version": 44
+  "version": 45
 }
