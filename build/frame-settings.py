@@ -21,9 +21,9 @@ class Settings(Adw.Application):
   if self.get_active_window():self.get_active_window().present();return
   setup('Settings','org.frameos.Settings')
   self.interface=Gio.Settings.new('org.gnome.desktop.interface');self.frame=Gio.Settings.new('org.frameos.desktop')
-  w=Adw.ApplicationWindow(application=self,title='Settings',default_width=940,default_height=680)
+  w=Adw.ApplicationWindow(application=self,title='Settings',default_width=880,default_height=620)
   root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);root.append(Adw.HeaderBar(title_widget=Gtk.Label(label='Settings')))
-  split=Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL);split.set_position(240);split.set_vexpand(True);root.append(split)
+  split=Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL);split.set_position(220);split.set_vexpand(True);root.append(split)
   side=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8);side.add_css_class('frame-settings-sidebar')
   search=Gtk.SearchEntry(placeholder_text='Search settings');side.append(search)
   self.list=Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE);self.list.add_css_class('navigation-sidebar')

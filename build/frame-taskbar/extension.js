@@ -168,7 +168,7 @@ export default class FrameTaskbar extends Extension {
    const apps=(q||this._all?installed():this._startApps()).filter(a=>!q||a.get_name().toLocaleLowerCase().includes(q)||a.get_id().toLowerCase().includes(q));
    if(q||this._all)apps.sort((a,b)=>a.get_name().localeCompare(b.get_name()));
    if(!q&&!this._all){
-    const columns=(Main.layoutManager.primaryMonitor?.width??800)<510?3:5;
+    const columns=Math.max(2,Math.min(5,Math.floor((this._menu.width-32)/84)));
     let row=null;
     apps.slice(0,15).forEach((app,i)=>{if(i%columns===0){row=new St.BoxLayout({style_class:'frame-start-grid-row'});this._results.add_child(row);}row.add_child(this._appTile(app));});
     const recent=this._layoutSettings.get_strv('recent-apps').map(id=>this._apps.lookup_app(id)).filter(Boolean).slice(0,3);

@@ -1,0 +1,12 @@
+/* FrameOS Minimal: shared application geometry; colors follow libadwaita. */
+.frame-root {padding:12px;}
+.frame-content {padding:8px;}
+.frame-settings-sidebar {padding:10px;}
+.frame-settings-sidebar row {border-radius:8px;padding:6px;}
+.frame-settings-content {padding:8px;}
+.frame-caption {font-weight:600;font-size:16px;}
+button:not(.circular):not(.pill):not(.flat) {border-radius:9px;}
+entry, searchentry {border-radius:9px;}
+.boxed-list {border-radius:12px;}
+headerbar {box-shadow:none;}
+.frame-root .suggested-action {border-radius:9px;}

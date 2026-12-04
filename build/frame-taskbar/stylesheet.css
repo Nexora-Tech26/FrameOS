@@ -46,3 +46,5 @@
 .frame-action:focus,.frame-start-tile:focus,.frame-control-tile:focus,.frame-menu-button:focus,.frame-clock:focus,.frame-system-button:focus {border:1px solid #a99ae8;}
 .frame-contrast {background-color:#111;color:#fff;border:2px solid #fff;}
 .frame-contrast .frame-action,.frame-contrast .frame-search,.frame-contrast .frame-control-tile {background-color:#222;color:white;border:1px solid white;}
+
+.frame-action:checked {background-color:rgba(170,160,225,0.30);}

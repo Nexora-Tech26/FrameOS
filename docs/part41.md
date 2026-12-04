@@ -1,0 +1,2 @@
+# Part 41 — Minimal applications
+Shared GTK4 application stylesheet, simplified optional GTK overlay, consolidated Calamares QSS, compact notification header, hide clear action when empty, calendar rows match actual month, responsive Start grid, compact Settings. GTK overlay is installed as an optional asset, not forced on native GNOME apps; their upstream design is preserved. No authentication changes. CI source checks do not replace runtime validation. Test dark/light modes, focus, touch, low resolution, all installer pages, settings and lock/login before release.

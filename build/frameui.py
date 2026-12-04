@@ -1,6 +1,7 @@
 import gi
 gi.require_version("Gtk","4.0")
 from gi.repository import Gtk,Gdk,GLib
+from pathlib import Path
 _provider=None
 def setup(name,app_id):
  global _provider
@@ -9,17 +10,9 @@ def setup(name,app_id):
  display=Gdk.Display.get_default()
  if display and _provider is None:
   _provider=Gtk.CssProvider()
-  _provider.load_from_data(b"""
-.frame-root {padding:16px;}
-.frame-content {padding:12px;}
-.frame-sidebar {padding:8px;min-width:145px;}
-.frame-sidebar button {border-radius:10px;}
-.frame-settings-sidebar {padding:12px;}
-.frame-settings-sidebar row {border-radius:10px;padding:7px;}
-.frame-settings-content {padding:10px;}
-.frame-caption {font-weight:600;font-size:16px;}
-.frame-root .suggested-action {border-radius:10px;}
-""")
+  path=Path('/usr/share/frameos/frame-app.css')
+  if not path.is_file():path=Path(__file__).with_name('frame-app.css')
+  if path.is_file():_provider.load_from_path(str(path))
   Gtk.StyleContext.add_provider_for_display(display,_provider,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 def bubble(child,kind="frame-content"):
  box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=10);box.add_css_class(kind);box.append(child);return box

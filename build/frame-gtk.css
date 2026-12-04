@@ -1,13 +1,7 @@
-/* FrameUI 9.4 — single overlay. Orchis supplies all unmodified widget states. */
-button { border-radius: 10px; }
-entry, searchentry { border-radius: 10px; }
-placessidebar { margin: 8px 4px 8px 8px; padding: 5px; border-radius: 16px; background-color: alpha(currentColor,0.055); border: 1px solid alpha(currentColor,0.06); box-shadow: 0 2px 6px alpha(black,0.12); }
-placessidebar list { background-color: transparent; }
-placessidebar row { margin: 2px; padding: 4px 6px; border-radius: 9px; }
-placessidebar row:selected { background-color: alpha(currentColor,0.14); }
-.frame-content { margin: 8px; padding: 12px; border-radius: 16px; background-color: alpha(currentColor,0.045); border: 1px solid alpha(currentColor,0.07); box-shadow: 0 2px 5px alpha(black,0.10); }
-.frame-content .boxed-list { border-radius: 12px; }
-.frame-content button:not(.flat):not(.image-button) { padding: 7px 12px; box-shadow: 0 1px 2px alpha(black,0.17); }
-.frame-content button:active { box-shadow: none; }
-headerbar windowcontrols { margin: 0 9px 0 3px; padding: 2px 3px; border-radius: 20px; }
-windowcontrols button, headerbar button.titlebutton { padding: 0; margin: 0 1px; min-width: 22px; min-height: 22px; border: 0; box-shadow: none; border-radius: 12px; background-color: transparent; }
+/* Optional GTK overlay. Leave native widget colors, focus and window controls intact. */
+button:not(.circular):not(.pill):not(.flat) {border-radius:9px;}
+entry, searchentry {border-radius:9px;}
+placessidebar {padding:4px;}
+placessidebar row {margin:1px 3px;padding:4px 6px;border-radius:8px;}
+.frame-content {padding:8px;}
+.frame-content .boxed-list {border-radius:12px;}
