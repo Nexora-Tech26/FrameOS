@@ -1,47 +1,19 @@
-/* Frame Bubble UI — One UI inspired, adaptive native libadwaita palette.
-   Keep contrast, focus indicators, system color scheme and native window semantics. */
-.frame-window {padding:10px;background-color:@window_bg_color;}
-.frame-window-content {background-color:@view_bg_color;border-radius:22px;border:1px solid alpha(currentColor,0.07);box-shadow:0 3px 12px alpha(black,0.10),inset 0 1px alpha(white,0.07);}
-.frame-window-content > headerbar {background:transparent;box-shadow:none;border:0;padding:6px 10px 4px;min-height:42px;border-radius:22px 22px 0 0;}
-.frame-window-content > headerbar windowcontrols {background-color:alpha(currentColor,0.065);border-radius:16px;padding:3px 5px;margin:2px 3px;box-shadow:0 1px 3px alpha(black,0.08),inset 0 1px alpha(white,0.10);}
-.frame-window-content > headerbar windowcontrols button {border-radius:11px;background:transparent;box-shadow:none;margin:1px;padding:3px;min-width:24px;min-height:24px;}
-.frame-window-content > headerbar windowcontrols button:hover {background-color:alpha(currentColor,0.13);}
-.frame-window-content > headerbar windowcontrols button.close:hover {background-color:#b44c58;color:white;}
-.frame-window-content > headerbar button:not(.flat):not(.circular):not(.pill) {border-radius:12px;box-shadow:0 1px 3px alpha(black,0.08);}
+/* FrameUI: one window, integrated Orchis-style sidebar, one capsule for window controls. */
+.frame-window {padding:0;background-color:@window_bg_color;}
+.frame-window-content {background-color:@view_bg_color;border:0;border-radius:0;box-shadow:none;}
+.frame-window-content > headerbar {background:transparent;box-shadow:none;border:0;padding:5px 10px;min-height:42px;}
+headerbar windowcontrols {background-color:alpha(currentColor,0.07);border-radius:16px;padding:3px 5px;}
+headerbar windowcontrols button {border-radius:10px;background:transparent;box-shadow:none;margin:1px;padding:3px;min-width:24px;min-height:24px;}
+headerbar windowcontrols button:hover {background-color:alpha(currentColor,0.13);}
+headerbar windowcontrols button.close:hover {background-color:#b44c58;color:white;}
+.frame-settings-sidebar {padding:12px 8px;background-color:@sidebar_bg_color;color:@sidebar_fg_color;border-right:1px solid alpha(currentColor,0.10);border-radius:0;box-shadow:none;}
+.frame-settings-sidebar list.navigation-sidebar {background:transparent;padding:0;margin:0;}
+.frame-settings-sidebar row {border-radius:8px;padding:7px;margin:2px 3px;}
+.frame-settings-sidebar row:selected {background-color:alpha(#629bff,0.20);}
+.frame-settings-content {padding:10px;background:transparent;}
 .frame-root {padding:12px;}
 .frame-content {padding:8px;}
-.frame-settings-sidebar {padding:10px;border-radius:18px;background-color:alpha(currentColor,0.045);}
-.frame-settings-sidebar row {border-radius:12px;padding:7px;}
-.frame-settings-content {padding:10px;}
 .frame-caption {font-weight:600;font-size:16px;}
-button:not(.circular):not(.pill):not(.flat) {border-radius:12px;}
-entry,searchentry {border-radius:12px;}
-.boxed-list {border-radius:16px;}
-.frame-root .suggested-action {border-radius:12px;}
-
-.frame-sidebar-bubble {background-color:@view_bg_color;border:1px solid alpha(currentColor,0.07);border-radius:22px;box-shadow:0 3px 12px alpha(black,0.10),inset 0 1px alpha(white,0.07);padding:14px;}
-.frame-sidebar-bubble list.navigation-sidebar {background:transparent;}
-.frame-sidebar-bubble row:selected {background-color:alpha(@accent_color,0.16);}
-.frame-window-content > headerbar button.flat:not(.circular) {background-color:alpha(currentColor,0.055);border-radius:12px;}
-.frame-window-content > headerbar button.flat:hover {background-color:alpha(currentColor,0.12);}
-
-.frame-welcome-row {background-color:alpha(currentColor,0.045);border-radius:18px;padding:12px;box-shadow:0 2px 6px alpha(black,0.08);}
-
-/* More distinct application bubbles: visible gutters and separate surfaces. */
-.frame-window {padding:12px;background-color:mix(@window_bg_color,@view_bg_color,0.12);}
-.frame-sidebar-bubble,.frame-window-content {background-color:@view_bg_color;border:1px solid alpha(currentColor,0.14);border-radius:24px;box-shadow:0 3px 10px alpha(black,0.14),inset 0 1px alpha(white,0.09);}
-.frame-window-content .frame-settings-content {background-color:transparent;}
-.frame-window-content > headerbar {background:transparent;border:0;box-shadow:none;}
-
-.frame-window {background-color:mix(@window_bg_color,@view_bg_color,0.35);}
-.frame-sidebar-bubble,.frame-window-content {background-color:mix(@view_bg_color,@window_bg_color,0.15);border-color:alpha(currentColor,0.18);}
-.frame-window-content .frame-settings-content, .frame-window-content .frame-settings-content scrolledwindow, .frame-window-content .frame-settings-content viewport {background-color:transparent;}
-
-/* FrameUI surfaces: keep native semantic foreground colors and theme preference. */
-.frame-window {background-color:mix(@window_bg_color,@view_bg_color,0.10);}
-.frame-sidebar-bubble,.frame-window-content {background-color:@view_bg_color;border-radius:26px;}
-.frame-window .boxed-list {border-radius:20px;}
-.frame-sidebar-bubble row:selected {background-color:alpha(#5791ff,0.22);}
-.frame-window button.suggested-action {background-color:#0057d9;color:#fff;}
-.frame-window button.suggested-action:hover {background-color:#004bbd;}
+.frame-welcome-row {padding:12px;border-bottom:1px solid alpha(currentColor,0.10);}
+.frame-window button.suggested-action {background-color:#1764e8;color:#fff;}
 .frame-window button.suggested-action:disabled {background-color:alpha(currentColor,0.10);color:alpha(currentColor,0.5);}

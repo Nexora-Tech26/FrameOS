@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 52 — FrameUI color identity",
+  "description": "FrameOS Part 53 — FrameUI Blue Orchis",
   "shell-version": [
     "50"
   ],
-  "version": 52
+  "version": 53
 }

@@ -1,15 +1,9 @@
-/* FrameOS native GTK3/GTK4 overlay. No widget removal or layout replacement. */
+/* FrameUI Orchis companion for GTK3 and GTK4: ordinary integrated panes. */
 headerbar {box-shadow:none;}
-headerbar button:not(.circular):not(.pill):not(.close):not(.minimize):not(.maximize) {border-radius:12px;background-color:alpha(currentColor,0.055);}
-headerbar button:hover {background-color:alpha(currentColor,0.12);}
-headerbar windowcontrols {border-radius:16px;background-color:alpha(currentColor,0.065);padding:3px 5px;}
+headerbar button {border-radius:8px;}
+headerbar windowcontrols {border-radius:16px;background-color:alpha(currentColor,0.07);padding:3px 5px;}
 headerbar windowcontrols button {border-radius:10px;padding:3px;margin:1px;}
-headerbar entry, headerbar searchentry, headerbar .linked {border-radius:12px;}
-placessidebar {margin:6px;padding:6px;border-radius:18px;background-color:alpha(currentColor,0.045);box-shadow:0 2px 6px alpha(black,0.07);}
-placessidebar row {margin:1px 3px;padding:4px 6px;border-radius:10px;}
-.navigation-sidebar {border-radius:14px;}
-
-/* Native apps: style actual supported sidebar and navigation nodes; do not reparent widgets. */
-.navigation-sidebar {margin:6px;padding:5px;border-radius:20px;background-color:alpha(currentColor,0.055);border:1px solid alpha(currentColor,0.09);}
-headerbar .linked button {border-radius:10px;margin:2px;}
-headerbar .linked {background-color:alpha(currentColor,0.045);padding:2px;}
+headerbar windowcontrols button.close:hover {background-color:#b44c58;color:white;}
+placessidebar,.navigation-sidebar {background-color:shade(@theme_bg_color,0.97);border-radius:0;margin:0;padding:6px;border:0;box-shadow:none;}
+placessidebar row,.navigation-sidebar row {border-radius:8px;margin:2px 3px;padding:5px 6px;}
+placessidebar row:selected,.navigation-sidebar row:selected {background-color:alpha(#629bff,0.20);}

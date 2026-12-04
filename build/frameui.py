@@ -12,7 +12,7 @@ def apply_palette(*_):
  if _style_manager.get_high_contrast():
   _palette_provider.load_from_data(b'');return
  dark=_style_manager.get_dark()
- colors={'window_bg_color':'#18191d' if dark else '#f2f3f6','window_fg_color':'#f5f5f7' if dark else '#17171b','view_bg_color':'#26272d' if dark else '#ffffff','view_fg_color':'#f5f5f7' if dark else '#17171b','card_bg_color':'#303139' if dark else '#ffffff','card_fg_color':'#f5f5f7' if dark else '#17171b','accent_bg_color':'#5791ff' if dark else '#0057d9','accent_fg_color':'#101722' if dark else '#ffffff','accent_color':'#9bbdff' if dark else '#0057d9'}
+ colors={'window_bg_color':'#1c1d22' if dark else '#f0f1f5','window_fg_color':'#f5f5f7' if dark else '#17171b','view_bg_color':'#1c1d22' if dark else '#ffffff','view_fg_color':'#f5f5f7' if dark else '#17171b','card_bg_color':'#303139' if dark else '#ffffff','card_fg_color':'#f5f5f7' if dark else '#17171b','accent_bg_color':'#629bff' if dark else '#1764e8','accent_fg_color':'#101722' if dark else '#ffffff','accent_color':'#9bbdff' if dark else '#1764e8','sidebar_bg_color':'#25272e' if dark else '#e8ebf2','sidebar_fg_color':'#f1f2f6' if dark else '#17191f'}
  _palette_provider.load_from_data(('\\n'.join('@define-color '+k+' '+v+';' for k,v in colors.items())).replace('\\n','\n').encode())
 def setup(name,app_id):
  global _provider,_palette_provider,_style_manager

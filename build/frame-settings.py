@@ -23,10 +23,10 @@ class Settings(Adw.Application):
   setup('Settings','org.frameos.Settings')
   self.interface=Gio.Settings.new('org.gnome.desktop.interface');self.frame=Gio.Settings.new('org.frameos.desktop')
   w=Adw.ApplicationWindow(application=self,title='Settings',default_width=880,default_height=620)
-  root=Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,spacing=10);root.add_css_class('frame-window')
+  root=Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,spacing=0);root.add_css_class('frame-window')
   content=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);content.add_css_class('frame-window-content');header=Adw.HeaderBar(title_widget=Gtk.Label(label='Settings'));content.append(header)
   
-  side=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8);side.add_css_class('frame-settings-sidebar');side.add_css_class('frame-sidebar-bubble');side.set_size_request(200,-1);side.set_vexpand(True)
+  side=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8);side.add_css_class('frame-settings-sidebar');side.set_size_request(200,-1);side.set_vexpand(True)
   heading=Gtk.Label(label='Settings',xalign=0);heading.add_css_class('title-2');side.append(heading)
   search=Gtk.SearchEntry(placeholder_text='Search settings');side.append(search)
   self.list=Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE);self.list.add_css_class('navigation-sidebar')
@@ -71,7 +71,7 @@ class Settings(Adw.Application):
   advanced=Adw.ExpanderRow(title='Advanced effects');effects.add(advanced)
   for label,key,lo,hi in [('Blur intensity','blur-radius',0,36),('Panel opacity','panel-opacity',45,100),('Taskbar opacity','taskbar-opacity',35,100),('Corner radius','corner-radius',0,36)]:
    r=Adw.ActionRow(title=label);scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,lo,hi,1);scale.set_size_request(155,-1);scale.set_draw_value(True);scale.set_value(self.frame.get_int(key));scale.connect('value-changed',lambda s,k=key:self.frame.set_int(k,int(s.get_value())));r.add_suffix(scale);advanced.add_row(r)
-  row=Adw.ActionRow(title='Native application styling',subtitle='Bubble panes, toolbars and navigation for supported GTK apps. Reopen applications to apply.');sw=Gtk.Switch(valign=Gtk.Align.CENTER,active=enabled());row.add_suffix(sw);effects.add(row)
+  row=Adw.ActionRow(title='Native application styling',subtitle='Orchis-style sidebars and window controls for supported GTK apps. Reopen applications to apply.');sw=Gtk.Switch(valign=Gtk.Align.CENTER,active=enabled());row.add_suffix(sw);effects.add(row)
   def toggle_native(widget,*_):
    try:configure(widget.get_active());self.status.set_text('Reopen applications to apply the change.')
    except (OSError,UnicodeError) as exc:self.status.set_text(str(exc))

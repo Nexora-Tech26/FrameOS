@@ -1,35 +1,8 @@
-/* Native GTK4 pane integration. Keep adaptive layout and widget ownership. */
-overlay-split-view > sidebar, overlay-split-view > content,
-navigation-split-view > navigation-page {
- margin: 6px;
- border-radius: 22px;
- background-color: mix(@window_bg_color, @view_bg_color, 0.85);
- border: 1px solid alpha(currentColor,0.12);
- box-shadow: 0 2px 6px alpha(black,0.12);
-}
-overlay-split-view > sidebar > toolbarview,
-overlay-split-view > content > toolbarview,
-navigation-split-view > navigation-page > toolbarview {
- background: transparent;
- border-radius: 22px;
-}
-toolbarview > headerbar, toolbarview > .top-bar > headerbar {
- background: transparent;
- box-shadow: none;
- border-radius: 20px 20px 0 0;
-}
-overlay-split-view > sidebar .navigation-sidebar,
-navigation-split-view > navigation-page .navigation-sidebar {
- background: transparent; border: 0; box-shadow: none; margin: 0;
-}
-headerbar .linked, headerbar windowcontrols {
- background-color: alpha(currentColor,0.07);
- border-radius: 16px;
- padding: 3px;
-}
-headerbar .linked button, headerbar windowcontrols button {
- border-radius: 11px; margin: 1px;
-}
-
-/* Semantic accent, with libadwaita foreground and light/dark surfaces retained. */
-.navigation-sidebar row:selected {background-color:alpha(#5791ff,0.20);}
+/* GTK4 adaptive native layout: no floating cards around application panes. */
+overlay-split-view > sidebar {background-color:@sidebar_bg_color;color:@sidebar_fg_color;}
+overlay-split-view > content,navigation-split-view > navigation-page {border-radius:0;margin:0;box-shadow:none;border:0;}
+overlay-split-view > sidebar > toolbarview,overlay-split-view > content > toolbarview {background:transparent;}
+overlay-split-view > sidebar .navigation-sidebar,navigation-split-view .navigation-sidebar {background:transparent;border:0;box-shadow:none;margin:0;}
+toolbarview > headerbar,toolbarview > .top-bar > headerbar {box-shadow:none;}
+headerbar windowcontrols {background-color:alpha(currentColor,0.07);border-radius:16px;padding:3px;}
+headerbar windowcontrols button {border-radius:10px;margin:1px;}
