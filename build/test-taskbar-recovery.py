@@ -1,14 +1,11 @@
 import pathlib,unittest
 ROOT=pathlib.Path(__file__).parent
 class Recovery(unittest.TestCase):
- def test_isolation(self):
+ def test_core(self):
   s=(ROOT/'frame-taskbar/extension.js').read_text()
-  self.assertNotIn("import {WindowGlass}",s)
-  self.assertIn("import('./window-glass.js')",s)
+  self.assertNotIn('_strut',s)
+  self.assertNotIn('window-glass.js',s)
   self.assertIn('addChrome(this._bar,{affectsStruts:true',s)
-  self.assertIn('FRAME_TASKBAR_CORE_ERROR',s)
- def test_safe_glass(self):
-  s=(ROOT/'frame-taskbar/window-glass.js').read_text()
-  self.assertIn('radius=0;',s)
-  self.assertNotIn("this.watch(global.display,'restacked'",s)
+  self.assertIn('m.y+m.height-h-inset-6',s)
+  self.assertIn('set_size(w,h+inset+6)',s)
 if __name__=='__main__':unittest.main()

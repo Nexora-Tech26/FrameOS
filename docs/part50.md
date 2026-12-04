@@ -1,0 +1,2 @@
+# Part 50 — Part 46 taskbar rollback
+Restore all six desktop implementation files from Part 46, retaining only an edge-aligned bar geometry and native panel fallback. No extra strut actor or window backdrop/opacity module is loaded. Preserve later application styling and settings schema keys. Temporarily remove window glass UI controls while the feature is inactive. The tracked bar itself reaches the bottom edge; visual bubble gap is CSS padding. Runtime verification required, particularly Dock struts and fullscreen. Root cause remains unconfirmed without GNOME logs.

@@ -81,3 +81,8 @@
 .frame-layout-classic .frame-bubble {border-color:transparent;box-shadow:none;}
 .frame-light.frame-bubble.frame-system-button:hover,.frame-light.frame-bubble.frame-clock:hover,.frame-light.frame-bubble.frame-connected-button:hover {border-color:rgba(95,124,184,0.55);}
 .frame-contrast .frame-app-button:focus,.frame-contrast .frame-start-button:focus,.frame-contrast.frame-clock:focus,.frame-contrast.frame-system-button:focus {border:2px solid white;}
+
+/* Edge-aligned tracked bar; visual bubbles retain the floating gap. */
+.frame-taskbar.frame-layout-frame {padding:6px 12px 12px;}
+.frame-taskbar.frame-layout-dock {padding:6px 0 12px;}
+.frame-taskbar.frame-layout-classic {padding:6px 10px 0;}
