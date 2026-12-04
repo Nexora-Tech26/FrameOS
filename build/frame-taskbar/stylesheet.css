@@ -62,3 +62,11 @@
 .frame-light .frame-connected-card,.frame-light .frame-connected-action {background-color:rgba(0,0,0,0.07);color:#242424;}
 .frame-light .frame-action:checked,.frame-light .frame-control-tile:checked {background-color:rgba(112,90,195,0.24);}
 .frame-contrast .frame-connected-card {border:1px solid white;}
+
+/* Frame Experience: shared surfaces and focus states */
+.frame-start-menu,.frame-control-panel,.frame-notification-panel,.frame-window-tools {border:1px solid rgba(255,255,255,0.12);spacing:10px;padding:16px;}
+.frame-light.frame-start-menu,.frame-light.frame-control-panel,.frame-light.frame-notification-panel,.frame-light.frame-window-tools {border-color:rgba(0,0,0,0.12);}
+.frame-action:focus,.frame-start-tile:focus,.frame-control-tile:focus,.frame-menu-button:focus {box-shadow:inset 0 0 0 2px #a99ae8;}
+.frame-control-tile {min-height:54px;}
+.frame-notification-card {padding:12px;}
+.frame-light .frame-control-tile:checked {color:#302354;}

@@ -10,13 +10,13 @@ class Welcome(Adw.Application):
  def do_activate(self):
   if self.get_active_window():self.get_active_window().present();return
   setup('Welcome to FrameOS','org.frameos.LiveWelcome')
-  w=Adw.ApplicationWindow(application=self,title='Welcome to FrameOS',default_width=740,default_height=490)
+  w=Adw.ApplicationWindow(application=self,title='Welcome to FrameOS',default_width=820,default_height=540)
   root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=16);root.append(Adw.HeaderBar())
   body=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=20)
   for edge in ('top','bottom','start','end'):getattr(body,'set_margin_'+edge)(24)
   logo=Gtk.Image.new_from_icon_name('org.frameos.LiveWelcome');logo.set_pixel_size(88);body.append(logo)
   heading=Gtk.Label(label='Welcome to FrameOS');heading.add_css_class('title-1');body.append(heading)
-  sub=Gtk.Label(label='Choose how you want to get started.',wrap=True);sub.add_css_class('dim-label');body.append(sub)
+  sub=Gtk.Label(label='Make your computer your own. Try the desktop or install FrameOS.',wrap=True);sub.add_css_class('dim-label');body.append(sub)
   cards=Gtk.Box(spacing=16,homogeneous=True);body.append(cards)
   for title,desc,icon,install in [('Try FrameOS','Explore the desktop without changing your disks.','computer-symbolic',False),('Install FrameOS','Set up your computer with FrameOS.','drive-harddisk-symbolic',True)]:
    col=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12);col.set_hexpand(True)
@@ -26,6 +26,7 @@ class Welcome(Adw.Application):
    b=Gtk.Button(label=title);b.add_css_class('pill')
    if install:b.add_css_class('suggested-action')
    b.connect('clicked',self.choose,w,install);col.append(b);cards.append(bubble(col))
+  note=Gtk.Label(label='Before installing, back up your important files.',wrap=True);note.add_css_class('dim-label');body.append(note)
   root.append(body);w.set_content(root);w.present()
  def choose(self,b,w,install):
   if not install:w.close();return

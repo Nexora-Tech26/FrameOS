@@ -42,7 +42,7 @@ export class SystemControls {
   audioSettings.connect('clicked',()=>this._launch(['gnome-control-center','sound']));this._audioCard.add_child(audioSettings);
   this._batteryLabel=new St.Label({text:'',style_class:'frame-section',visible:false});this.panel.add_child(this._batteryLabel);
   const links=new St.BoxLayout({style_class:'frame-control-row'});this.panel.add_child(links);
-  for(const [label,cmd] of [['Settings',['gnome-control-center']],['Network',['gnome-control-center','wifi']],['Bluetooth',['gnome-control-center','bluetooth']]]){
+  for(const [label,cmd] of [['Settings',['frameos-settings']],['Network',['gnome-control-center','wifi']],['Bluetooth',['gnome-control-center','bluetooth']]]){
    const b=new St.Button({label,style_class:'frame-action',can_focus:true,x_expand:true});links.add_child(b);b.connect('clicked',()=>{this.hide();try{Gio.Subprocess.new(cmd,Gio.SubprocessFlags.NONE);}catch(e){Main.notify('FrameOS',e.message);}});
   }
   const powerCard=new St.BoxLayout({vertical:true,style_class:'frame-connected-card'});this.panel.add_child(powerCard);

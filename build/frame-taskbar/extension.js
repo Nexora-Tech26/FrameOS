@@ -40,7 +40,7 @@ export default class FrameTaskbar extends Extension {
      this._clock=new St.Button({style_class:'frame-clock',can_focus:true,accessible_name:'Calendar and notifications'});
      this._clock.connect('clicked',()=>{this._hide();this._system?.hide();this._notifications?.toggle();});
      this._nativeSettings=new St.Button({style_class:'frame-app-button',accessible_name:'Quick settings',can_focus:true,child:new St.Icon({icon_name:'emblem-system-symbolic',icon_size:22})});
-     this._nativeSettings.connect('clicked',()=>{this._hide();Gio.Subprocess.new(['gnome-control-center'],Gio.SubprocessFlags.NONE);});
+     this._nativeSettings.connect('clicked',()=>{this._hide();Gio.Subprocess.new(['/usr/local/bin/frameos-settings'],Gio.SubprocessFlags.NONE);});
      this._right.add_child(this._nativeSettings);
      this._right.add_child(this._clock);
      this._launchpad=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:'All applications',child:new St.Icon({icon_name:'view-app-grid-symbolic',icon_size:30})});
@@ -60,7 +60,7 @@ export default class FrameTaskbar extends Extension {
      const footer=new St.BoxLayout({style_class:'frame-start-footer'});
      const user=new St.BoxLayout({x_expand:true,style_class:'frame-menu-row',y_align:Clutter.ActorAlign.CENTER});
      user.add_child(new St.Icon({icon_name:'avatar-default-symbolic',icon_size:28}));user.add_child(new St.Label({text:GLib.get_real_name(),y_align:Clutter.ActorAlign.CENTER}));footer.add_child(user);
-     for(const [icon,label,callback] of [['preferences-system-symbolic','Settings',()=>Gio.Subprocess.new(['gnome-control-center'],Gio.SubprocessFlags.NONE)],['system-lock-screen-symbolic','Lock',()=>SystemActions.getDefault().activateLockScreen()],['system-shutdown-symbolic','Power',()=>this._powerMenu()]]){
+     for(const [icon,label,callback] of [['preferences-system-symbolic','Settings',()=>Gio.Subprocess.new(['/usr/local/bin/frameos-settings'],Gio.SubprocessFlags.NONE)],['system-lock-screen-symbolic','Lock',()=>SystemActions.getDefault().activateLockScreen()],['system-shutdown-symbolic','Power',()=>this._powerMenu()]]){
       const b=new St.Button({child:new St.Icon({icon_name:icon,icon_size:22}),accessible_name:label,can_focus:true,style_class:'frame-action'});b.connect('clicked',()=>{if(label!=='Power')this._hide();try{callback();}catch(e){console.error('Frame Start action: '+e.message);}});footer.add_child(b);
      }
      this._menu.add_child(footer);
@@ -76,7 +76,7 @@ export default class FrameTaskbar extends Extension {
      this._watch(Main.layoutManager,'monitors-changed',()=>this._position());
      this._watch(Main.overview,'showing',()=>this._closePanels());
      this._watch(global.stage,'captured-event',(_stage,event)=>this._outsideEvent(event));
-     this._watch(global.display,'notify::focus-window',()=>{if(global.display.focus_window)this._closePanels();});
+     
      this._tick();this._timer=GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,15,()=>{this._tick();return GLib.SOURCE_CONTINUE;});
      try{this._banners=new BannerPosition();}catch(e){console.warn(e);}
      this._notifications=new NotificationCenter(()=>{this._hide();this._system?.hide();},()=>this._system?.toggle());
@@ -176,7 +176,7 @@ export default class FrameTaskbar extends Extension {
     if(!recent.length)this._results.add_child(new St.Label({text:'Applications you open from Frame Start will appear here.',style_class:'frame-section'}));
     for(const app of recent)this._results.add_child(this._appRow(app));
     this._results.add_child(new St.Label({text:'FrameOS',style_class:'frame-start-subheading'}));
-    for(const [label,cmd] of [['Theme Studio','frameos-theme-studio'],['Workspace','frameos-workspace'],['System Mode','frameos-modes']]){
+    for(const [label,cmd] of [['Settings','frameos-settings'],['Workspace','frameos-workspace']]){
      const b=new St.Button({label,style_class:'frame-menu-button',can_focus:true});b.connect('clicked',()=>{this._hide();try{Gio.Subprocess.new(['/usr/local/bin/'+cmd],Gio.SubprocessFlags.NONE);}catch(e){console.error(e);}});this._results.add_child(b);
     }
    }else{let letter='';for(const app of apps.slice(0,200)){if(!q){const next=app.get_name().slice(0,1).toUpperCase();if(next!==letter){letter=next;this._results.add_child(new St.Label({text:letter,style_class:'frame-start-subheading'}));}}this._results.add_child(this._appRow(app));}}

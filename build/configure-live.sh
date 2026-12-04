@@ -36,7 +36,7 @@ for name in ubuntu-welcome ubuntu-report gnome-initial-setup-first-login gnome-i
 done
 # Preserve Ubuntu ID and codename for package compatibility; visible display name is FrameOS.
 sudo cp -L "$root/etc/os-release" "$root/etc/os-release.frameos"
-sudo sed -i -E 's/^NAME=.*/NAME="FrameOS"/;s/^PRETTY_NAME=.*/PRETTY_NAME="FrameOS 1.0 (Development)"/;s/^VERSION=.*/VERSION="1.0 (Development)"/' "$root/etc/os-release.frameos"
+sudo sed -i -E 's/^NAME=.*/NAME="FrameOS"/;s/^PRETTY_NAME=.*/PRETTY_NAME="FrameOS 1.0"/;s/^VERSION=.*/VERSION="1.0"/' "$root/etc/os-release.frameos"
 sudo mv -f "$root/etc/os-release.frameos" "$root/etc/os-release"
 printf 'FrameOS 1.0\n' | sudo tee "$root/etc/issue" "$root/etc/issue.net" >/dev/null
 # Casper uses these values in its live-session greeting and account creation.
