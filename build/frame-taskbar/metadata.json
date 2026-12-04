@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 48 — Native Apps Deep Integration",
+  "description": "FrameOS Part 49 — Taskbar Recovery",
   "shell-version": [
     "50"
   ],
-  "version": 48
+  "version": 49
 }

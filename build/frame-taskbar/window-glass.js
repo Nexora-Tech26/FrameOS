@@ -15,7 +15,7 @@ export class WindowGlass {
    for(const k of ['window-glass','window-opacity','window-blur','window-blur-radius'])this.watch(settings,'changed::'+k,()=>this.queue());
    this.watch(a11y,'changed::high-contrast',()=>this.queue());
    this.watch(global.display,'window-created',()=>this.queue());
-   this.watch(global.display,'restacked',()=>this.queue());
+   // Do not react to our own sibling restacking; opacity does not need it.
    this.watch(Main.sessionMode,'updated',()=>this.queue());
    this.watch(Main.overview,'showing',()=>this.queue());
    this.watch(Main.overview,'hidden',()=>this.queue());
@@ -57,13 +57,13 @@ export class WindowGlass {
   for(const actor of this.items.keys())if(!live.has(actor))this.remove(actor);
   for(const actor of actors)if(!this.items.has(actor))this.add(actor);
   const enabled=this.settings.get_boolean('window-glass'),contrast=this.a11y.get_boolean('high-contrast'),locked=Main.sessionMode.isLocked||Main.sessionMode.isGreeter||Main.overview.visible;
-  const opacity=Math.round(255*this.settings.get_int('window-opacity')/100),radius=this.settings.get_boolean('window-blur')?this.settings.get_int('window-blur-radius'):0;
+  const opacity=Math.round(255*this.settings.get_int('window-opacity')/100),radius=0; // Backdrop insertion is suspended pending compositor runtime verification.
   for(const item of this.items.values()){
    try{
     const {actor,w}=item,type=w.get_window_type();
     if(!glassEligible({normal:type===Meta.WindowType.NORMAL,dialog:type===Meta.WindowType.DIALOG||type===Meta.WindowType.MODAL_DIALOG,fullscreen:w.is_fullscreen(),minimized:w.minimized,visible:actor.visible,locked,contrast,enabled})||actor.get_parent()!==global.window_group){this.restore(item);continue;}
     if(!item.applied){item.opacity=actor.opacity;item.applied=true;}
-    actor.opacity=Math.min(item.opacity,opacity);
+    const target=Math.min(item.opacity,opacity);if(actor.opacity!==target)actor.opacity=target;
     if(radius>0){this.backdrop(item,radius);if(item.back){const r=w.get_frame_rect();item.back.set_position(r.x,r.y);item.back.set_size(r.width,r.height);const parent=actor.get_parent();if(item.back.get_parent()===parent)parent.set_child_below_sibling(item.back,actor);}}
     else this.clearBackdrop(item);
    }catch(e){this.restore(item);if(!this.warned){this.warned=true;console.warn('Frame window effect: '+e.message);}}

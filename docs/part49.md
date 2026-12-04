@@ -1,0 +1,2 @@
+# Taskbar recovery
+User reported missing taskbar. Cause not verified without runtime logs. Restore standard tracked bar strut; isolate optional modules and start window effects after core readiness. Temporarily suspend window backdrop insertion even when enabled; opacity remains. Native GNOME panel is restored if core fails. Verify on GNOME 50 live and installed systems. Get logs with journalctl --user -b and gnome-extensions info frame-taskbar@frameos.
