@@ -4,7 +4,8 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import {WindowTools} from './window-tools.js';
 import {Glass} from './glass.js';
-import {appBudget,panelGeometry} from './geometry.js';
+import {WindowGlass} from './window-glass.js';
+import {appBudget,panelGeometry,workAreaReservation} from './geometry.js';
 const wmCount=wm=>wm?.n_workspaces??1;
 import {ConnectedDevices} from './connected.js';
 import {containsActor} from './panel-dismiss.js';
@@ -51,7 +52,11 @@ export default class FrameTaskbar extends Extension {
      this._launchpad.connect('clicked',()=>{this._hide();this._system?.hide();Main.overview.showApps();});
      this._right.add_child(this._launchpad);
      this._watch(this._layoutSettings,'changed::layout',()=>{if(this._layoutChangeId)return;this._layoutChangeId=GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE,()=>{this._layoutChangeId=0;const previous=this._layout;try{this._closePanels();this._layout=this._layoutSettings.get_string('layout');this._applyLayout();console.log('FRAME_LAYOUT_APPLIED '+this._layout);}catch(err){console.error('FRAME_LAYOUT_ERROR '+err.stack);this._layout=previous;try{this._applyLayout();this._layoutSettings.set_string('layout',previous);}catch(recovery){console.error(recovery.stack);}}return GLib.SOURCE_REMOVE;});});
-     Main.layoutManager.addChrome(this._bar,{affectsStruts:true,trackFullscreen:true});
+     // A floating visual actor does not touch the monitor edge, so reserve the
+     // bottom work area using a separate full-width edge-aligned chrome actor.
+     this._strut=new St.Widget({reactive:false,opacity:0,style_class:'frame-workarea-reservation'});
+     Main.layoutManager.addChrome(this._strut,{affectsStruts:true,affectsInputRegion:false,trackFullscreen:false});
+     Main.layoutManager.addChrome(this._bar,{affectsStruts:false,trackFullscreen:true});
      this._menu=new St.BoxLayout({vertical:true,style_class:'frame-start-menu',reactive:true,visible:false});
      
      this._search=new St.Entry({hint_text:'Search applications…',can_focus:true,style_class:'frame-search'});
@@ -85,6 +90,7 @@ export default class FrameTaskbar extends Extension {
      try{this._banners=new BannerPosition();}catch(e){console.warn(e);}
      this._notifications=new NotificationCenter(()=>{this._hide();this._system?.hide();},()=>this._system?.toggle());
      this._tools=new WindowTools(this);this._glass=new Glass(this._layoutSettings);this._glass.attach(this._bar,18);for(const a of [this._startBubble,this._list,this._workspaces,this._clock,this._nativeSettings,this._launchpad,this._connected.actor])this._glass.attach(a,18);this._glass.attach(this._menu,24);this._glass.attach(this._notifications.panel,24);this._glass.attach(this._tools.panel,16);this._interface=new Gio.Settings({schema_id:'org.gnome.desktop.interface'});this._a11y=new Gio.Settings({schema_id:'org.gnome.desktop.a11y.interface'});this._watch(this._interface,'changed::color-scheme',()=>this._syncTheme());this._watch(this._a11y,'changed::high-contrast',()=>this._syncTheme());this._syncTheme();this._menu.hide();this._notifications.hide();this._applyLayout();
+     try{this._windowGlass=new WindowGlass(this._layoutSettings,this._a11y);}catch(err){console.warn('Frame window glass unavailable: '+err.message);}
      // The standard overlay handler calls Main.overview.toggle(). Intercept that method
      // instead of guessing signal handler IDs. Explicit overview.show() still works.
      this._originalOverviewToggle=Main.overview.toggle;
@@ -146,6 +152,7 @@ export default class FrameTaskbar extends Extension {
    const dock=this._layout==='floating',floating=this._layout!=='classic';
    const inset=floating?12:0,h=54,w=dock?Math.min(m.width-28,Math.max(240, this._list.get_n_children()*48+150)):Math.max(200,m.width-2*inset);
    this._bar.set_size(w,h);this._bar.set_position(m.x+(dock?Math.round((m.width-w)/2):inset),m.y+m.height-h-inset);
+   const reserve=workAreaReservation(m,h,inset);if(this._strut){this._strut.set_size(reserve.width,reserve.height);this._strut.set_position(reserve.x,reserve.y);}
    this._system?.position(m);this._notifications?.position(m);this._banners?.update();
    const g=panelGeometry(m,500,510,h+inset+10,dock?'center':'left');
    this._menu.set_size(g.width,g.height);this._menu.set_position(g.x,g.y);
@@ -193,5 +200,5 @@ export default class FrameTaskbar extends Extension {
  _hide(){this._open=false;this._start?.remove_style_pseudo_class('checked');hidePanel(this._menu);}
  _queueApps(){if(this._refreshId)return;this._refreshId=GLib.timeout_add(GLib.PRIORITY_DEFAULT,80,()=>{this._refreshId=0;if(this._bar){try{this._renderApps();}catch(e){console.error(e);}}return GLib.SOURCE_REMOVE;});}
  _launch(app,minimize){this._hide();this._notifications?.hide();this._system?.hide();if(this._launchId)return;this._launchId=GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE,()=>{this._launchId=0;try{const focus=global.display.focus_window;const current=focus?Shell.WindowTracker.get_default().get_window_app(focus):null;const windows=app.get_windows().filter(w=>!w.skip_taskbar);if(minimize&&current?.get_id()===app.get_id()&&windows.length===1)windows[0].minimize();else {app.activate();const id=app.get_id();if(id){const old=this._layoutSettings.get_strv('recent-apps');this._layoutSettings.set_strv('recent-apps',[id,...old.filter(x=>x!==id)].slice(0,20));}}}catch(e){console.error(e);}return GLib.SOURCE_REMOVE;});}
- disable(){if(this._originalOverviewToggle&&Main.overview.toggle===this._frameOverviewToggle)Main.overview.toggle=this._originalOverviewToggle;this._originalOverviewToggle=null;if(this._wmSettings&&this._oldOverlay!==undefined){this._wmSettings.set_string('overlay-key',this._oldOverlay);this._oldOverlay=undefined;}this._glass?.destroy();this._glass=null;this._appButtons?.clear();this._connected?.destroy();this._connected=null;this._tools?.destroy();this._tools=null;for(const key of ['_refreshId','_launchId','_layoutChangeId','_searchId'])if(this[key]){GLib.source_remove(this[key]);this[key]=0;}if(this._overlaySignal){try{GObject.signal_handler_unblock(global.display,this._overlaySignal);}catch(e){console.error(e);}this._overlaySignal=0;}try{this._banners?.destroy();}catch(e){console.error(e);}this._banners=null;try{this._notifications?.destroy();}catch(e){console.error(e);}this._notifications=null;this._generation=(this._generation??0)+1;try{this._system?.destroy();}catch(e){console.error(e);}this._system=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];if(this._nativePanelWasVisible!==undefined){Main.panel.visible=this._nativePanelWasVisible;this._nativePanelWasVisible=undefined;}if(this._panelWasVisible!==undefined){Main.layoutManager.panelBox.visible=this._panelWasVisible;this._panelWasVisible=undefined;}if(this._dash&&this._dashWasVisible!==undefined)this._dash.visible=this._dashWasVisible;this._dash=null;for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);if(actor===this._bar)Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
+ disable(){if(this._originalOverviewToggle&&Main.overview.toggle===this._frameOverviewToggle)Main.overview.toggle=this._originalOverviewToggle;this._originalOverviewToggle=null;if(this._wmSettings&&this._oldOverlay!==undefined){this._wmSettings.set_string('overlay-key',this._oldOverlay);this._oldOverlay=undefined;}this._windowGlass?.destroy();this._windowGlass=null;this._glass?.destroy();this._glass=null;if(this._strut){Main.layoutManager.removeChrome(this._strut);this._strut.destroy();this._strut=null;}this._appButtons?.clear();this._connected?.destroy();this._connected=null;this._tools?.destroy();this._tools=null;for(const key of ['_refreshId','_launchId','_layoutChangeId','_searchId'])if(this[key]){GLib.source_remove(this[key]);this[key]=0;}if(this._overlaySignal){try{GObject.signal_handler_unblock(global.display,this._overlaySignal);}catch(e){console.error(e);}this._overlaySignal=0;}try{this._banners?.destroy();}catch(e){console.error(e);}this._banners=null;try{this._notifications?.destroy();}catch(e){console.error(e);}this._notifications=null;this._generation=(this._generation??0)+1;try{this._system?.destroy();}catch(e){console.error(e);}this._system=null;if(this._timer){GLib.source_remove(this._timer);this._timer=0;}for(const [o,id] of this._signals??[]){o.disconnect(id);}this._signals=[];if(this._nativePanelWasVisible!==undefined){Main.panel.visible=this._nativePanelWasVisible;this._nativePanelWasVisible=undefined;}if(this._panelWasVisible!==undefined){Main.layoutManager.panelBox.visible=this._panelWasVisible;this._panelWasVisible=undefined;}if(this._dash&&this._dashWasVisible!==undefined)this._dash.visible=this._dashWasVisible;this._dash=null;for(const actor of [this._menu,this._bar]){if(actor){resetMotion(actor);if(actor===this._bar)Main.layoutManager.removeChrome(actor);actor.destroy();}}this._menu=null;this._bar=null;this._open=false;}
 }

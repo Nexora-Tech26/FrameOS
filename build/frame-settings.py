@@ -66,10 +66,10 @@ class Settings(Adw.Application):
   layout.set_selected(keys.index(self.frame.get_string('layout')) if self.frame.get_string('layout') in keys else 0)
   layout.connect('notify::selected',lambda r,_:self.launch(['/usr/local/bin/frameos-desktop-activate',keys[r.get_selected()]]) if r.get_selected()<len(keys) else None);g.add(layout)
   effects=Adw.PreferencesGroup(title='Glass & motion');page.add(effects)
-  for label,s,key in [('Background blur',self.frame,'glass-blur'),('Animations',self.interface,'enable-animations')]:
+  for label,s,key in [('Background blur',self.frame,'glass-blur'),('Window transparency',self.frame,'window-glass'),('Window background blur',self.frame,'window-blur'),('Animations',self.interface,'enable-animations')]:
    r=Adw.ActionRow(title=label);sw=Gtk.Switch(valign=Gtk.Align.CENTER);s.bind(key,sw,'active',Gio.SettingsBindFlags.DEFAULT);r.add_suffix(sw);effects.add(r)
   advanced=Adw.ExpanderRow(title='Advanced effects');effects.add(advanced)
-  for label,key,lo,hi in [('Blur intensity','blur-radius',0,36),('Panel opacity','panel-opacity',45,100),('Taskbar opacity','taskbar-opacity',35,100),('Corner radius','corner-radius',0,36)]:
+  for label,key,lo,hi in [('Window opacity','window-opacity',80,100),('Window blur intensity','window-blur-radius',0,30),('Blur intensity','blur-radius',0,36),('Panel opacity','panel-opacity',45,100),('Taskbar opacity','taskbar-opacity',35,100),('Corner radius','corner-radius',0,36)]:
    r=Adw.ActionRow(title=label);scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,lo,hi,1);scale.set_size_request(155,-1);scale.set_draw_value(True);scale.set_value(self.frame.get_int(key));scale.connect('value-changed',lambda s,k=key:self.frame.set_int(k,int(s.get_value())));r.add_suffix(scale);advanced.add_row(r)
   row=Adw.ActionRow(title='Native application styling',subtitle='Bubble toolbar and navigation styling. Reopen applications to apply.');sw=Gtk.Switch(valign=Gtk.Align.CENTER,active=enabled());row.add_suffix(sw);effects.add(row)
   def toggle_native(widget,*_):

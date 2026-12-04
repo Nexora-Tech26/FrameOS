@@ -26,3 +26,9 @@ entry,searchentry {border-radius:12px;}
 .frame-window-content > headerbar button.flat:hover {background-color:alpha(currentColor,0.12);}
 
 .frame-welcome-row {background-color:alpha(currentColor,0.045);border-radius:18px;padding:12px;box-shadow:0 2px 6px alpha(black,0.08);}
+
+/* More distinct application bubbles: visible gutters and separate surfaces. */
+.frame-window {padding:12px;background-color:mix(@window_bg_color,@view_bg_color,0.12);}
+.frame-sidebar-bubble,.frame-window-content {background-color:@view_bg_color;border:1px solid alpha(currentColor,0.14);border-radius:24px;box-shadow:0 3px 10px alpha(black,0.14),inset 0 1px alpha(white,0.09);}
+.frame-window-content .frame-settings-content {background-color:transparent;}
+.frame-window-content > headerbar {background:transparent;border:0;box-shadow:none;}

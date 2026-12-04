@@ -8,3 +8,8 @@ headerbar entry, headerbar searchentry, headerbar .linked {border-radius:12px;}
 placessidebar {margin:6px;padding:6px;border-radius:18px;background-color:alpha(currentColor,0.045);box-shadow:0 2px 6px alpha(black,0.07);}
 placessidebar row {margin:1px 3px;padding:4px 6px;border-radius:10px;}
 .navigation-sidebar {border-radius:14px;}
+
+/* Native apps: style actual supported sidebar and navigation nodes; do not reparent widgets. */
+.navigation-sidebar {margin:6px;padding:5px;border-radius:20px;background-color:alpha(currentColor,0.055);border:1px solid alpha(currentColor,0.09);}
+headerbar .linked button {border-radius:10px;margin:2px;}
+headerbar .linked {background-color:alpha(currentColor,0.045);padding:2px;}

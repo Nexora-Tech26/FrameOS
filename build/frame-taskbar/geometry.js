@@ -7,3 +7,6 @@ export function panelGeometry(m,w,h,bottom=78,align='right'){
  const x=m.x+(align==='center'?Math.round((m.width-width)/2):align==='left'?margin:m.width-width-margin);
  return {width,height,x,y:m.y+Math.max(margin,m.height-height-bottom)};
 }
+
+export function workAreaReservation(m,barHeight,inset,gap=6){const height=Math.max(1,Math.min(m.height,barHeight+inset+gap));return {x:m.x,y:m.y+m.height-height,width:m.width,height};}
+export function glassEligible({normal,dialog,fullscreen,minimized,visible,locked,contrast,enabled}){return enabled&&!locked&&!contrast&&!fullscreen&&!minimized&&visible&&(normal||dialog);}
