@@ -10,17 +10,17 @@ class Welcome(Adw.Application):
  def do_activate(self):
   if self.get_active_window():self.get_active_window().present();return
   setup('Welcome to FrameOS','org.frameos.LiveWelcome')
-  w=Adw.ApplicationWindow(application=self,title='Welcome to FrameOS',default_width=820,default_height=540)
+  w=Adw.ApplicationWindow(application=self,title='Welcome to FrameOS',default_width=700,default_height=460)
   root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=16);root.append(Adw.HeaderBar())
-  body=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=20)
+  body=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=16)
   for edge in ('top','bottom','start','end'):getattr(body,'set_margin_'+edge)(24)
-  logo=Gtk.Image.new_from_icon_name('org.frameos.LiveWelcome');logo.set_pixel_size(88);body.append(logo)
+  logo=Gtk.Image.new_from_icon_name('org.frameos.LiveWelcome');logo.set_pixel_size(64);body.append(logo)
   heading=Gtk.Label(label='Welcome to FrameOS');heading.add_css_class('title-1');body.append(heading)
-  sub=Gtk.Label(label='Make your computer your own. Try the desktop or install FrameOS.',wrap=True);sub.add_css_class('dim-label');body.append(sub)
+  sub=Gtk.Label(label='Try the desktop or install FrameOS.',wrap=True);sub.add_css_class('dim-label');body.append(sub)
   cards=Gtk.Box(spacing=16,homogeneous=True);body.append(cards)
   for title,desc,icon,install in [('Try FrameOS','Explore the desktop without changing your disks.','computer-symbolic',False),('Install FrameOS','Set up your computer with FrameOS.','drive-harddisk-symbolic',True)]:
    col=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12);col.set_hexpand(True)
-   im=Gtk.Image.new_from_icon_name(icon);im.set_pixel_size(48);col.append(im)
+   im=Gtk.Image.new_from_icon_name(icon);im.set_pixel_size(32);col.append(im)
    label=Gtk.Label(label=title);label.add_css_class('title-2');col.append(label)
    label=Gtk.Label(label=desc,wrap=True,justify=Gtk.Justification.CENTER);col.append(label)
    b=Gtk.Button(label=title);b.add_css_class('pill')

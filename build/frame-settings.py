@@ -39,7 +39,7 @@ class Settings(Adw.Application):
   self.status=Gtk.Label(wrap=True);root.append(self.status)
   self.list.connect('row-selected',lambda _,r:self.stack.set_visible_child_name(self.rows[r.get_index()][1]) if r else None)
   search.connect('search-changed',lambda s:self.filter(s.get_text()))
-  self.list.select_row(self.rows[0][0]);w.set_content(root);w.present()
+  self.list.select_row(next(r for r,n,_ in self.rows if n=='Appearance'));w.set_content(root);w.present()
  def filter(self,q):
   q=q.casefold().strip();visible=[]
   for row,name,keywords in self.rows:
@@ -51,18 +51,22 @@ class Settings(Adw.Application):
   try:Gio.Subprocess.new(cmd,Gio.SubprocessFlags.NONE);self.status.set_text('')
   except GLib.Error as e:self.status.set_text(str(e))
  def link(self,g,label,desc,cmd):
-  r=Adw.ActionRow(title=label,subtitle=desc);b=Gtk.Button(label='Open',valign=Gtk.Align.CENTER);b.connect('clicked',lambda *_:self.launch(cmd));r.add_suffix(b);g.add(r)
+  r=Adw.ActionRow(title=label,subtitle=desc);r.set_activatable(True);r.add_suffix(Gtk.Image.new_from_icon_name('go-next-symbolic'));r.connect('activated',lambda *_:self.launch(cmd));g.add(r)
  def appearance(self,page,g):
-  for label,mode in [('Light','default'),('Dark','prefer-dark')]:
-   r=Adw.ActionRow(title=label);b=Gtk.Button(label='Apply',valign=Gtk.Align.CENTER);b.connect('clicked',lambda _,m=mode:self.interface.set_string('color-scheme',m));r.add_suffix(b);g.add(r)
-  layouts=Adw.PreferencesGroup(title='Desktop layout');page.add(layouts)
-  for label,key in [('FrameOS','frame'),('Dock','floating'),('Classic','classic')]:
-   r=Adw.ActionRow(title=label);b=Gtk.Button(label='Apply',valign=Gtk.Align.CENTER);b.connect('clicked',lambda _,k=key:self.launch(['/usr/local/bin/frameos-desktop-activate',k]));r.add_suffix(b);layouts.add(r)
+  modes=['default','prefer-dark']
+  color=Adw.ComboRow(title='Color scheme',model=Gtk.StringList.new(['Light','Dark']))
+  color.set_selected(1 if self.interface.get_string('color-scheme')=='prefer-dark' else 0)
+  color.connect('notify::selected',lambda r,_:self.interface.set_string('color-scheme',modes[r.get_selected()]) if r.get_selected()<len(modes) else None);g.add(color)
+  keys=['frame','floating','classic']
+  layout=Adw.ComboRow(title='Desktop layout',model=Gtk.StringList.new(['FrameOS','Dock','Classic']))
+  layout.set_selected(keys.index(self.frame.get_string('layout')) if self.frame.get_string('layout') in keys else 0)
+  layout.connect('notify::selected',lambda r,_:self.launch(['/usr/local/bin/frameos-desktop-activate',keys[r.get_selected()]]) if r.get_selected()<len(keys) else None);g.add(layout)
   effects=Adw.PreferencesGroup(title='Glass & motion');page.add(effects)
   for label,s,key in [('Background blur',self.frame,'glass-blur'),('Animations',self.interface,'enable-animations')]:
    r=Adw.ActionRow(title=label);sw=Gtk.Switch(valign=Gtk.Align.CENTER);s.bind(key,sw,'active',Gio.SettingsBindFlags.DEFAULT);r.add_suffix(sw);effects.add(r)
+  advanced=Adw.ExpanderRow(title='Advanced effects');effects.add(advanced)
   for label,key,lo,hi in [('Blur intensity','blur-radius',0,36),('Panel opacity','panel-opacity',45,100),('Taskbar opacity','taskbar-opacity',35,100),('Corner radius','corner-radius',0,36)]:
-   r=Adw.ActionRow(title=label);scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,lo,hi,1);scale.set_size_request(155,-1);scale.set_draw_value(True);scale.set_value(self.frame.get_int(key));scale.connect('value-changed',lambda s,k=key:self.frame.set_int(k,int(s.get_value())));r.add_suffix(scale);effects.add(r)
+   r=Adw.ActionRow(title=label);scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,lo,hi,1);scale.set_size_request(155,-1);scale.set_draw_value(True);scale.set_value(self.frame.get_int(key));scale.connect('value-changed',lambda s,k=key:self.frame.set_int(k,int(s.get_value())));r.add_suffix(scale);advanced.add_row(r)
   self.link(effects,'Advanced appearance','Icons, cursor and wallpaper',['frameos-theme-studio'])
   self.link(effects,'Wallpaper','Desktop and lock screen background settings',['gnome-control-center','background'])
 Settings().run(None)

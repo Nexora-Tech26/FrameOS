@@ -1,72 +1,48 @@
-.frame-taskbar {background-color:rgba(38,38,38,0.58);border-radius:29px;padding:4px 12px;spacing:8px;color:#f5f5f5;box-shadow:0 4px 14px rgba(0,0,0,0.18);}
-.frame-task-zone,.frame-center-zone {spacing:8px;}
-.frame-start-button,.frame-app-button,.frame-clock,.frame-system-button,.frame-action,.frame-menu-button,.frame-context-action {border-radius:14px;padding:6px 9px;color:#f5f5f5;}
-.frame-start-button:hover,.frame-app-button:hover,.frame-clock:hover,.frame-system-button:hover,.frame-action:hover,.frame-menu-button:hover,.frame-context-action:hover,.frame-app-button:checked {background-color:rgba(255,255,255,0.14);}
-.frame-divider {width:1px;height:24px;background-color:rgba(255,255,255,0.16);margin:8px 0;}
-.frame-app-list {spacing:3px;}
+/* FrameOS Minimal — one shared visual language, no global Shell theme overrides. */
+.frame-taskbar {background-color:rgba(38,38,38,0.65);border-radius:22px;padding:4px 10px;spacing:6px;color:#f5f5f5;box-shadow:0 3px 12px rgba(0,0,0,0.16);}
+.frame-task-zone,.frame-center-zone,.frame-app-list,.frame-system-icons {spacing:5px;}
 .frame-app-item {spacing:2px;}
-.frame-indicator {height:3px;width:13px;border-radius:2px;background-color:#dedede;margin-bottom:0;}
+.frame-start-button,.frame-app-button,.frame-clock,.frame-system-button,.frame-action,.frame-menu-button,.frame-context-action {border-radius:10px;padding:7px 9px;color:inherit;}
+.frame-start-button:hover,.frame-app-button:hover,.frame-clock:hover,.frame-system-button:hover,.frame-action:hover,.frame-menu-button:hover,.frame-context-action:hover,.frame-app-button:checked {background-color:rgba(255,255,255,0.12);}
+.frame-indicator {height:2px;width:12px;border-radius:1px;background-color:#dedede;}
 .frame-indicator.empty {background-color:transparent;}
-.frame-workspaces {spacing:4px;padding:3px;border-radius:18px;background-color:rgba(0,0,0,0.15);}
-.frame-workspace-button {min-width:24px;min-height:24px;border-radius:12px;padding:3px;color:#ddd;}
-.frame-workspace-button:checked {background-color:rgba(255,255,255,0.25);color:white;font-weight:bold;}
-.frame-workspace-button:hover {background-color:rgba(255,255,255,0.15);}
-.frame-start-menu,.frame-control-panel,.frame-notification-panel,.frame-window-tools {background-color:rgba(45,45,45,0.76);border-radius:26px;padding:18px;spacing:11px;color:#f5f5f5;box-shadow:0 5px 18px rgba(0,0,0,0.25);}
-.frame-heading {font-size:21px;font-weight:bold;}
-.frame-section {color:#c6c6c6;font-size:12px;}
-.frame-search,.frame-control-tile,.frame-notification-card,.frame-action {background-color:rgba(255,255,255,0.10);border-radius:16px;padding:10px;}
-.frame-scroll {padding:2px;}
-.frame-menu-row,.frame-footer,.frame-control-row,.frame-system-icons,.frame-notification-list,.frame-notification-card,.frame-calendar-row,.frame-preview-card {spacing:7px;}
-
-.frame-control-tile:checked {background-color:rgba(255,255,255,0.28);}
-.frame-control-tile:hover {background-color:rgba(255,255,255,0.17);}
-.frame-tile-content {spacing:6px;text-align:center;}
-.frame-clock {font-size:11px;text-align:center;}
-.frame-calendar-day {min-width:28px;padding:5px;text-align:center;border-radius:12px;}
-.frame-calendar-today {background-color:rgba(255,255,255,0.25);font-weight:bold;}
+.frame-workspaces {spacing:3px;}
+.frame-workspace-button {min-width:20px;min-height:20px;border-radius:10px;padding:3px;color:#ccc;font-size:11px;}
+.frame-workspace-button:checked {background-color:rgba(255,255,255,0.18);color:white;}
+.frame-start-menu,.frame-control-panel,.frame-notification-panel,.frame-window-tools {background-color:rgba(38,38,38,0.72);border-radius:22px;padding:16px;spacing:12px;color:#f5f5f5;border:1px solid rgba(255,255,255,0.10);box-shadow:0 5px 20px rgba(0,0,0,0.22);}
+.frame-heading {font-size:19px;font-weight:600;}
+.frame-section {color:#bcbcbc;font-size:12px;}
+.frame-search {background-color:rgba(255,255,255,0.08);border-radius:12px;padding:10px;}
+.frame-control-tile {background-color:rgba(255,255,255,0.07);border-radius:14px;padding:10px;min-height:44px;}
+.frame-control-tile:checked,.frame-action:checked {background-color:rgba(170,160,225,0.30);}
+.frame-control-tile:hover,.frame-connected-action:hover {background-color:rgba(255,255,255,0.14);}
+.frame-tile-content {spacing:5px;text-align:center;}
+.frame-connected-card {spacing:8px;padding:4px 0;}
+.frame-connected-action {border-radius:10px;padding:7px;color:inherit;}
+.frame-menu-row,.frame-footer,.frame-control-row,.frame-notification-list,.frame-calendar-row,.frame-preview-card {spacing:8px;}
+.frame-notification-card {spacing:5px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,0.09);}
+.frame-clock {font-size:12px;font-weight:500;}
+.frame-calendar-day {min-width:25px;padding:5px;text-align:center;border-radius:9px;}
+.frame-calendar-today {background-color:rgba(255,255,255,0.19);font-weight:bold;}
 .frame-layout-classic {border-radius:0;}
-.popup-menu-content,.osd-window {background-color:rgba(45,45,45,0.85);border-radius:22px;}
-.quick-settings,.message-list,.calendar {border-radius:22px;}
-
-/* Frame Start 17 */
-.frame-start-menu {padding:20px;spacing:12px;}
-.frame-start-grid-row{spacing:4px;}
-.frame-start-tile{width:82px;height:76px;border-radius:16px;padding:5px;color:#f5f5f5;}
-.frame-start-tile:hover,.frame-start-tile:focus{background-color:rgba(255,255,255,0.14);}
-.frame-start-tile-content{spacing:6px;}
-.frame-start-tile-content StLabel{font-size:11px;text-align:center;}
-.frame-start-subheading{font-weight:bold;font-size:14px;padding:10px 4px 5px;}
-.frame-start-footer{spacing:8px;padding:10px 2px 0;border-top:1px solid rgba(255,255,255,0.12);}
-
-/* Part 18: indicator occupies its own row below icon, never overlays the image. */
-.frame-app-item .frame-app-button,.frame-app-item .frame-start-button {padding:4px 8px;min-height:28px;}
-.frame-light {background-color:rgba(245,245,245,0.82);color:#242424;}
-.frame-light .frame-app-button,.frame-light .frame-start-button,.frame-light .frame-clock,.frame-light .frame-system-button,.frame-light .frame-menu-button,.frame-light .frame-context-action,.frame-light .frame-start-tile,.frame-light .frame-action,.frame-light .frame-workspace-button {color:#242424;}
-.frame-light .frame-section {color:#555;}
+.frame-layout-dock {padding:4px 10px;}
+.frame-start-grid-row {spacing:4px;}
+.frame-start-tile {width:76px;height:66px;border-radius:12px;padding:5px;color:inherit;}
+.frame-start-tile:hover,.frame-start-tile:focus {background-color:rgba(255,255,255,0.11);}
+.frame-start-tile-content {spacing:5px;}
+.frame-start-tile-content StLabel {font-size:11px;text-align:center;}
+.frame-start-subheading {font-weight:600;font-size:13px;padding:10px 4px 4px;}
+.frame-start-footer {spacing:6px;padding:10px 0 0;border-top:1px solid rgba(255,255,255,0.10);}
+.frame-scroll {padding:2px;}
+.frame-light {background-color:rgba(248,248,248,0.80);color:#242424;border-color:rgba(0,0,0,0.09);}
+.frame-light .frame-section {color:#595959;}
+.frame-light .frame-workspace-button {color:#454545;}
 .frame-light .frame-indicator {background-color:#424242;}
 .frame-light .frame-indicator.empty {background-color:transparent;}
-.frame-light .frame-search,.frame-light .frame-control-tile,.frame-light .frame-notification-card,.frame-light .frame-action {background-color:rgba(0,0,0,0.08);color:#242424;}
-.frame-light .frame-app-button:hover,.frame-light .frame-start-button:hover,.frame-light .frame-menu-button:hover,.frame-light .frame-start-tile:hover,.frame-light .frame-workspace-button:checked {background-color:rgba(0,0,0,0.14);}
+.frame-light .frame-search,.frame-light .frame-control-tile {background-color:rgba(0,0,0,0.06);color:#242424;}
+.frame-light .frame-action:checked,.frame-light .frame-control-tile:checked {background-color:rgba(112,90,195,0.20);color:#302354;}
+.frame-light .frame-app-button:hover,.frame-light .frame-start-button:hover,.frame-light .frame-menu-button:hover,.frame-light .frame-start-tile:hover,.frame-light .frame-workspace-button:checked,.frame-light .frame-action:hover,.frame-light .frame-clock:hover,.frame-light .frame-system-button:hover {background-color:rgba(0,0,0,0.10);}
+.frame-light .frame-notification-card,.frame-light .frame-start-footer {border-color:rgba(0,0,0,0.10);}
+.frame-action:focus,.frame-start-tile:focus,.frame-control-tile:focus,.frame-menu-button:focus,.frame-clock:focus,.frame-system-button:focus {border:1px solid #a99ae8;}
 .frame-contrast {background-color:#111;color:#fff;border:2px solid #fff;}
 .frame-contrast .frame-action,.frame-contrast .frame-search,.frame-contrast .frame-control-tile {background-color:#222;color:white;border:1px solid white;}
-
-.frame-layout-dock {padding:4px 12px;spacing:5px;}
-
-/* Part 35 — connected surfaces */
-.frame-control-panel {padding:16px;spacing:9px;}
-.frame-connected-card {background-color:rgba(255,255,255,0.08);border-radius:20px;padding:12px;spacing:7px;}
-.frame-connected-action {border-radius:12px;padding:8px;background-color:rgba(255,255,255,0.08);}
-.frame-connected-action:hover {background-color:rgba(255,255,255,0.18);}
-.frame-control-tile:checked {background-color:rgba(160,145,235,0.42);}
-.frame-action:checked {background-color:rgba(160,145,235,0.42);}
-.frame-light .frame-connected-card,.frame-light .frame-connected-action {background-color:rgba(0,0,0,0.07);color:#242424;}
-.frame-light .frame-action:checked,.frame-light .frame-control-tile:checked {background-color:rgba(112,90,195,0.24);}
-.frame-contrast .frame-connected-card {border:1px solid white;}
-
-/* Frame Experience: shared surfaces and focus states */
-.frame-start-menu,.frame-control-panel,.frame-notification-panel,.frame-window-tools {border:1px solid rgba(255,255,255,0.12);spacing:10px;padding:16px;}
-.frame-light.frame-start-menu,.frame-light.frame-control-panel,.frame-light.frame-notification-panel,.frame-light.frame-window-tools {border-color:rgba(0,0,0,0.12);}
-.frame-action:focus,.frame-start-tile:focus,.frame-control-tile:focus,.frame-menu-button:focus {box-shadow:inset 0 0 0 2px #a99ae8;}
-.frame-control-tile {min-height:54px;}
-.frame-notification-card {padding:12px;}
-.frame-light .frame-control-tile:checked {color:#302354;}

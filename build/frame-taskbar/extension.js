@@ -29,7 +29,7 @@ export default class FrameTaskbar extends Extension {
      this._start=new St.Button({style_class:'frame-start-button',accessible_name:'Start',can_focus:true,child:new St.Icon({gicon:new Gio.FileIcon({file:Gio.File.new_for_path(this.path+'/logo.svg')}),icon_size:28})});
      this._start.connect('clicked',()=>this._toggle());
      this._start.y_align=Clutter.ActorAlign.CENTER;const startSlot=new St.BoxLayout({vertical:true,y_align:Clutter.ActorAlign.CENTER,style_class:'frame-app-item'});startSlot.add_child(this._start);startSlot.add_child(new St.Widget({x_align:Clutter.ActorAlign.CENTER,style_class:'frame-indicator empty'}));this._left.add_child(startSlot);
-     this._left.add_child(new St.Widget({style_class:'frame-divider'}));
+     
      this._list=new St.BoxLayout({style_class:'frame-app-list',x_expand:true});
      this._list.y_align=Clutter.ActorAlign.CENTER;this._left.add_child(this._list);
 
@@ -124,7 +124,7 @@ export default class FrameTaskbar extends Extension {
  }
  _syncTheme(){const contrast=this._a11y.get_boolean('high-contrast'),light=this._interface.get_string('color-scheme')!=='prefer-dark';for(const actor of [this._bar,this._menu,this._tools?.panel,this._notifications?.panel,this._system?.panel]){if(!actor)continue;actor.remove_style_class_name('frame-light');actor.remove_style_class_name('frame-contrast');if(contrast)actor.add_style_class_name('frame-contrast');else if(light)actor.add_style_class_name('frame-light');}this._glass?.update();}
  _watch(o,s,f){this._signals.push([o,o.connect(s,f)]);}
- _tick(){this._clock.label=GLib.DateTime.new_now_local().format('%H:%M\n%d.%m.%Y');}
+ _tick(){this._clock.label=GLib.DateTime.new_now_local().format('%H:%M');}
  _updateNativePanel(){if(Main.sessionMode.isLocked||Main.sessionMode.isGreeter)return;if(this._layout==='floating'){Main.layoutManager.panelBox.show();Main.panel.show();}else this._enforceChrome?.();}
  _applyLayout(){
    const dock=this._layout==='floating';
@@ -140,13 +140,13 @@ export default class FrameTaskbar extends Extension {
  }
  _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;
    const dock=this._layout==='floating',floating=this._layout!=='classic';
-   const inset=floating?14:0,h=60,w=dock?Math.min(m.width-28,Math.max(240, this._list.get_n_children()*48+150)):Math.max(200,m.width-2*inset);
+   const inset=floating?12:0,h=54,w=dock?Math.min(m.width-28,Math.max(240, this._list.get_n_children()*48+150)):Math.max(200,m.width-2*inset);
    this._system?.position(m);this._notifications?.position(m);this._banners?.update();
    this._bar.set_size(w,h);this._bar.set_position(m.x+(dock?Math.round((m.width-w)/2):inset),m.y+m.height-h-inset);
-   const mw=Math.min(610,m.width-16),mh=Math.max(100,Math.min(640,m.height-h-42));
+   const mw=Math.min(500,m.width-16),mh=Math.max(100,Math.min(510,m.height-h-42));
    this._menu.set_size(mw,mh);this._menu.set_position(m.x+(dock?Math.round((m.width-mw)/2):Math.max(8,inset)),m.y+m.height-h-inset-mh-10);
  }
- _renderWorkspaces(){if(!this._workspaces)return;this._workspaces.destroy_all_children();const wm=global.workspace_manager;const active=wm.get_active_workspace_index();for(let i=0;i<wm.n_workspaces;i++){const b=new St.Button({label:String(i+1),style_class:'frame-workspace-button',can_focus:true,accessible_name:'Workspace '+(i+1)});if(i===active)b.add_style_pseudo_class('checked');b.connect('clicked',()=>{this._closePanels();const w=wm.get_workspace_by_index(i);if(w)w.activate(global.get_current_time());});this._workspaces.add_child(b);}}
+ _renderWorkspaces(){if(!this._workspaces)return;this._workspaces.destroy_all_children();const wm=global.workspace_manager;const active=wm.get_active_workspace_index();this._workspaces.visible=wm.n_workspaces>1;for(let i=0;i<wm.n_workspaces;i++){const b=new St.Button({label:String(i+1),style_class:'frame-workspace-button',can_focus:true,accessible_name:'Workspace '+(i+1)});if(i===active)b.add_style_pseudo_class('checked');b.connect('clicked',()=>{this._closePanels();const w=wm.get_workspace_by_index(i);if(w)w.activate(global.get_current_time());});this._workspaces.add_child(b);}}
  _renderApps(){
    this._tools?.hide();this._list.destroy_all_children();
    const apps=[...this._favorites.getFavorites(),...this._apps.get_running()];const ids=new Set();
@@ -168,16 +168,13 @@ export default class FrameTaskbar extends Extension {
    const apps=(q||this._all?installed():this._startApps()).filter(a=>!q||a.get_name().toLocaleLowerCase().includes(q)||a.get_id().toLowerCase().includes(q));
    if(q||this._all)apps.sort((a,b)=>a.get_name().localeCompare(b.get_name()));
    if(!q&&!this._all){
-    const columns=(Main.layoutManager.primaryMonitor?.width??800)<650?4:6;
+    const columns=(Main.layoutManager.primaryMonitor?.width??800)<510?3:5;
     let row=null;
-    apps.slice(0,30).forEach((app,i)=>{if(i%columns===0){row=new St.BoxLayout({style_class:'frame-start-grid-row'});this._results.add_child(row);}row.add_child(this._appTile(app));});
-    this._results.add_child(new St.Label({text:'Recently opened',style_class:'frame-start-subheading'}));
-    const recent=this._layoutSettings.get_strv('recent-apps').map(id=>this._apps.lookup_app(id)).filter(Boolean).slice(0,6);
-    if(!recent.length)this._results.add_child(new St.Label({text:'Applications you open from Frame Start will appear here.',style_class:'frame-section'}));
-    for(const app of recent)this._results.add_child(this._appRow(app));
-    this._results.add_child(new St.Label({text:'FrameOS',style_class:'frame-start-subheading'}));
-    for(const [label,cmd] of [['Settings','frameos-settings'],['Workspace','frameos-workspace']]){
-     const b=new St.Button({label,style_class:'frame-menu-button',can_focus:true});b.connect('clicked',()=>{this._hide();try{Gio.Subprocess.new(['/usr/local/bin/'+cmd],Gio.SubprocessFlags.NONE);}catch(e){console.error(e);}});this._results.add_child(b);
+    apps.slice(0,15).forEach((app,i)=>{if(i%columns===0){row=new St.BoxLayout({style_class:'frame-start-grid-row'});this._results.add_child(row);}row.add_child(this._appTile(app));});
+    const recent=this._layoutSettings.get_strv('recent-apps').map(id=>this._apps.lookup_app(id)).filter(Boolean).slice(0,3);
+    if(recent.length){
+     this._results.add_child(new St.Label({text:'Recent',style_class:'frame-start-subheading'}));
+     for(const app of recent)this._results.add_child(this._appRow(app));
     }
    }else{let letter='';for(const app of apps.slice(0,200)){if(!q){const next=app.get_name().slice(0,1).toUpperCase();if(next!==letter){letter=next;this._results.add_child(new St.Label({text:letter,style_class:'frame-start-subheading'}));}}this._results.add_child(this._appRow(app));}}
    if((q||this._all)&&!apps.length)this._results.add_child(new St.Label({text:'No applications found',style_class:'frame-section'}));
