@@ -31,7 +31,7 @@ export default class FrameTaskbar extends Extension {
      this._left=new St.BoxLayout({x_expand:true,y_align:Clutter.ActorAlign.CENTER,style_class:'frame-task-zone'});this._center=new St.BoxLayout({y_align:Clutter.ActorAlign.CENTER,style_class:'frame-center-zone'});this._right=new St.BoxLayout({x_expand:true,y_align:Clutter.ActorAlign.CENTER,x_align:Clutter.ActorAlign.END,style_class:'frame-task-zone'});this._bar.add_child(this._left);this._bar.add_child(this._center);this._bar.add_child(this._right);
      this._start=new St.Button({style_class:'frame-start-button',accessible_name:'Start',can_focus:true,child:new St.Icon({gicon:new Gio.FileIcon({file:Gio.File.new_for_path(this.path+'/logo.svg')}),icon_size:28})});
      this._start.connect('clicked',()=>this._toggle());
-     this._start.y_align=Clutter.ActorAlign.CENTER;const startSlot=new St.BoxLayout({vertical:true,y_align:Clutter.ActorAlign.CENTER,style_class:'frame-bubble frame-start-bubble'});startSlot.add_child(this._start);this._left.add_child(startSlot);this._startBubble=startSlot;
+     this._start.y_align=Clutter.ActorAlign.CENTER;this._start.x_align=Clutter.ActorAlign.CENTER;const startSlot=new St.BoxLayout({vertical:true,y_align:Clutter.ActorAlign.CENTER,style_class:'frame-bubble frame-start-bubble'});startSlot.add_child(this._start);this._left.add_child(startSlot);this._startBubble=startSlot;
      
      this._list=new St.BoxLayout({style_class:'frame-app-list frame-bubble',x_expand:true});
      this._list.y_align=Clutter.ActorAlign.CENTER;this._left.add_child(this._list);
@@ -159,7 +159,7 @@ export default class FrameTaskbar extends Extension {
    const focus=global.display.focus_window;const active=focus?Shell.WindowTracker.get_default().get_window_app(focus):null;
    for(const app of apps){const id=app.get_id();if(ids.has(id))continue;ids.add(id);if(ids.size>appBudget(Main.layoutManager.primaryMonitor?.width??1024,this._layout,wmCount(global.workspace_manager)))break;
      const item=new St.BoxLayout({vertical:true,y_align:Clutter.ActorAlign.CENTER,style_class:'frame-app-item'});
-     const b=new St.Button({style_class:'frame-app-button',can_focus:true,accessible_name:app.get_name(),child:app.create_icon_texture(28)});
+     const b=new St.Button({style_class:'frame-app-button',can_focus:true,y_align:Clutter.ActorAlign.CENTER,x_align:Clutter.ActorAlign.CENTER,accessible_name:app.get_name(),child:app.create_icon_texture(28)});
      this._appButtons.set(id,b);if(active?.get_id()===id)b.add_style_pseudo_class('checked');
      b.connect('clicked',()=>this._launch(app,true));this._tools?.bind(b,app,true);
      b.y_align=Clutter.ActorAlign.CENTER;item.add_child(b);item.add_child(new St.Widget({x_align:Clutter.ActorAlign.CENTER,style_class:app.get_windows().some(w=>!w.skip_taskbar)?'frame-indicator':'frame-indicator empty'}));this._list.add_child(item);

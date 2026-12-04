@@ -8,10 +8,10 @@ export class Glass{
  const contrast=actor.has_style_class_name('frame-contrast'),light=actor.has_style_class_name('frame-light');
  const surface=!(root&&!classic)&&!(bubble&&classic);
  const alpha=this.settings.get_int(root||bubble?'taskbar-opacity':'panel-opacity')/100;
- const corner=root&&classic?0:this.settings.get_int('corner-radius');
+ const corner=root&&classic?0:bubble?Math.min(18,this.settings.get_int('corner-radius')):this.settings.get_int('corner-radius');
  const rgb=light?'240,241,245':'28,29,34';
  const radius=this.settings.get_int('blur-radius');
- const blur=surface&&actor.visible&&radius>0&&!contrast&&this.settings.get_boolean('glass-blur')&&Shell.BlurEffect&&Shell.BlurMode?.BACKGROUND!==undefined;
+ // Shell.BlurEffect paints the rectangular actor allocation on some GPUs.\n // Keep blur off rounded surfaces rather than expose square translucent corners.\n const blur=surface&&actor.visible&&radius>0&&corner===0&&!contrast&&this.settings.get_boolean('glass-blur')&&Shell.BlurEffect&&Shell.BlurMode?.BACKGROUND!==undefined;
  const style=!surface?'background-color:transparent;border-color:transparent;box-shadow:none;':contrast?'':`background-color:rgba(${rgb},${alpha});border-radius:${corner}px;`;
  const key=JSON.stringify([style,!!blur,blur?radius:0]);if(item.last===key)return;
  actor.remove_effect_by_name('frame-glass');actor.set_style(style);

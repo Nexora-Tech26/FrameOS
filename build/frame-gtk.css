@@ -7,3 +7,12 @@ headerbar windowcontrols button.close:hover {background-color:#b44c58;color:whit
 placessidebar,.navigation-sidebar {background-color:shade(@theme_bg_color,0.97);border-radius:0;margin:0;padding:6px;border:0;box-shadow:none;}
 placessidebar row,.navigation-sidebar row {border-radius:8px;margin:2px 3px;padding:5px 6px;}
 placessidebar row:selected,.navigation-sidebar row:selected {background-color:alpha(#629bff,0.20);}
+
+/* FrameUI Squircle: native CSS rounded-rectangle approximation.
+ * Do not change widget hierarchy or replace native focus/disabled states. */
+button:not(.circular):not(.pill),entry,searchentry,combobox button {border-radius:12px;}
+button:not(.circular):not(.pill):hover,button:not(.circular):not(.pill):active,button:not(.circular):not(.pill):checked {border-radius:12px;}
+headerbar button:not(.circular):not(.pill) {border-radius:10px;}
+headerbar windowcontrols {border-radius:16px;}
+headerbar windowcontrols button {border-radius:10px;}
+placessidebar row,.navigation-sidebar row,.frame-settings-sidebar row {border-radius:12px;}

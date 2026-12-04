@@ -114,3 +114,30 @@
 .frame-contrast .frame-control-tile:checked {background-color:white;color:black;}
 .frame-start-menu,.frame-control-panel,.frame-notification-panel {border-radius:26px;}
 .frame-control-link {border-radius:16px;}
+
+/* Part 56: coherent control silhouettes, stable taskbar metrics.
+ * A circular-arc approximation to a squircle; no rectangular child overlays.
+ * The panel radius is also applied by Glass for the runtime background. */
+.frame-taskbar .frame-start-button,.frame-taskbar .frame-app-item .frame-app-button {
+ border-radius:14px;min-width:28px;min-height:28px;padding:4px;
+ border:1px solid transparent;
+}
+.frame-taskbar .frame-start-bubble {padding:2px 4px;}
+.frame-taskbar .frame-app-list.frame-bubble {padding:2px 6px;spacing:4px;}
+.frame-taskbar .frame-app-item {spacing:1px;}
+.frame-taskbar .frame-bubble {border-radius:18px;}
+.frame-taskbar .frame-clock.frame-bubble,.frame-taskbar .frame-system-button.frame-bubble,.frame-taskbar .frame-connected-button.frame-bubble {
+ border-radius:18px;padding:2px 12px;
+}
+.frame-taskbar .frame-workspace-button {border-radius:10px;}
+.frame-action,.frame-menu-button,.frame-context-action,.frame-connected-action,.frame-start-tile,.frame-control-link,.frame-calendar-day {border-radius:14px;}
+.frame-control-tile {border-radius:18px;}
+.frame-tile-content,.frame-control-link-content,.frame-start-tile-content,.frame-menu-row {background-color:transparent;border:0;box-shadow:none;}
+.frame-start-menu,.frame-control-panel,.frame-notification-panel,.frame-window-tools {border-radius:26px;}
+.frame-search {border-radius:16px;}
+.frame-notification-card {border-radius:14px;padding:9px 10px;border:0;background-color:rgba(255,255,255,0.055);}
+.frame-light .frame-notification-card {background-color:rgba(0,0,0,0.045);}
+.frame-contrast .frame-notification-card {background-color:#222;border:1px solid white;}
+.frame-taskbar .frame-app-button:focus,.frame-taskbar .frame-start-button:focus {border:1px solid #8eb6ff;}
+.frame-control-tile:checked:hover,.frame-light .frame-control-tile:checked:hover {background-color:#286ee5;color:white;}
+.frame-contrast .frame-control-tile:checked:hover {background-color:white;color:black;}

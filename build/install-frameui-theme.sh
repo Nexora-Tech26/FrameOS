@@ -8,6 +8,14 @@ mkdir -p "$work/themes" "$work/home"
 # Installer default color variant is Orchis blue; install light and dark.
 HOME="$work/home" bash "$work/orchis/install.sh" -d "$work/themes" -n FrameUI -c light dark
 sudo install -d "$root/usr/share/themes" "$root/usr/share/doc/frameui-orchis"
+# Modify the actual installed GTK3 theme, preserving upstream CSS and resources.
+for theme_dir in "$work/themes"/FrameUI*; do
+ css="$theme_dir/gtk-3.0/gtk.css"
+ if [[ -f "$css" && ! -L "$css" ]]; then
+  printf '\n/* FrameUI Squircle Edition */\n' >> "$css"
+  cat build/frame-gtk.css >> "$css"
+ fi
+done
 sudo cp -a "$work/themes/." "$root/usr/share/themes/"
 git -C "$work/orchis" rev-parse HEAD | sudo tee "$root/usr/share/doc/frameui-orchis/upstream-commit" >/dev/null
 for license in LICENSE COPYING LICENSE.md; do

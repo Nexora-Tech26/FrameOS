@@ -6,3 +6,6 @@ overlay-split-view > sidebar .navigation-sidebar,navigation-split-view .navigati
 toolbarview > headerbar,toolbarview > .top-bar > headerbar {box-shadow:none;}
 headerbar windowcontrols {background-color:alpha(currentColor,0.07);border-radius:16px;padding:3px;}
 headerbar windowcontrols button {border-radius:10px;margin:1px;}
+
+headerbar windowcontrols {border-radius:16px;}
+headerbar windowcontrols button {border-radius:10px;}

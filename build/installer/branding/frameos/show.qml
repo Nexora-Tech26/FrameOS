@@ -1,22 +1,26 @@
 import QtQuick
 Rectangle {
-    id: root
-    color: "#202020"
-    function onActivate() { motion.start() }
-    function onLeave() { motion.stop() }
-    Rectangle {
-        id: ring
-        width: 126; height: 126; radius: 32
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: -50
-        color: "#383838"
-        Rectangle { anchors.centerIn: parent; width: 74; height: 74; radius: 20; border.width: 4; border.color: "#dedede"; color: "transparent" }
-        SequentialAnimation on opacity {
-            id: motion; running: false; loops: Animation.Infinite
-            NumberAnimation { to: 0.55; duration: 1100; easing.type: Easing.InOutQuad }
-            NumberAnimation { to: 1; duration: 1100; easing.type: Easing.InOutQuad }
-        }
-    }
-    Text { anchors.top: ring.bottom; anchors.topMargin: 30; anchors.horizontalCenter: parent.horizontalCenter; text: "Installing FrameOS"; color: "#edf0f7"; font.pixelSize: 26 }
+ id: root
+ color: "#1c1d22"
+ function onActivate() { motion.start() }
+ function onLeave() { motion.stop() }
+ Column {
+  anchors.centerIn: parent
+  spacing: 22
+  Rectangle {
+   id: mark
+   width: 100; height: 100; radius: 32
+   anchors.horizontalCenter: parent.horizontalCenter
+   color: "#1764e8"
+   Text { anchors.centerIn: parent; text: "F"; color: "white"; font.pixelSize: 64; font.weight: Font.DemiBold }
+   SequentialAnimation on opacity {
+    id: motion; running: false; loops: Animation.Infinite
+    NumberAnimation { to: 0.72; duration: 1300; easing.type: Easing.InOutQuad }
+    NumberAnimation { to: 1; duration: 1300; easing.type: Easing.InOutQuad }
+   }
+  }
+  Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Installing FrameOS"; color: "#f1f2f6"; font.pixelSize: 28; font.weight: Font.DemiBold }
+  Text { anchors.horizontalCenter: parent.horizontalCenter; text: "A simpler desktop. A better everyday experience."; color: "#aeb4c2"; font.pixelSize: 14 }
+  Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Keep your computer connected to power."; color: "#aeb4c2"; font.pixelSize: 13 }
+ }
 }
