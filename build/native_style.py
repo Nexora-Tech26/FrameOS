@@ -7,10 +7,12 @@ IMPORT='@import url("file:///usr/share/frameos/frame-gtk.css");'
 BLOCK=MARK+'\n'+IMPORT+'\n'
 def paths():return [CONFIG/v/'gtk.css' for v in ('gtk-3.0','gtk-4.0')]
 def enabled():
- return all(p.is_file() and BLOCK in p.read_text() for p in paths())
+ try:return all(p.is_file() and not p.is_symlink() and BLOCK in p.read_text() for p in paths())
+ except (OSError,UnicodeError):return False
 def configure(active):
  for p in paths():
   if p.is_symlink():raise OSError('Custom CSS is a symlink; edit it manually: '+str(p))
+ for p in paths():
   if not p.exists() and not active:continue
   p.parent.mkdir(parents=True,exist_ok=True)
   old=p.read_text() if p.exists() else ''

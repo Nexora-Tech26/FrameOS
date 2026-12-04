@@ -24,7 +24,7 @@ class Settings(Adw.Application):
   self.interface=Gio.Settings.new('org.gnome.desktop.interface');self.frame=Gio.Settings.new('org.frameos.desktop')
   w=Adw.ApplicationWindow(application=self,title='Settings',default_width=880,default_height=620)
   root=Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,spacing=10);root.add_css_class('frame-window')
-  content=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);content.add_css_class('frame-window-content');content.append(Adw.HeaderBar(title_widget=Gtk.Label(label='Settings')))
+  content=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);content.add_css_class('frame-window-content');header=Adw.HeaderBar(title_widget=Gtk.Label(label='Settings'));content.append(header)
   
   side=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8);side.add_css_class('frame-settings-sidebar');side.add_css_class('frame-sidebar-bubble');side.set_size_request(200,-1);side.set_vexpand(True)
   heading=Gtk.Label(label='Settings',xalign=0);heading.add_css_class('title-2');side.append(heading)
@@ -41,7 +41,7 @@ class Settings(Adw.Application):
    self.stack.add_named(page,name)
   self.status=Gtk.Label(wrap=True,visible=False);content.append(self.status)
   self.status.connect('notify::label',lambda label,_:label.set_visible(bool(label.get_text())))
-  self.list.connect('row-selected',lambda _,r:self.stack.set_visible_child_name(self.rows[r.get_index()][1]) if r else None)
+  self.list.connect('row-selected',lambda _,r:(self.stack.set_visible_child_name(self.rows[r.get_index()][1]),header.set_title_widget(Gtk.Label(label=self.rows[r.get_index()][1]))) if r else None)
   search.connect('search-changed',lambda s:self.filter(s.get_text()))
   self.list.select_row(next(r for r,n,_ in self.rows if n=='Appearance'));split_content(w,root);w.present()
  def filter(self,q):
@@ -74,7 +74,7 @@ class Settings(Adw.Application):
   row=Adw.ActionRow(title='Native application styling',subtitle='Bubble toolbar and navigation styling. Reopen applications to apply.');sw=Gtk.Switch(valign=Gtk.Align.CENTER,active=enabled());row.add_suffix(sw);effects.add(row)
   def toggle_native(widget,*_):
    try:configure(widget.get_active());self.status.set_text('Reopen applications to apply the change.')
-   except OSError as exc:self.status.set_text(str(exc))
+   except (OSError,UnicodeError) as exc:self.status.set_text(str(exc))
   sw.connect('notify::active',toggle_native)
   self.link(effects,'Advanced appearance','Icons, cursor and wallpaper',['frameos-theme-studio'])
   self.link(effects,'Wallpaper','Desktop and lock screen background settings',['gnome-control-center','background'])

@@ -72,3 +72,12 @@
 .frame-control-tile:checked,.frame-action:checked,.frame-start-button:checked {background-color:rgba(153,177,242,0.28);}
 .frame-light .frame-control-tile:checked,.frame-light .frame-action:checked,.frame-light .frame-start-button:checked {background-color:rgba(93,125,210,0.20);color:#293e70;}
 .frame-contrast.frame-bubble,.frame-contrast.frame-start-menu,.frame-contrast.frame-control-panel,.frame-contrast.frame-notification-panel,.frame-contrast.frame-window-tools {border:2px solid white;box-shadow:none;}
+
+/* Final polish: keep the carrier invisible, including accessible contrast mode. */
+.frame-taskbar.frame-layout-frame,.frame-taskbar.frame-layout-dock {border:0;box-shadow:none;background-color:transparent;}
+.frame-app-list.frame-bubble {spacing:3px;padding:4px 6px;}
+.frame-app-item .frame-app-button {padding:5px 7px;}
+.frame-clock.frame-bubble {min-width:42px;}
+.frame-layout-classic .frame-bubble {border-color:transparent;box-shadow:none;}
+.frame-light.frame-bubble.frame-system-button:hover,.frame-light.frame-bubble.frame-clock:hover,.frame-light.frame-bubble.frame-connected-button:hover {border-color:rgba(95,124,184,0.55);}
+.frame-contrast .frame-app-button:focus,.frame-contrast .frame-start-button:focus,.frame-contrast.frame-clock:focus,.frame-contrast.frame-system-button:focus {border:2px solid white;}

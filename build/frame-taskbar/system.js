@@ -1,3 +1,4 @@
+import {panelGeometry} from './geometry.js';
 import St from 'gi://St';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -81,7 +82,7 @@ export class SystemControls {
   const present=Boolean(this._battery?.is_present)&&this._battery?.kind===this._upower?.DeviceKind.BATTERY;this._batteryIcon.visible=present;this._batteryLabel.visible=present;
   if(present){const pct=Math.round(this._battery.percentage);const charging=this._battery.state===this._upower.DeviceState.CHARGING;this._batteryIcon.icon_name='battery-level-'+Math.max(0,Math.min(100,Math.round(pct/10)*10))+(charging?'-charging':'')+'-symbolic';this._batteryLabel.text='Battery · '+pct+'%'+(charging?' · Charging':'');}
  }
- position(m){if(!m)return;this._monitor=m;const w=Math.min(360,m.width-24);this.panel.set_width(w);const h=this.panel.get_preferred_height(w)[1];const [x]=this.actor.get_transformed_position();this.panel.set_position(Math.max(m.x+8,Math.min(x+this.actor.width-w,m.x+m.width-w-8)),m.y+Math.max(8,m.height-h-78));}
+ position(m){if(!m)return;this._monitor=m;const w=Math.min(360,m.width-24);this.panel.set_width(w);const h=this.panel.get_preferred_height(w)[1];const g=panelGeometry(m,w,h);this.panel.set_position(g.x,g.y);}
  toggle(){if(isOpen(this.panel)){this.hide();return;}this._closeOthers();this._refresh();this._refreshProfiles();this.position(this._monitor);showPanel(this.panel,this.panel);}
  hide(){hidePanel(this.panel);}
  destroy(){resetMotion(this.panel);this._alive=false;if(this._sink)for(const id of this._sinkSignals??[])this._sink.disconnect(id);for(const [o,id] of this._signals)o.disconnect(id);this.panel.destroy();this.actor.destroy();}
