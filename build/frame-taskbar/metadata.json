@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
   "name": "Frame Taskbar",
-  "description": "FrameOS Part 53 — FrameUI Blue Orchis",
+  "description": "FrameOS Part 54 — FrameIcons Engine",
   "shell-version": [
     "50"
   ],
-  "version": 53
+  "version": 54
 }
