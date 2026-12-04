@@ -71,7 +71,7 @@ class Settings(Adw.Application):
   advanced=Adw.ExpanderRow(title='Advanced effects');effects.add(advanced)
   for label,key,lo,hi in [('Window opacity','window-opacity',80,100),('Window blur intensity','window-blur-radius',0,30),('Blur intensity','blur-radius',0,36),('Panel opacity','panel-opacity',45,100),('Taskbar opacity','taskbar-opacity',35,100),('Corner radius','corner-radius',0,36)]:
    r=Adw.ActionRow(title=label);scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,lo,hi,1);scale.set_size_request(155,-1);scale.set_draw_value(True);scale.set_value(self.frame.get_int(key));scale.connect('value-changed',lambda s,k=key:self.frame.set_int(k,int(s.get_value())));r.add_suffix(scale);advanced.add_row(r)
-  row=Adw.ActionRow(title='Native application styling',subtitle='Bubble toolbar and navigation styling. Reopen applications to apply.');sw=Gtk.Switch(valign=Gtk.Align.CENTER,active=enabled());row.add_suffix(sw);effects.add(row)
+  row=Adw.ActionRow(title='Native application styling',subtitle='Bubble panes, toolbars and navigation for supported GTK apps. Reopen applications to apply.');sw=Gtk.Switch(valign=Gtk.Align.CENTER,active=enabled());row.add_suffix(sw);effects.add(row)
   def toggle_native(widget,*_):
    try:configure(widget.get_active());self.status.set_text('Reopen applications to apply the change.')
    except (OSError,UnicodeError) as exc:self.status.set_text(str(exc))

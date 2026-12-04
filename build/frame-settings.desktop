@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=FrameOS Settings
+Name=Settings
 Comment=Personalize and manage your system
 Exec=/usr/local/bin/frameos-settings
 Icon=preferences-system
