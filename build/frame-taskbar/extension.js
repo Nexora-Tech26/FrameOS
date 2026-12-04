@@ -50,6 +50,7 @@ export default class FrameTaskbar extends Extension {
      this._launchpad=new St.Button({style_class:'frame-app-button frame-bubble',can_focus:true,accessible_name:'All applications',child:new St.Icon({icon_name:'view-app-grid-symbolic',icon_size:30})});
      this._launchpad.connect('clicked',()=>{this._hide();this._system?.hide();Main.overview.showApps();});
      this._right.add_child(this._launchpad);
+     for(const a of [this._startBubble,this._list,this._workspaces,this._clock,this._nativeSettings,this._connected.actor,this._launchpad])this._sizeBubble(a);
      this._watch(this._layoutSettings,'changed::layout',()=>{if(this._layoutChangeId)return;this._layoutChangeId=GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE,()=>{this._layoutChangeId=0;const previous=this._layout;try{this._closePanels();this._layout=this._layoutSettings.get_string('layout');this._applyLayout();console.log('FRAME_LAYOUT_APPLIED '+this._layout);}catch(err){console.error('FRAME_LAYOUT_ERROR '+err.stack);this._layout=previous;try{this._applyLayout();this._layoutSettings.set_string('layout',previous);}catch(recovery){console.error(recovery.stack);}}return GLib.SOURCE_REMOVE;});});
      Main.layoutManager.addChrome(this._bar,{affectsStruts:true,trackFullscreen:true});
      this._menu=new St.BoxLayout({vertical:true,style_class:'frame-start-menu',reactive:true,visible:false});
@@ -104,7 +105,7 @@ export default class FrameTaskbar extends Extension {
      import('./system.js').then(({SystemControls})=>{
        if(this._generation!==generation||!this._bar)return;
        this._system=new SystemControls(()=>{this._hide();this._notifications?.hide();},()=>this._notifications?.toggle());
-       this._right.insert_child_at_index(this._system.actor,0);this._system.actor.y_align=Clutter.ActorAlign.CENTER;this._system.actor.add_style_class_name('frame-bubble');this._glass.attach(this._system.actor,18);
+       this._right.insert_child_at_index(this._system.actor,0);this._sizeBubble(this._system.actor);this._system.actor.add_style_class_name('frame-bubble');this._glass.attach(this._system.actor,18);
        this._system.hide();this._system.actor.visible=this._layout!=='floating';this._glass.attach(this._system.panel,24);this._syncTheme();this._nativeSettings.hide();this._position();console.log('FRAME_CONTROL_READY');
      }).catch(e=>console.error('Frame Control Center unavailable: '+e.stack));
      // Keep the native top panel available during preview: its menu anchors remain functional.
@@ -142,6 +143,7 @@ export default class FrameTaskbar extends Extension {
    try{this._renderApps();this._position();}catch(e){console.error('Frame apps: '+e.stack);}
    this._bar.show();
  }
+ _sizeBubble(a){if(!a)return;a.set_height(48);a.y_align=Clutter.ActorAlign.CENTER;}
  _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;
    const dock=this._layout==='floating',floating=this._layout!=='classic';
    const inset=floating?12:0,h=54,w=dock?Math.min(m.width-28,Math.max(240,this._list.get_n_children()*48+150)):m.width;

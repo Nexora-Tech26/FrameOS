@@ -86,3 +86,17 @@
 .frame-taskbar.frame-layout-frame {padding:6px 12px 12px;}
 .frame-taskbar.frame-layout-dock {padding:6px 0 12px;}
 .frame-taskbar.frame-layout-classic {padding:6px 10px 0;}
+
+/* Part 51 — shared 48px bubble geometry; the actor height is set by the shell. */
+.frame-taskbar .frame-bubble {padding:3px 9px;}
+.frame-taskbar .frame-start-bubble {padding:2px 4px;}
+.frame-taskbar .frame-app-list.frame-bubble {padding:2px 6px;}
+.frame-taskbar .frame-clock.frame-bubble {padding:2px 14px;font-size:12px;}
+.frame-taskbar .frame-system-button.frame-bubble,.frame-taskbar .frame-connected-button.frame-bubble {padding:3px 12px;}
+.frame-control-body {spacing:10px;}
+.frame-control-scroll {padding:0 2px;}
+.frame-control-link {border-radius:14px;padding:10px 8px;background-color:rgba(255,255,255,0.07);}
+.frame-control-link-content {spacing:6px;}
+.frame-control-link:hover,.frame-control-link:focus {background-color:rgba(153,177,242,0.24);}
+.frame-light .frame-control-link {background-color:rgba(0,0,0,0.055);}
+.frame-contrast .frame-control-link {border:1px solid white;}

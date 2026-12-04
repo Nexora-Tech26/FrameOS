@@ -1,0 +1,2 @@
+# Part 51 — Balanced Taskbar and Control Center
+Set every visible taskbar bubble to 48 logical pixels and align to the center, including late-loading Control Center. Add scrollable Control Center with working GNOME settings links for Wi-Fi selection, Bluetooth pairing, network/VPN, display, power and sound. Existing radio toggles retained; unavailable radio backends fall back to their native settings. No in-panel network scanner, password prompt, Bluetooth pairing, or compositor changes. GUI verification pending.
