@@ -1,0 +1,2 @@
+# Part 55 — Personalization
+Settings > Appearance > FrameIcons provides separate shape, background and depth ComboRows, real installed icon-theme preview via Gtk.IconTheme, reset, and GSettings persistence. Missing variants are rejected; external themes are preserved until the user selects a variant. Taskbar queues app refresh on icon theme changes. No compositor or geometry modifications. No arbitrary icon-size control yet; system app sizes are unchanged. GUI runtime and previous ISO generation remain unverified. Tests check variant compatibility and detection.

@@ -5,6 +5,7 @@ gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,Gio,GLib
 from frameui import setup, split_content
 from native_style import enabled, configure
+from frameicons_panel import add_icons_page
 SECTIONS=[
  ('Network','network-wireless-symbolic',[('Wi-Fi','Manage wireless connections',['gnome-control-center','wifi']),('Network','Ethernet, VPN and proxy',['gnome-control-center','network'])]),
  ('Bluetooth','bluetooth-symbolic',[('Bluetooth devices','Pair and manage devices',['gnome-control-center','bluetooth'])]),
@@ -47,7 +48,7 @@ class Settings(Adw.Application):
  def filter(self,q):
   q=q.casefold().strip();visible=[]
   for row,name,keywords in self.rows:
-   match=q in (name+' '+keywords+(' glass blur dark light dock classic wallpaper animations lock' if name=='Appearance' else '')).casefold();row.set_visible(match)
+   match=q in (name+' '+keywords+(' glass blur dark light dock classic wallpaper animations lock icons frameicons squircle circle rounded background depth' if name=='Appearance' else '')).casefold();row.set_visible(match)
    if match:visible.append(row)
   if visible:self.list.select_row(visible[0])
   self.status.set_text('' if visible else 'No matching settings')
@@ -65,6 +66,7 @@ class Settings(Adw.Application):
   layout=Adw.ComboRow(title='Desktop layout',model=Gtk.StringList.new(['FrameOS','Dock','Classic']))
   layout.set_selected(keys.index(self.frame.get_string('layout')) if self.frame.get_string('layout') in keys else 0)
   layout.connect('notify::selected',lambda r,_:self.launch(['/usr/local/bin/frameos-desktop-activate',keys[r.get_selected()]]) if r.get_selected()<len(keys) else None);g.add(layout)
+  add_icons_page(page,self.interface)
   effects=Adw.PreferencesGroup(title='Glass & motion');page.add(effects)
   for label,s,key in [('Background blur',self.frame,'glass-blur'),('Animations',self.interface,'enable-animations')]:
    r=Adw.ActionRow(title=label);sw=Gtk.Switch(valign=Gtk.Align.CENTER);s.bind(key,sw,'active',Gio.SettingsBindFlags.DEFAULT);r.add_suffix(sw);effects.add(r)

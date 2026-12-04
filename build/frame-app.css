@@ -17,3 +17,6 @@ headerbar windowcontrols button.close:hover {background-color:#b44c58;color:whit
 .frame-welcome-row {padding:12px;border-bottom:1px solid alpha(currentColor,0.10);}
 .frame-window button.suggested-action {background-color:#1764e8;color:#fff;}
 .frame-window button.suggested-action:disabled {background-color:alpha(currentColor,0.10);color:alpha(currentColor,0.5);}
+
+.frame-icons-preview {padding:14px 8px;}
+.frame-icons-preview label {font-size:11px;}
