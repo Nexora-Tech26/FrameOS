@@ -11,11 +11,12 @@ from framesetup_core import live,inspect,preflight
 class FrameSetup(Adw.Application):
     def __init__(self):
         super().__init__(application_id='org.frameos.FrameSetup')
-        self.index=0;self.child=None;self.checked=False
+        self.index=0;self.child=None;self.checked=False;self.scanning=False
     def do_activate(self):
         if self.get_active_window():self.get_active_window().present();return
         setup('FrameSetup','org.frameos.FrameSetup')
         self.w=Adw.ApplicationWindow(application=self,title='FrameSetup',default_width=950,default_height=650)
+        self.w.connect('close-request',lambda *_: self.child is not None)
         split=Adw.OverlaySplitView();split.set_min_sidebar_width(180);split.set_max_sidebar_width(240)
         side=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=14);side.add_css_class('frame-settings-sidebar')
         for edge in ('top','bottom','start','end'):getattr(side,'set_margin_'+edge)(16)
@@ -57,7 +58,7 @@ class FrameSetup(Adw.Application):
     def sync(self):
         self.back.set_sensitive(self.index>0 and self.child is None)
         self.next.set_label('Open installer' if self.index==3 else 'Continue')
-        self.next.set_sensitive(self.child is None and (self.index!=1 or self.checked) and (self.index!=3 or self.consent.get_active()))
+        self.next.set_sensitive(self.child is None and (self.index!=1 or self.checked) and (self.index!=2 or not self.scanning) and (self.index!=3 or self.consent.get_active()))
     def navigate(self,i):
         if not 0<=i<=3:return
         self.index=i;self.stack.set_visible_child_name(str(i))
@@ -73,18 +74,21 @@ class FrameSetup(Adw.Application):
         except OSError as e:self.checked=False;self.check_label.set_text(str(e))
         self.sync()
     def scan(self):
-        self.scan_button.set_sensitive(False)
+        if self.scanning:return
+        self.scanning=True;self.scan_button.set_sensitive(False);self.sync()
         def work():
             try:
                 data=inspect();msg='\n\n'.join(f"{d['path']} · {d['model']}\n{d['bytes']/1e9:.1f} GB · {d['transport']}"+(' · read-only' if d['readonly'] else '')+(' · removable' if d['removable'] else '') for d in data) or 'No disk interfaces reported.'
             except Exception as e:msg=str(e)
             def done():
-                self.disk_label.set_text(msg);self.scan_button.set_sensitive(True);return False
+                self.disk_label.set_text(msg);self.scanning=False;self.scan_button.set_sensitive(True);self.sync();return False
             GLib.idle_add(done)
         threading.Thread(target=work,daemon=True).start()
     def advance(self,*_):
         if self.index<3:self.navigate(self.index+1);return
         if not self.checked or not self.consent.get_active() or self.child:return
+        self.check()
+        if not self.checked:self.status.set_text('Preflight failed. Return to System check.');return
         try:self.child=subprocess.Popen(['/usr/local/bin/frameos-install-legacy'])
         except OSError as e:self.status.set_text(str(e));return
         self.status.set_text('Calamares is open. Complete or cancel installation there.');self.sync()

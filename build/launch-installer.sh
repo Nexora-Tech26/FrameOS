@@ -1,5 +1,11 @@
 #!/bin/bash
 set -Eeuo pipefail
+[[ " $(cat /proc/cmdline) " == *" boot=casper "* ]] || exit 1
+[[ $EUID -ne 0 ]] || exit 1
+lockdir="${XDG_RUNTIME_DIR:-$HOME/.local/state}"
+mkdir -p "$lockdir"
+exec 9>"$lockdir/frameos-installer.lock"
+flock -n 9 || { zenity --error --text="An installer is already running." || true; exit 1; }
 log="$HOME/.local/state/frameos-installer.log"
 mkdir -p "$(dirname "$log")"
 export QT_LOGGING_RULES="qt.qpa.*=true"

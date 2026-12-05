@@ -293,6 +293,7 @@ PYLAYOUT
   bash production/modules/85-application-platform.sh "$root"
   bash production/modules/90-production-security.sh "$root"
   bash production/modules/95-framesetup.sh "$root"
+  bash production/modules/96-installation-engine.sh "$root"
   inroot update-initramfs -u -k all
   kernel=$(sudo find "$root/boot" -maxdepth 1 -name 'vmlinuz-*' | sort -V | tail -1)
   version=${kernel##*/vmlinuz-}
@@ -315,11 +316,11 @@ PYLAYOUT
 fi
 mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
 for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
-printf 'FrameOS Production V2 Part 21 AMD64\n' > "$iso/.disk/info"
+printf 'FrameOS Production V2 Part 22 AMD64\n' > "$iso/.disk/info"
 cp production/config/frameboot-live.cfg "$iso/boot/grub/grub.cfg"
 grub-script-check "$iso/boot/grub/grub.cfg"
 (cd "$iso" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
-out="$dist/FrameOS-Production-V2-Part21-amd64.iso"
+out="$dist/FrameOS-Production-V2-Part22-amd64.iso"
 grub-mkrescue -o "$out" "$iso" -- -volid FRAMEOS_1_0
 xorriso -indev "$out" -report_el_torito plain > "$dist/boot-report.txt" 2>&1
 grep -Eq 'El Torito boot img.*UEFI' "$dist/boot-report.txt"

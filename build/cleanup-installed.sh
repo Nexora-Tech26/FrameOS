@@ -20,6 +20,10 @@ done
 # Retain casper configuration and package hooks: boot without boot=casper is normal installed boot.
 install -d -m 0755 /var/lib/frameos/hardware
 if [[ -f /etc/systemd/system/frameos-hardware-firstboot.service ]]; then
-  install -m 0644 /dev/null /var/lib/frameos/hardware/installed
+  if [[ -x /usr/local/lib/frameos/install-verify ]]; then
+    install -m 0600 /dev/null /var/lib/frameos/hardware/install-prepared
+  else
+    install -m 0644 /dev/null /var/lib/frameos/hardware/installed
+  fi
 fi
 echo "Target cleanup completed."
