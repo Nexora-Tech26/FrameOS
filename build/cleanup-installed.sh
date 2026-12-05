@@ -18,4 +18,8 @@ for f in /usr/share/applications/*calamares*.desktop; do
   sed -i '/^Hidden=/d; /^NoDisplay=/d; /^\[Desktop Entry\]/a NoDisplay=true' "$f"
 done
 # Retain casper configuration and package hooks: boot without boot=casper is normal installed boot.
+install -d -m 0755 /var/lib/frameos/hardware
+if [[ -f /etc/systemd/system/frameos-hardware-firstboot.service ]]; then
+  install -m 0644 /dev/null /var/lib/frameos/hardware/installed
+fi
 echo "Target cleanup completed."
