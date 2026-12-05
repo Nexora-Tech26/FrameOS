@@ -71,6 +71,7 @@ class Apps(Adw.Application):
   except OSError as e:self.status.set_text(str(e))
  def select(self,file):
   p=file.get_path()
+  self.path=None;self.selected.set_subtitle('No valid package selected')
   if not p or not pathlib.Path(p).is_file() or pathlib.Path(p).suffix.lower() not in ('.deb','.appimage','.flatpak','.flatpakref'):
    self.status.set_text('Select a supported local package.');return
   self.path=p;self.selected.set_subtitle(p);self.stack.set_visible_child_name('Install')
@@ -130,8 +131,8 @@ class Apps(Adw.Application):
    return 0,records
   self.busy=True
   def task():
-   try:_,records=scan()
-   except Exception:records=[]
+   try:_,records=scan();error=''
+   except Exception as exc:records=[];error=str(exc)
    def done():
     self.busy=False
     for name,ident,scope in records:
@@ -139,7 +140,7 @@ class Apps(Adw.Application):
      if scope in ('user','appimage'):
       b=Gtk.Button(label='Remove',valign=Gtk.Align.CENTER);b.connect('clicked',lambda _,i=ident,s=scope:self.remove_app(i,s));row.add_suffix(b)
      self.installed.add(row);self.rows.append(row)
-    self.status.set_text(str(len(records))+' Flatpak, Snap and integrated AppImage entries. System DEB packages are managed in GNOME Software.');return False
+    self.status.set_text(error or str(len(records))+' Flatpak, Snap and integrated AppImage entries. System DEB packages are managed in GNOME Software.');return False
    GLib.idle_add(done)
   threading.Thread(target=task,daemon=True).start()
  def remove_app(self,ident,scope):

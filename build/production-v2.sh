@@ -41,6 +41,7 @@ if [[ ! -s "$cache/filesystem.squashfs" || ! -s "$cache/initrd" || ! -s "$cache/
     return 100
   }
   apt_retry install -y --no-install-recommends plymouth plymouth-themes
+  apt_retry install -y --no-install-recommends flatpak gnome-software gnome-software-plugin-flatpak
   apt_retry install -y --no-install-recommends pipewire pipewire-pulse wireplumber libspa-0.2-bluetooth xdg-desktop-portal-gnome pulseaudio-utils
   # Installed target carries both BIOS and EFI bootloader binaries, without writing host disks.
   apt_retry install -y --no-install-recommends grub-pc-bin grub-efi-amd64-bin efibootmgr grub2-common cryptsetup-initramfs os-prober dosfstools e2fsprogs parted btrfs-progs
@@ -288,6 +289,7 @@ PYLAYOUT
   bash production/modules/78-smart-firstboot.sh "$root"
   bash production/modules/79-frameboot.sh "$root"
   bash production/modules/80-media-engine.sh "$root"
+  bash production/modules/85-application-platform.sh "$root"
   inroot update-initramfs -u -k all
   kernel=$(sudo find "$root/boot" -maxdepth 1 -name 'vmlinuz-*' | sort -V | tail -1)
   version=${kernel##*/vmlinuz-}
@@ -310,11 +312,11 @@ PYLAYOUT
 fi
 mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
 for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
-printf 'FrameOS Production V2 Part 18 AMD64\n' > "$iso/.disk/info"
+printf 'FrameOS Production V2 Part 19 AMD64\n' > "$iso/.disk/info"
 cp production/config/frameboot-live.cfg "$iso/boot/grub/grub.cfg"
 grub-script-check "$iso/boot/grub/grub.cfg"
 (cd "$iso" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
-out="$dist/FrameOS-Production-V2-Part18-amd64.iso"
+out="$dist/FrameOS-Production-V2-Part19-amd64.iso"
 grub-mkrescue -o "$out" "$iso" -- -volid FRAMEOS_1_0
 xorriso -indev "$out" -report_el_torito plain > "$dist/boot-report.txt" 2>&1
 grep -Eq 'El Torito boot img.*UEFI' "$dist/boot-report.txt"

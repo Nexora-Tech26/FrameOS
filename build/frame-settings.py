@@ -8,6 +8,7 @@ from native_style import enabled, configure
 from toolkit_core import report as toolkit_report
 from display_panel import add_display_page
 from media_panel import add_media_page
+from application_panel import add_application_page
 from adaptive_panel import add_adaptive_page
 from input_panel import add_input_page
 from memory_panel import add_memory_page
@@ -24,7 +25,7 @@ SECTIONS=[
  ('Appearance','preferences-desktop-wallpaper-symbolic',[]),
  ('Performance','preferences-system-symbolic',[('Power','Battery and power profiles',['gnome-control-center','power']),('Workspace profiles','Work, Focus and Play',['frameos-workspace'])]),
  ('Privacy','security-high-symbolic',[('Privacy settings','Permissions and security',['gnome-control-center','privacy'])]),
- ('Applications','application-x-executable-symbolic',[('Installed applications','Manage native Linux apps',['gnome-software']),('Windows applications','Wine environments and shortcuts',['frameos-app-manager']),('Compatibility','Troubleshoot app launches',['frameos-compat-center'])]),
+ ('Applications','application-x-executable-symbolic',[('Software Store','Browse and install native apps',['gnome-software']),('Linux applications','Local packages, AppImage and Flatpak permissions',['frameos-linux-apps']),('Windows applications','Wine environments and shortcuts',['frameos-app-manager']),('Compatibility','Troubleshoot app launches',['frameos-compat-center'])]),
  ('Updates','software-update-available-symbolic',[('System updates','APT, Flatpak and drivers',['frameos-update-center'])]),
  ('Recovery','system-help-symbolic',[('Recovery and diagnostics','Repair packages and restore configuration',['frameos-recovery-center']),('Disks','Manage storage and SMART health',['gnome-disks']),('Disk images','Mount supported ISO and DMG images',['frameos-image-manager'])]),
  ('About','help-about-symbolic',[('System information','Hardware and operating system',['gnome-control-center','system'] )])]
@@ -63,6 +64,7 @@ class Settings(Adw.Application):
     add_storage_page(page)
     add_power_page(page)
    if name=='Input':add_input_page(page,w)
+   if name=='Applications':add_application_page(page,w)
    if name=='About':
     add_driver_page(page)
     add_hardware_page(page)
