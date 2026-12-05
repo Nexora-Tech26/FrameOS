@@ -50,6 +50,12 @@ if [[ ! -s "$cache/filesystem.squashfs" || ! -s "$cache/initrd" || ! -s "$cache/
   apt_retry install -y --no-install-recommends vulkan-tools mesa-vulkan-drivers mesa-vulkan-drivers:i386 libvulkan1 libvulkan1:i386
   apt_retry install -y --no-install-recommends mangohud
   apt_retry install -y --no-install-recommends libfuse2t64 desktop-file-utils
+  # Single ZRAM manager, optional if unavailable on the target release.
+  if inroot apt-cache policy systemd-zram-generator | grep -Eq 'Candidate: [^ (]'; then
+    if inroot apt-get -s install --no-install-recommends systemd-zram-generator >/dev/null; then
+      apt_retry install -y --no-install-recommends systemd-zram-generator
+    fi
+  fi
   # Fonts are optional only if the release repository has no usable candidate.
   for pkg in fonts-inter fonts-jetbrains-mono; do
     if inroot apt-cache policy "$pkg" | grep -Eq "Candidate: [^ (]"; then
@@ -254,6 +260,7 @@ PYLAYOUT
   bash production/modules/40-display-engine.sh "$root"
   bash production/modules/50-adaptive-ui.sh "$root"
   bash production/modules/55-input-intelligence.sh "$root"
+  bash production/modules/60-memory-engine.sh "$root"
   inroot update-initramfs -u -k all
   kernel=$(sudo find "$root/boot" -maxdepth 1 -name 'vmlinuz-*' | sort -V | tail -1)
   version=${kernel##*/vmlinuz-}
@@ -276,7 +283,7 @@ PYLAYOUT
 fi
 mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
 for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
-printf 'FrameOS Production V2 Part 10 AMD64\n' > "$iso/.disk/info"
+printf 'FrameOS Production V2 Part 11 AMD64\n' > "$iso/.disk/info"
 cat > "$iso/boot/grub/grub.cfg" <<'EOF'
 set default=0
 set timeout=5
@@ -294,7 +301,7 @@ menuentry "FrameOS recovery (text console)" {
 }
 EOF
 (cd "$iso" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
-out="$dist/FrameOS-Production-V2-Part10-amd64.iso"
+out="$dist/FrameOS-Production-V2-Part11-amd64.iso"
 grub-mkrescue -o "$out" "$iso" -- -volid FRAMEOS_1_0
 xorriso -indev "$out" -report_el_torito plain > "$dist/boot-report.txt" 2>&1
 grep -Eq 'El Torito boot img.*UEFI' "$dist/boot-report.txt"

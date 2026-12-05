@@ -10,6 +10,7 @@ from toolkit_core import report as toolkit_report
 from display_panel import add_display_page
 from adaptive_panel import add_adaptive_page
 from input_panel import add_input_page
+from memory_panel import add_memory_page
 import threading
 SECTIONS=[
  ('Network','network-wireless-symbolic',[('Wi-Fi','Manage wireless connections',['gnome-control-center','wifi']),('Network','Ethernet, VPN and proxy',['gnome-control-center','network'])]),
@@ -50,7 +51,9 @@ class Settings(Adw.Application):
    for label,desc,cmd in items:self.link(group,label,desc,cmd)
    if name=='Appearance':self.appearance(page,group)
    if name=='Display & sound':add_display_page(page,self.interface)
-   if name=='Performance':add_adaptive_page(page,self.frame)
+   if name=='Performance':
+    add_adaptive_page(page,self.frame)
+    add_memory_page(page)
    if name=='Input':add_input_page(page,w)
    self.stack.add_named(page,name)
   self.status=Gtk.Label(wrap=True,visible=False);content.append(self.status)
