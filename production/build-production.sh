@@ -30,6 +30,7 @@ python3 production/tests/test_frameboot.py
 python3 production/tests/test_media.py
 python3 production/tests/test_app_platform.py
 python3 production/tests/test_security.py
+python3 production/tests/test_framesetup.py
 node --experimental-default-type=module production/tests/test_display.mjs
 if [[ "$mode" == validate ]]; then exit 0; fi
 if [[ "$mode" == plan ]]; then
@@ -48,4 +49,4 @@ bash build/production-v2.sh
 (cd dist && sha256sum -c SHA256SUMS)
 grep -Eq 'El Torito boot img.*BIOS' dist/boot-report.txt
 grep -Eq 'El Torito boot img.*UEFI' dist/boot-report.txt
-printf 'source=%s\npart=20\nboot_catalog=validated\nruntime=NOT TESTED\n' "$FRAMEOS_SOURCE_HASH" > dist/production-report.txt
+printf 'source=%s\npart=21\nboot_catalog=validated\nruntime=NOT TESTED\n' "$FRAMEOS_SOURCE_HASH" > dist/production-report.txt

@@ -32,7 +32,7 @@ jobs:
         with:
           path: .build-cache/native-desktop
           key: frameos-native-desktop-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh','build/part3-ui.sh','build/part5-integration.sh','build/install-extensions.py') }}
-      - name: Build Production V2 Part 20
+      - name: Build Production V2 Part 21
         run: |
           for f in build/part56.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
           python3 -m py_compile build/mount-image.py build/universal-open.py build/modes.py build/install-extensions.py build/select-packs.py build/install-packs.py build/workspace.py build/adaptive.py build/guard-unpack.py build/check-target.py
@@ -92,7 +92,7 @@ jobs:
           grep -Eq 'El Torito boot img.*BIOS' dist/boot-report.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: FrameOS-Production-V2-Part20
+          name: FrameOS-Production-V2-Part21
           path: dist/
           compression-level: 0
           if-no-files-found: error
