@@ -12,6 +12,14 @@ class InstallEngine(unittest.TestCase):
    checks=validate(p,True)
    for name,ok in checks.items():
     with self.subTest(check=name):self.assertTrue(ok,name)
+   loader=p/'boot/efi/EFI/BOOT/BOOTX64.EFI'
+   lower=loader.with_name('bootx64.efi')
+   loader.rename(lower)
+   self.assertTrue(validate(p,True)['EFI loader present'])
+   lower.write_bytes(b'')
+   self.assertFalse(validate(p,True)['EFI loader present'])
+   lower.unlink()
+   self.assertFalse(validate(p,True)['EFI loader present'])
    (p/'boot/initrd.img-test').unlink()
    self.assertFalse(validate(p,True)['Kernel and initramfs pair'])
  def test_parsing(self):

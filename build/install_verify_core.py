@@ -25,5 +25,5 @@ def validate(root,efi):
     }
     if efi:
         checks['EFI mount configured']='/boot/efi' in mounts
-        checks['EFI loader present']=any(p.is_file() for p in (root/'boot/efi/EFI').glob('*/*.efi'))
+        checks['EFI loader present']=any(p.is_file() and p.suffix.casefold()=='.efi' and p.stat().st_size>0 for p in (root/'boot/efi/EFI').glob('*/*'))
     return checks
