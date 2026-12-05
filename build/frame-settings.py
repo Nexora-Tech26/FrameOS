@@ -9,11 +9,13 @@ from frameicons_panel import add_icons_page
 from toolkit_core import report as toolkit_report
 from display_panel import add_display_page
 from adaptive_panel import add_adaptive_page
+from input_panel import add_input_page
 import threading
 SECTIONS=[
  ('Network','network-wireless-symbolic',[('Wi-Fi','Manage wireless connections',['gnome-control-center','wifi']),('Network','Ethernet, VPN and proxy',['gnome-control-center','network'])]),
  ('Bluetooth','bluetooth-symbolic',[('Bluetooth devices','Pair and manage devices',['gnome-control-center','bluetooth'])]),
  ('Display & sound','video-display-symbolic',[('Displays','Resolution, scale and orientation',['gnome-control-center','display']),('Sound','Output, input and volume',['gnome-control-center','sound'])]),
+ ('Input','input-keyboard-symbolic',[('Mouse & touchpad','Open native device settings',['gnome-control-center','mouse']),('Keyboard shortcuts','Layout and shortcuts',['gnome-control-center','keyboard'])]),
  ('Appearance','preferences-desktop-wallpaper-symbolic',[]),
  ('Performance','preferences-system-symbolic',[('Power','Battery and power profiles',['gnome-control-center','power']),('Workspace profiles','Work, Focus and Play',['frameos-workspace'])]),
  ('Privacy','security-high-symbolic',[('Privacy settings','Permissions and security',['gnome-control-center','privacy'])]),
@@ -49,6 +51,7 @@ class Settings(Adw.Application):
    if name=='Appearance':self.appearance(page,group)
    if name=='Display & sound':add_display_page(page,self.interface)
    if name=='Performance':add_adaptive_page(page,self.frame)
+   if name=='Input':add_input_page(page,w)
    self.stack.add_named(page,name)
   self.status=Gtk.Label(wrap=True,visible=False);content.append(self.status)
   self.status.connect('notify::label',lambda label,_:label.set_visible(bool(label.get_text())))
@@ -62,7 +65,7 @@ class Settings(Adw.Application):
  def filter(self,q):
   q=q.casefold().strip();visible=[]
   for row,name,keywords in self.rows:
-   match=q in (name+' '+keywords+(' glass blur dark light oled dock classic wallpaper animations lock icons frameicons squircle circle rounded background depth' if name=='Appearance' else ' scale scaling hidpi fractional text font refresh monitor wayland' if name=='Display & sound' else '')).casefold();row.set_visible(match)
+   match=q in (name+' '+keywords+(' glass blur dark light oled dock classic wallpaper animations lock icons frameicons squircle circle rounded background depth' if name=='Appearance' else ' scale scaling hidpi fractional text font refresh monitor wayland' if name=='Display & sound' else ' touchpad mouse keyboard touchscreen gestures libinput' if name=='Input' else '')).casefold();row.set_visible(match)
    if match:visible.append(row)
   if visible and self.list.get_selected_row() not in visible:self.list.select_row(visible[0])
   self.status.set_text('' if visible else 'No matching settings')
