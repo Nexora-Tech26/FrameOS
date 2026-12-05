@@ -60,5 +60,6 @@ if __name__=='__main__':
   mount(p)
  except Exception as e:
   message=getattr(e,'output',None) or str(e)
-  subprocess.run(['zenity','--error','--title=FrameOS Disk Image','--text='+message,'--width=500'])
+  from frame_dialog import dialog
+  dialog('error','FrameOS Disk Image',str(message))
   sys.exit(1)

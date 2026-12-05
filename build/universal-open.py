@@ -2,8 +2,7 @@
 import os,sys,pathlib,subprocess,shutil
 from compat_core import environment,diagnose,tail
 
-def dialog(kind,title,message):
- return subprocess.run(['zenity','--'+kind,'--title='+title,'--text='+message,'--width=480']).returncode==0
+from frame_dialog import dialog
 
 def route(path):
  ext=pathlib.Path(path).suffix.lower()

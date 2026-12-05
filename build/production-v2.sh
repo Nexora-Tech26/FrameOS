@@ -121,6 +121,7 @@ EOF
   sudo install -m 0644 build/frame-desktop.gschema.xml "$root/usr/share/glib-2.0/schemas/org.frameos.desktop.gschema.xml"
   inroot glib-compile-schemas /usr/share/glib-2.0/schemas
   sudo install -m 0644 build/frameui.py "$root/usr/local/bin/frameui.py"
+  sudo install -m 0644 build/frame_dialog.py "$root/usr/local/bin/frame_dialog.py"
   bash build/install-frameui-theme.sh "$root"
   sudo install -D -m 0644 build/frame-app.css "$root/usr/share/frameos/frame-app.css"
   sudo install -D -m 0644 build/frame-gtk.css "$root/usr/share/frameos/frame-gtk.css"
@@ -255,7 +256,7 @@ PYLAYOUT
 fi
 mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
 for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
-printf 'FrameOS Production V2 Part 04 AMD64\n' > "$iso/.disk/info"
+printf 'FrameOS Production V2 Part 05 AMD64\n' > "$iso/.disk/info"
 cat > "$iso/boot/grub/grub.cfg" <<'EOF'
 set default=0
 set timeout=5
@@ -273,7 +274,7 @@ menuentry "FrameOS recovery (text console)" {
 }
 EOF
 (cd "$iso" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
-out="$dist/FrameOS-Production-V2-Part04-amd64.iso"
+out="$dist/FrameOS-Production-V2-Part05-amd64.iso"
 grub-mkrescue -o "$out" "$iso" -- -volid FRAMEOS_1_0
 xorriso -indev "$out" -report_el_torito plain > "$dist/boot-report.txt" 2>&1
 grep -Eq 'El Torito boot img.*UEFI' "$dist/boot-report.txt"
