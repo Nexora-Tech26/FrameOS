@@ -6,6 +6,8 @@ from gi.repository import Gtk,Adw,Gio,GLib,GObject
 from frameui import setup, split_content
 from native_style import enabled, configure
 from frameicons_panel import add_icons_page
+from toolkit_core import report as toolkit_report
+import threading
 SECTIONS=[
  ('Network','network-wireless-symbolic',[('Wi-Fi','Manage wireless connections',['gnome-control-center','wifi']),('Network','Ethernet, VPN and proxy',['gnome-control-center','network'])]),
  ('Bluetooth','bluetooth-symbolic',[('Bluetooth devices','Pair and manage devices',['gnome-control-center','bluetooth'])]),
@@ -91,6 +93,18 @@ class Settings(Adw.Application):
    try:configure(widget.get_active());self.status.set_text('Reopen applications to apply the change.')
    except (OSError,UnicodeError) as exc:self.status.set_text(str(exc))
   sw.connect('notify::active',toggle_native)
+  toolkit=Adw.PreferencesGroup(title='Application integration',description='GTK3 follows FrameUI when a matching theme is installed. Other toolkits retain their native settings.');page.add(toolkit)
+  info=Adw.ActionRow(title='Toolkit diagnostics',subtitle='Check installed Qt, GTK, Flatpak and portal integration.');button=Gtk.Button(label='Check',valign=Gtk.Align.CENTER);info.add_suffix(button);toolkit.add(info)
+  def check(*_):
+   button.set_sensitive(False)
+   def work():
+    result=toolkit_report()
+    def done():
+     button.set_sensitive(True)
+     dialog=Adw.MessageDialog(transient_for=self.get_active_window(),heading='Toolkit diagnostics',body=result);dialog.add_response('close','Close');dialog.present();return False
+    GLib.idle_add(done)
+   threading.Thread(target=work,daemon=True).start()
+  button.connect('clicked',check)
   self.link(effects,'Advanced appearance','Icons, cursor and wallpaper',['frameos-theme-studio'])
   self.link(effects,'Wallpaper','Desktop and lock screen background settings',['gnome-control-center','background'])
 Settings().run(None)

@@ -17,7 +17,7 @@ class Studio(Adw.Application):
   scroll=Gtk.ScrolledWindow(vexpand=True);page=Adw.PreferencesPage();scroll.set_child(page);root.append(shell('Theme Studio',scroll))
   self.status=Gtk.Label(wrap=True);root.append(self.status)
   g=Adw.PreferencesGroup(title='Appearance',description='Choose the visual character of FrameOS.');page.add(g)
-  for label,mode in [('Light','default'),('Dark','prefer-dark'),('High contrast','contrast')]:
+  for label,mode in [('Light','default'),('Dark','prefer-dark'),('OLED','oled'),('High contrast','contrast')]:
    row=Adw.ActionRow(title=label);b=Gtk.Button(label='Apply',valign=Gtk.Align.CENTER);b.connect('clicked',self.mode,mode);row.add_suffix(b);g.add(row)
   g=Adw.PreferencesGroup(title='Advanced themes',description='Choose from themes actually installed on this computer. GTK4/libadwaita applications may ignore legacy GTK themes.');page.add(g)
   home=pathlib.Path.home()
@@ -51,7 +51,9 @@ class Studio(Adw.Application):
   dialog.connect('response',selected);dialog.show()
  def mode(self,b,mode):
   self.a.set_boolean('high-contrast',mode=='contrast')
-  if mode!='contrast':self.s.set_string('color-scheme',mode)
+  if mode!='contrast':
+   self.frame.set_boolean('oled-palette',mode=='oled')
+   self.s.set_string('color-scheme','prefer-dark' if mode=='oled' else mode)
   self.status.set_text('Appearance applied')
  def layout(self,b,key):
   b.set_sensitive(False)
