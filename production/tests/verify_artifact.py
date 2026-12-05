@@ -3,8 +3,8 @@ import pathlib,subprocess,sys,json
 def run(*args):
     return subprocess.check_output(args,stderr=subprocess.STDOUT,text=True)
 def main():
-    dist=pathlib.Path(sys.argv[1]);isos=list(dist.glob('FrameOS-Production-V2-Part23-amd64.iso'))
-    if len(isos)!=1:raise SystemExit('Expected exactly one Part23 image')
+    dist=pathlib.Path(sys.argv[1]);isos=list(dist.glob('FrameOS-Production-V2-Part24-amd64.iso'))
+    if len(isos)!=1:raise SystemExit('Expected exactly one Part24 image')
     iso=isos[0]
     listing=run('xorriso','-indev',str(iso),'-find','/','-type','f','-exec','lsdl','--')
     required=['/casper/vmlinuz','/casper/initrd','/casper/filesystem.squashfs','/casper/filesystem.manifest','/casper/filesystem.size','/boot/grub/grub.cfg','/.disk/info']

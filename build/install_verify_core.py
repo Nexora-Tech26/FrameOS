@@ -19,7 +19,7 @@ def validate(root,efi):
         'OS files':(root/'etc/os-release').is_file(),
         'Root filesystem configured':'/' in mounts,
         'User account configured':bool(local_users(read('etc/passwd'))),
-        'Kernel and initramfs pair':any((root/'boot'/('initrd.img-'+p.name[8:])).is_file() for p in (root/'boot').glob('vmlinuz-*')),
+        'Kernel and initramfs pair':any((root/'boot'/('initrd.img-'+p.name.removeprefix('vmlinuz-'))).is_file() for p in (root/'boot').glob('vmlinuz-*')),
         'GRUB configuration':bool(read('boot/grub/grub.cfg').strip()),
         'Live welcome removed':not (root/'etc/xdg/autostart/frameos-welcome.desktop').exists()
     }

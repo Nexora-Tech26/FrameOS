@@ -51,4 +51,4 @@ bash build/production-v2.sh
 (cd dist && sha256sum -c SHA256SUMS)
 grep -Eq 'El Torito boot img.*BIOS' dist/boot-report.txt
 grep -Eq 'El Torito boot img.*UEFI' dist/boot-report.txt
-printf 'source=%s\npart=23\nboot_catalog=validated\nruntime=NOT TESTED\n' "$FRAMEOS_SOURCE_HASH" > dist/production-report.txt
+printf 'source=%s\npart=24\nboot_catalog=validated\nruntime=NOT TESTED\n' "$FRAMEOS_SOURCE_HASH" > dist/production-report.txt

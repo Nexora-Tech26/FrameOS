@@ -9,7 +9,9 @@ class InstallEngine(unittest.TestCase):
    self.assertFalse(all(validate(p,False).values()))
    for name,content in {'etc/os-release':'NAME=FrameOS','etc/fstab':'UUID=x / ext4 defaults 0 1\nUUID=y /boot/efi vfat defaults 0 2','etc/passwd':'test:x:1000:1000::/home/test:/bin/bash','boot/vmlinuz-test':'kernel','boot/initrd.img-test':'initrd','boot/grub/grub.cfg':'menuentry test {}','boot/efi/EFI/BOOT/BOOTX64.EFI':'loader'}.items():
     f=p/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(content)
-   self.assertTrue(all(validate(p,True).values()))
+   checks=validate(p,True)
+   for name,ok in checks.items():
+    with self.subTest(check=name):self.assertTrue(ok,name)
    (p/'boot/initrd.img-test').unlink()
    self.assertFalse(validate(p,True)['Kernel and initramfs pair'])
  def test_parsing(self):
