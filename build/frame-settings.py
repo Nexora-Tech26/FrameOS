@@ -9,6 +9,7 @@ from toolkit_core import report as toolkit_report
 from display_panel import add_display_page
 from media_panel import add_media_page
 from application_panel import add_application_page
+from security_panel import add_security_page
 from adaptive_panel import add_adaptive_page
 from input_panel import add_input_page
 from memory_panel import add_memory_page
@@ -65,6 +66,7 @@ class Settings(Adw.Application):
     add_power_page(page)
    if name=='Input':add_input_page(page,w)
    if name=='Applications':add_application_page(page,w)
+   if name=='Privacy':add_security_page(page)
    if name=='About':
     add_driver_page(page)
     add_hardware_page(page)
