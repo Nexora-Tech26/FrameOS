@@ -13,6 +13,7 @@ from input_panel import add_input_page
 from memory_panel import add_memory_page
 from storage_panel import add_storage_page
 from power_panel import add_power_page
+from driver_panel import add_driver_page
 import threading
 SECTIONS=[
  ('Network','network-wireless-symbolic',[('Wi-Fi','Manage wireless connections',['gnome-control-center','wifi']),('Network','Ethernet, VPN and proxy',['gnome-control-center','network'])]),
@@ -59,6 +60,7 @@ class Settings(Adw.Application):
     add_storage_page(page)
     add_power_page(page)
    if name=='Input':add_input_page(page,w)
+   if name=='About':add_driver_page(page)
    self.stack.add_named(page,name)
   self.status=Gtk.Label(wrap=True,visible=False);content.append(self.status)
   self.status.connect('notify::label',lambda label,_:label.set_visible(bool(label.get_text())))
