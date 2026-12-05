@@ -1,3 +1,4 @@
+import {PALETTES} from './design-tokens.js';
 import Shell from 'gi://Shell';import GLib from 'gi://GLib';
 export class Glass{
  constructor(settings){this.settings=settings;this.items=[];this.pending=0;this.ids=['glass-blur','taskbar-opacity','panel-opacity','corner-radius','blur-radius','layout'].map(k=>settings.connect('changed::'+k,()=>this.queue()));}
@@ -9,7 +10,8 @@ export class Glass{
  const surface=!(root&&!classic)&&!(bubble&&classic);
  const alpha=this.settings.get_int(root||bubble?'taskbar-opacity':'panel-opacity')/100;
  const corner=root&&classic?0:bubble?Math.min(18,this.settings.get_int('corner-radius')):this.settings.get_int('corner-radius');
- const rgb=light?'240,241,245':'28,29,34';
+ const mode=light?'light':actor.has_style_class_name('frame-oled')?'oled':'dark';
+ const rgb=PALETTES[mode].surface.slice(1).match(/../g).map(x=>parseInt(x,16)).join(',');
  const radius=this.settings.get_int('blur-radius');
  // Shell.BlurEffect paints the rectangular actor allocation on some GPUs.\n // Keep blur off rounded surfaces rather than expose square translucent corners.\n const blur=surface&&actor.visible&&radius>0&&corner===0&&!contrast&&this.settings.get_boolean('glass-blur')&&Shell.BlurEffect&&Shell.BlurMode?.BACKGROUND!==undefined;
  const style=!surface?'background-color:transparent;border-color:transparent;box-shadow:none;':contrast?'':`background-color:rgba(${rgb},${alpha});border-radius:${corner}px;`;

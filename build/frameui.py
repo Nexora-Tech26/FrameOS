@@ -6,16 +6,21 @@ from pathlib import Path
 _provider=None
 _palette_provider=None
 _style_manager=None
+_frame_settings=None
+import json
+from frame_palette import gtk_colors
 
 def apply_palette(*_):
  if _palette_provider is None or _style_manager is None:return
  if _style_manager.get_high_contrast():
   _palette_provider.load_from_data(b'');return
  dark=_style_manager.get_dark()
- colors={'window_bg_color':'#1c1d22' if dark else '#f0f1f5','window_fg_color':'#f5f5f7' if dark else '#17171b','view_bg_color':'#1c1d22' if dark else '#ffffff','view_fg_color':'#f5f5f7' if dark else '#17171b','card_bg_color':'#303139' if dark else '#ffffff','card_fg_color':'#f5f5f7' if dark else '#17171b','accent_bg_color':'#629bff' if dark else '#1764e8','accent_fg_color':'#101722' if dark else '#ffffff','accent_color':'#9bbdff' if dark else '#1764e8','sidebar_bg_color':'#25272e' if dark else '#e8ebf2','sidebar_fg_color':'#f1f2f6' if dark else '#17191f'}
- _palette_provider.load_from_data(('\\n'.join('@define-color '+k+' '+v+';' for k,v in colors.items())).replace('\\n','\n').encode())
+ mode='oled' if dark and _frame_settings is not None and _frame_settings.get_boolean('oled-palette') else 'dark' if dark else 'light'
+ colors=gtk_colors(mode)
+ _palette_provider.load_from_data(('\n'.join('@define-color '+k+' '+v+';' for k,v in colors.items())).encode())
+
 def setup(name,app_id):
- global _provider,_palette_provider,_style_manager
+ global _provider,_palette_provider,_style_manager,_frame_settings
  GLib.set_application_name(name)
  GLib.set_prgname(app_id)
  display=Gdk.Display.get_default()
@@ -33,6 +38,8 @@ def setup(name,app_id):
    Gtk.StyleContext.add_provider_for_display(display,_palette_provider,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION+1)
    _style_manager.connect('notify::dark',apply_palette)
    _style_manager.connect('notify::high-contrast',apply_palette)
+   _frame_settings=Gio.Settings.new('org.frameos.desktop')
+   _frame_settings.connect('changed::oled-palette',apply_palette)
    apply_palette()
   except Exception as exc:print('FrameUI palette fallback:',exc)
 def bubble(child,kind="frame-content"):

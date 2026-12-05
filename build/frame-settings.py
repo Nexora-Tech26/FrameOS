@@ -58,10 +58,15 @@ class Settings(Adw.Application):
  def link(self,g,label,desc,cmd):
   r=Adw.ActionRow(title=label,subtitle=desc);r.set_activatable(True);r.add_suffix(Gtk.Image.new_from_icon_name('go-next-symbolic'));r.connect('activated',lambda *_:self.launch(cmd));g.add(r)
  def appearance(self,page,g):
-  modes=['default','prefer-dark']
-  color=Adw.ComboRow(title='Color scheme',model=Gtk.StringList.new(['Light','Dark']))
-  color.set_selected(1 if self.interface.get_string('color-scheme')=='prefer-dark' else 0)
-  color.connect('notify::selected',lambda r,_:self.interface.set_string('color-scheme',modes[r.get_selected()]) if r.get_selected()<len(modes) else None);g.add(color)
+  modes=['default','prefer-dark','prefer-dark']
+  color=Adw.ComboRow(title='Color scheme',model=Gtk.StringList.new(['Light','Dark','OLED']))
+  color.set_selected((2 if self.frame.get_boolean('oled-palette') else 1) if self.interface.get_string('color-scheme')=='prefer-dark' else 0)
+  def select_color(r,*_):
+   i=r.get_selected()
+   if i>=len(modes):return
+   self.frame.set_boolean('oled-palette',i==2)
+   self.interface.set_string('color-scheme',modes[i])
+  color.connect('notify::selected',select_color);g.add(color)
   keys=['frame','floating','classic']
   layout=Adw.ComboRow(title='Desktop layout',model=Gtk.StringList.new(['FrameOS','Dock','Classic']))
   layout.set_selected(keys.index(self.frame.get_string('layout')) if self.frame.get_string('layout') in keys else 0)
