@@ -8,12 +8,14 @@ export class Glass{
  const {actor}=item,root=actor.has_style_class_name('frame-taskbar'),bubble=actor.has_style_class_name('frame-bubble'),classic=this.settings.get_string('layout')==='classic';
  const contrast=actor.has_style_class_name('frame-contrast'),light=actor.has_style_class_name('frame-light');
  const surface=!(root&&!classic)&&!(bubble&&classic);
- const alpha=this.settings.get_int(root||bubble?'taskbar-opacity':'panel-opacity')/100;
+ const requestedAlpha=this.settings.get_int(root||bubble?'taskbar-opacity':'panel-opacity')/100;
  const corner=root&&classic?0:bubble?Math.min(18,this.settings.get_int('corner-radius')):this.settings.get_int('corner-radius');
  const mode=light?'light':actor.has_style_class_name('frame-oled')?'oled':'dark';
  const rgb=PALETTES[mode].surface.slice(1).match(/../g).map(x=>parseInt(x,16)).join(',');
  const radius=this.settings.get_int('blur-radius');
  // Shell.BlurEffect paints the rectangular actor allocation on some GPUs.\n // Keep blur off rounded surfaces rather than expose square translucent corners.\n const blur=surface&&actor.visible&&radius>0&&corner===0&&!contrast&&this.settings.get_boolean('glass-blur')&&Shell.BlurEffect&&Shell.BlurMode?.BACKGROUND!==undefined;
+ // Rounded translucent surfaces use a more opaque tint to suppress wallpaper bleed.
+ const alpha=corner>0?Math.max(requestedAlpha,0.84):requestedAlpha;
  const style=!surface?'background-color:transparent;border-color:transparent;box-shadow:none;':contrast?'':`background-color:rgba(${rgb},${alpha});border-radius:${corner}px;`;
  const key=JSON.stringify([style,!!blur,blur?radius:0]);if(item.last===key)return;
  actor.remove_effect_by_name('frame-glass');actor.set_style(style);

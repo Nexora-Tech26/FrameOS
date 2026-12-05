@@ -13,14 +13,17 @@ headerbar windowcontrols button {border-radius:10px;}
 /* macStyle: keep native actions, use traffic-light appearance inside one capsule. */
 headerbar windowcontrols {background-color:alpha(currentColor,0.07);border-radius:16px;padding:4px 6px;}
 headerbar windowcontrols button.close,headerbar windowcontrols button.minimize,headerbar windowcontrols button.maximize {
- min-width:13px;min-height:13px;padding:0;margin:3px;border-radius:50%;border:1px solid alpha(black,0.15);box-shadow:none;background-image:none;
+ min-width:12px;min-height:12px;padding:0;margin:2px;border-radius:50%;border:1px solid alpha(black,0.15);box-shadow:none;background-image:none;
 }
 headerbar windowcontrols button.close {background-color:#ff5f57;color:transparent;}
 headerbar windowcontrols button.minimize {background-color:#febc2e;color:transparent;}
 headerbar windowcontrols button.maximize {background-color:#28c840;color:transparent;}
-headerbar windowcontrols button image {opacity:0;}
+headerbar windowcontrols button image {opacity:0;-gtk-icon-size:8px;min-width:8px;min-height:8px;}
 headerbar windowcontrols button:hover image,headerbar windowcontrols button:focus-visible image {opacity:1;color:#242424;}
 headerbar windowcontrols button.close:hover {background-color:#ff7169;color:#242424;}
 headerbar windowcontrols button.minimize:hover {background-color:#ffca53;color:#242424;}
 headerbar windowcontrols button.maximize:hover {background-color:#45d25b;color:#242424;}
 headerbar windowcontrols button:disabled {background-color:alpha(currentColor,0.16);}
+headerbar windowcontrols button:focus-visible {outline:2px solid @accent_color;outline-offset:2px;}
+headerbar windowcontrols button:backdrop {opacity:0.72;}
+headerbar windowcontrols button:active {box-shadow:inset 0 0 0 1px alpha(black,0.24);}

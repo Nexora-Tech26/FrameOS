@@ -13,6 +13,7 @@ esac
 for f in production/modules/*.sh build/production-v2.sh; do bash -n "$f"; done
 python3 production/tests/audit_baseline.py
 python3 production/tests/test_design.py
+python3 production/tests/test_polish.py
 if [[ "$mode" == validate ]]; then exit 0; fi
 if [[ "$mode" == plan ]]; then
  echo "Preflight -> existing desktop pipeline -> production identity -> ISO -> checksum and boot validation"
@@ -30,4 +31,4 @@ bash build/production-v2.sh
 (cd dist && sha256sum -c SHA256SUMS)
 grep -Eq 'El Torito boot img.*BIOS' dist/boot-report.txt
 grep -Eq 'El Torito boot img.*UEFI' dist/boot-report.txt
-printf 'source=%s\npart=03\nboot_catalog=validated\nruntime=NOT TESTED\n' "$FRAMEOS_SOURCE_HASH" > dist/production-report.txt
+printf 'source=%s\npart=04\nboot_catalog=validated\nruntime=NOT TESTED\n' "$FRAMEOS_SOURCE_HASH" > dist/production-report.txt

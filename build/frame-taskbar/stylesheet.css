@@ -141,3 +141,13 @@
 .frame-taskbar .frame-app-button:focus,.frame-taskbar .frame-start-button:focus {border:1px solid #8eb6ff;}
 .frame-control-tile:checked:hover,.frame-light .frame-control-tile:checked:hover {background-color:#286ee5;color:white;}
 .frame-contrast .frame-control-tile:checked:hover {background-color:white;color:black;}
+
+/* Production V2 Part 4: keep layout dimensions and native focus behaviour. */
+.frame-action,.frame-menu-button,.frame-context-action,.frame-connected-action,.frame-start-tile,.frame-control-link,.frame-calendar-day {border:1px solid transparent;}
+.frame-action:focus,.frame-menu-button:focus,.frame-context-action:focus,.frame-connected-action:focus,.frame-start-tile:focus,.frame-control-link:focus,.frame-calendar-day:focus {border-color:#8eb6ff;}
+.frame-action:active,.frame-menu-button:active,.frame-context-action:active,.frame-connected-action:active,.frame-start-tile:active,.frame-control-link:active {background-color:rgba(128,150,190,0.22);}
+.frame-action:insensitive,.frame-control-tile:insensitive,.frame-menu-button:insensitive {color:rgba(160,160,170,0.65);}
+.frame-contrast .frame-action:focus,.frame-contrast .frame-menu-button:focus,.frame-contrast .frame-context-action:focus,.frame-contrast .frame-connected-action:focus,.frame-contrast .frame-start-tile:focus,.frame-contrast .frame-control-link:focus {border-color:white;}
+.frame-layout-frame .frame-bubble,.frame-layout-dock .frame-bubble {box-shadow:0 2px 8px rgba(0,0,0,0.18);}
+.frame-light.frame-bubble {box-shadow:0 2px 8px rgba(30,45,75,0.12);}
+.frame-contrast.frame-bubble {box-shadow:none;}

@@ -20,3 +20,6 @@ placessidebar row,.navigation-sidebar row,.frame-settings-sidebar row {border-ra
 /* Preserve Orchis macOS titlebutton assets; GTK3 groups native titlebuttons in horizontal boxes. */
 headerbar box.titlebuttons {background-color:alpha(currentColor,0.07);border-radius:16px;padding:3px 6px;}
 headerbar button.titlebutton {border-radius:50%;}
+
+/* GTK3 retains Orchis macOS assets and native hit targets. */
+headerbar button.titlebutton:focus {outline:2px solid @theme_selected_bg_color;outline-offset:1px;}
