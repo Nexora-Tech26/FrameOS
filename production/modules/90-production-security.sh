@@ -15,7 +15,13 @@ sudo grep -qx 'DEFAULT_OUTPUT_POLICY="ACCEPT"' "$root/etc/default/ufw"
 sudo grep -qx 'ENABLED=yes' "$root/etc/ufw/ufw.conf"
 sudo systemctl --root="$root" enable ufw.service apparmor.service
 # Inspect known source files without rewriting trusted settings silently.
-if sudo grep -REi 'trusted[[:space:]]*=[[:space:]]*yes|^[[:space:]]*Trusted:[[:space:]]*yes|allow-insecure[[:space:]]*=[[:space:]]*yes|^[[:space:]]*Allow-Insecure:[[:space:]]*yes' "$root/etc/apt/sources.list" "$root/etc/apt/sources.list.d"; then
+set +e
+sudo grep -REi 'trusted[[:space:]]*=[[:space:]]*yes|^[[:space:]]*Trusted:[[:space:]]*yes|allow-insecure[[:space:]]*=[[:space:]]*yes|^[[:space:]]*Allow-Insecure:[[:space:]]*yes' "$root/etc/apt/sources.list" "$root/etc/apt/sources.list.d"
+scan_rc=$?
+set -e
+if [[ "$scan_rc" == 0 ]]; then
  echo 'Insecure APT source override detected' >&2; exit 1
+elif [[ "$scan_rc" != 1 ]]; then
+ echo 'APT source security scan failed' >&2; exit 1
 fi
 # No host firewall, kernel parameters, AppArmor loading or firmware changes.

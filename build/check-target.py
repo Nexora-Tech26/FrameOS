@@ -1,10 +1,14 @@
 #!/usr/bin/python3
 import os, pathlib, sys, subprocess
+if len(sys.argv)!=2:sys.exit('Expected one target mount path.')
 target=pathlib.Path(sys.argv[1]).resolve()
 if target == pathlib.Path("/") or not os.path.ismount(target):
     sys.exit("Target root is not a separately mounted filesystem.")
 image=pathlib.Path("/cdrom/casper/filesystem.squashfs")
 size=int(pathlib.Path("/cdrom/casper/filesystem.size").read_text().strip())
+if size<=0:sys.exit('Invalid installation image size metadata.')
+fs=subprocess.check_output(['findmnt','-n','-o','FSTYPE','-M',str(target)],text=True).strip()
+if fs!='ext4':sys.exit('Target must be a separately mounted ext4 filesystem.')
 st=os.statvfs(target)
 available=st.f_bavail*st.f_frsize
 required=size+2*1024**3
