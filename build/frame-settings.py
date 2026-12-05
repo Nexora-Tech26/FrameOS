@@ -7,6 +7,7 @@ from frameui import setup, split_content
 from native_style import enabled, configure
 from frameicons_panel import add_icons_page
 from toolkit_core import report as toolkit_report
+from display_panel import add_display_page
 import threading
 SECTIONS=[
  ('Network','network-wireless-symbolic',[('Wi-Fi','Manage wireless connections',['gnome-control-center','wifi']),('Network','Ethernet, VPN and proxy',['gnome-control-center','network'])]),
@@ -45,6 +46,7 @@ class Settings(Adw.Application):
    page=Adw.PreferencesPage();page.add_css_class('frame-settings-content');group=Adw.PreferencesGroup(title=name);page.add(group)
    for label,desc,cmd in items:self.link(group,label,desc,cmd)
    if name=='Appearance':self.appearance(page,group)
+   if name=='Display & sound':add_display_page(page,self.interface)
    self.stack.add_named(page,name)
   self.status=Gtk.Label(wrap=True,visible=False);content.append(self.status)
   self.status.connect('notify::label',lambda label,_:label.set_visible(bool(label.get_text())))
@@ -58,7 +60,7 @@ class Settings(Adw.Application):
  def filter(self,q):
   q=q.casefold().strip();visible=[]
   for row,name,keywords in self.rows:
-   match=q in (name+' '+keywords+(' glass blur dark light oled dock classic wallpaper animations lock icons frameicons squircle circle rounded background depth' if name=='Appearance' else '')).casefold();row.set_visible(match)
+   match=q in (name+' '+keywords+(' glass blur dark light oled dock classic wallpaper animations lock icons frameicons squircle circle rounded background depth' if name=='Appearance' else ' scale scaling hidpi fractional text font refresh monitor wayland' if name=='Display & sound' else '')).casefold();row.set_visible(match)
    if match:visible.append(row)
   if visible and self.list.get_selected_row() not in visible:self.list.select_row(visible[0])
   self.status.set_text('' if visible else 'No matching settings')

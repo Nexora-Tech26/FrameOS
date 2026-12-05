@@ -3,9 +3,12 @@ export function appBudget(width,layout,workspaces=1){
  return Math.max(1,Math.min(14,Math.floor((width-reserved)/54)));
 }
 export function panelGeometry(m,w,h,bottom=78,align='right'){
- const margin=8,width=Math.max(1,Math.min(w,m.width-margin*2)),height=Math.max(1,Math.min(h,m.height-bottom-margin));
- const x=m.x+(align==='center'?Math.round((m.width-width)/2):align==='left'?margin:m.width-width-margin);
- return {width,height,x,y:m.y+Math.max(margin,m.height-height-bottom)};
+ const mx=Math.max(1,m.width),my=Math.max(1,m.height);
+ const margin=Math.min(8,Math.floor((mx-1)/2),Math.floor((my-1)/2));
+ const reserved=Math.min(Math.max(0,bottom),Math.max(0,my-margin-1));
+ const width=Math.max(1,Math.min(w,mx-margin*2)),height=Math.max(1,Math.min(h,my-reserved-margin));
+ const x=m.x+(align==='center'?Math.round((mx-width)/2):align==='left'?margin:mx-width-margin);
+ return {width,height,x,y:m.y+Math.max(margin,my-height-reserved)};
 }
 
 export function workAreaReservation(m,barHeight,inset,gap=6){const height=Math.max(1,Math.min(m.height,barHeight+inset+gap));return {x:m.x,y:m.y+m.height-height,width:m.width,height};}
