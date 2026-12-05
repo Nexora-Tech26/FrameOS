@@ -40,6 +40,7 @@ if [[ ! -s "$cache/filesystem.squashfs" || ! -s "$cache/initrd" || ! -s "$cache/
     done
     return 100
   }
+  apt_retry install -y --no-install-recommends plymouth plymouth-themes
   # Installed target carries both BIOS and EFI bootloader binaries, without writing host disks.
   apt_retry install -y --no-install-recommends grub-pc-bin grub-efi-amd64-bin efibootmgr grub2-common cryptsetup-initramfs os-prober dosfstools e2fsprogs parted btrfs-progs
   sudo install -d "$root/etc/default/grub.d"
@@ -284,6 +285,7 @@ PYLAYOUT
   bash production/modules/75-universal-drivers.sh "$root"
   bash production/modules/77-hardware-intelligence.sh "$root"
   bash production/modules/78-smart-firstboot.sh "$root"
+  bash production/modules/79-frameboot.sh "$root"
   inroot update-initramfs -u -k all
   kernel=$(sudo find "$root/boot" -maxdepth 1 -name 'vmlinuz-*' | sort -V | tail -1)
   version=${kernel##*/vmlinuz-}
@@ -306,25 +308,11 @@ PYLAYOUT
 fi
 mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
 for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
-printf 'FrameOS Production V2 Part 16 AMD64\n' > "$iso/.disk/info"
-cat > "$iso/boot/grub/grub.cfg" <<'EOF'
-set default=0
-set timeout=5
-menuentry "FrameOS" {
- linux /casper/vmlinuz boot=casper username=frameos hostname=frameos ---
- initrd /casper/initrd
-}
-menuentry "FrameOS safe desktop" {
- linux /casper/vmlinuz boot=casper username=frameos hostname=frameos frameos.safe ---
- initrd /casper/initrd
-}
-menuentry "FrameOS recovery (text console)" {
- linux /casper/vmlinuz boot=casper username=frameos hostname=frameos nomodeset systemd.unit=multi-user.target ---
- initrd /casper/initrd
-}
-EOF
+printf 'FrameOS Production V2 Part 17 AMD64\n' > "$iso/.disk/info"
+cp production/config/frameboot-live.cfg "$iso/boot/grub/grub.cfg"
+grub-script-check "$iso/boot/grub/grub.cfg"
 (cd "$iso" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
-out="$dist/FrameOS-Production-V2-Part16-amd64.iso"
+out="$dist/FrameOS-Production-V2-Part17-amd64.iso"
 grub-mkrescue -o "$out" "$iso" -- -volid FRAMEOS_1_0
 xorriso -indev "$out" -report_el_torito plain > "$dist/boot-report.txt" 2>&1
 grep -Eq 'El Torito boot img.*UEFI' "$dist/boot-report.txt"
