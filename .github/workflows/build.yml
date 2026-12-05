@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['build/**', '.github/workflows/build.yml']
+    paths: ['build/**', 'production/**', '.github/workflows/build.yml']
 permissions:
   contents: read
 concurrency:
@@ -32,7 +32,7 @@ jobs:
         with:
           path: .build-cache/native-desktop
           key: frameos-native-desktop-${{ hashFiles('build/minimal-iso.sh','build/part2-packages.txt','build/configure-live.sh','build/part3-ui.sh','build/part5-integration.sh','build/install-extensions.py') }}
-      - name: Build Part 56
+      - name: Build Production V2 Part 02
         run: |
           for f in build/part56.sh build/launch-installer.sh build/cleanup-installed.sh; do bash -n "$f"; done
           python3 -m py_compile build/mount-image.py build/universal-open.py build/modes.py build/install-extensions.py build/select-packs.py build/install-packs.py build/workspace.py build/adaptive.py build/guard-unpack.py build/check-target.py
@@ -89,12 +89,14 @@ jobs:
           python3 build/test-frameicons-preferences.py
           python3 build/test-squircle56.py
           python3 build/test-macstyle.py
-          bash build/part56.sh
+          bash production/build-production.sh --validate-only
+          bash production/build-production.sh --dry-run
+          bash production/build-production.sh
           (cd dist && sha256sum -c SHA256SUMS)
           grep -Eq 'El Torito boot img.*BIOS' dist/boot-report.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: FrameOS-part56
+          name: FrameOS-Production-V2-Part02
           path: dist/
           compression-level: 0
           if-no-files-found: error
