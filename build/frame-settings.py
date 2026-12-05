@@ -5,7 +5,6 @@ gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,Gio,GLib,GObject
 from frameui import setup, split_content
 from native_style import enabled, configure
-from frameicons_panel import add_icons_page
 from toolkit_core import report as toolkit_report
 from display_panel import add_display_page
 from adaptive_panel import add_adaptive_page
@@ -14,6 +13,7 @@ from memory_panel import add_memory_page
 from storage_panel import add_storage_page
 from power_panel import add_power_page
 from driver_panel import add_driver_page
+from hardware_panel import add_hardware_page
 import threading
 SECTIONS=[
  ('Network','network-wireless-symbolic',[('Wi-Fi','Manage wireless connections',['gnome-control-center','wifi']),('Network','Ethernet, VPN and proxy',['gnome-control-center','network'])]),
@@ -60,7 +60,9 @@ class Settings(Adw.Application):
     add_storage_page(page)
     add_power_page(page)
    if name=='Input':add_input_page(page,w)
-   if name=='About':add_driver_page(page)
+   if name=='About':
+    add_driver_page(page)
+    add_hardware_page(page)
    self.stack.add_named(page,name)
   self.status=Gtk.Label(wrap=True,visible=False);content.append(self.status)
   self.status.connect('notify::label',lambda label,_:label.set_visible(bool(label.get_text())))
@@ -74,7 +76,7 @@ class Settings(Adw.Application):
  def filter(self,q):
   q=q.casefold().strip();visible=[]
   for row,name,keywords in self.rows:
-   match=q in (name+' '+keywords+(' glass blur dark light oled dock classic wallpaper animations lock icons frameicons squircle circle rounded background depth' if name=='Appearance' else ' scale scaling hidpi fractional text font refresh monitor wayland' if name=='Display & sound' else ' touchpad mouse keyboard touchscreen gestures libinput' if name=='Input' else '')).casefold();row.set_visible(match)
+   match=q in (name+' '+keywords+(' glass blur dark light oled dock classic wallpaper animations lock icons fluent' if name=='Appearance' else ' scale scaling hidpi fractional text font refresh monitor wayland' if name=='Display & sound' else ' touchpad mouse keyboard touchscreen gestures libinput' if name=='Input' else '')).casefold();row.set_visible(match)
    if match:visible.append(row)
   if visible and self.list.get_selected_row() not in visible:self.list.select_row(visible[0])
   self.status.set_text('' if visible else 'No matching settings')
@@ -97,7 +99,6 @@ class Settings(Adw.Application):
   layout=Adw.ComboRow(title='Desktop layout',model=Gtk.StringList.new(['FrameOS','Dock','Classic']))
   layout.set_selected(keys.index(self.frame.get_string('layout')) if self.frame.get_string('layout') in keys else 0)
   layout.connect('notify::selected',lambda r,_:self.launch(['/usr/local/bin/frameos-desktop-activate',keys[r.get_selected()]]) if r.get_selected()<len(keys) else None);g.add(layout)
-  add_icons_page(page,self.interface)
   effects=Adw.PreferencesGroup(title='Glass & motion');page.add(effects)
   for label,s,key in [('Background blur',self.frame,'glass-blur'),('Animations',self.interface,'enable-animations')]:
    r=Adw.ActionRow(title=label);sw=Gtk.Switch(valign=Gtk.Align.CENTER);s.bind(key,sw,'active',Gio.SettingsBindFlags.DEFAULT);r.add_suffix(sw);effects.add(r)

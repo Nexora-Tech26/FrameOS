@@ -214,8 +214,6 @@ EOF
   sudo install -m 0755 build/recovery-center.py "$root/usr/local/bin/frameos-recovery-center"
   sudo install -m 0644 build/recovery-center.desktop "$root/usr/share/applications/org.frameos.RecoveryCenter.desktop"
   sudo install -D -m 0755 build/recovery-helper.sh "$root/usr/local/lib/frameos/recovery-helper"
-  sudo install -m 0644 build/frameicons_preferences.py "$root/usr/local/bin/frameicons_preferences.py"
-  sudo install -m 0644 build/frameicons_panel.py "$root/usr/local/bin/frameicons_panel.py"
   sudo install -m 0755 build/frame-settings.py "$root/usr/local/bin/frameos-settings"
   sudo install -m 0644 build/frame-settings.desktop "$root/usr/share/applications/org.frameos.Settings.desktop"
   sudo install -D -m 0644 build/horizon-dark.svg "$root/usr/share/backgrounds/frameos/horizon-dark.svg"
@@ -248,7 +246,7 @@ EOF
   sudo install -m 0755 build/desktop-activate.py "$root/usr/local/bin/frameos-desktop-activate"
   sudo install -m 0644 build/desktop-activate.desktop "$root/etc/xdg/autostart/frameos-desktop-activate.desktop"
   # Keep the known working dock until the custom extension reports ENABLED.
-  bash build/install-frameicons.sh "$root"
+  bash production/modules/76-fluent-icons.sh "$root"
   sudo python3 - "$root/etc/dconf/db/local.d/20-frame-desktop" <<'PYLAYOUT'
 import ast,sys,pathlib
 p=pathlib.Path(sys.argv[1])
@@ -284,6 +282,7 @@ PYLAYOUT
   bash production/modules/65-storage-engine.sh "$root"
   bash production/modules/70-power-intelligence.sh "$root"
   bash production/modules/75-universal-drivers.sh "$root"
+  bash production/modules/77-hardware-intelligence.sh "$root"
   inroot update-initramfs -u -k all
   kernel=$(sudo find "$root/boot" -maxdepth 1 -name 'vmlinuz-*' | sort -V | tail -1)
   version=${kernel##*/vmlinuz-}
@@ -306,7 +305,7 @@ PYLAYOUT
 fi
 mkdir -p "$iso/casper" "$iso/boot/grub" "$iso/.disk"
 for f in vmlinuz initrd filesystem.manifest filesystem.squashfs filesystem.size; do ln "$cache/$f" "$iso/casper/$f"; done
-printf 'FrameOS Production V2 Part 14 AMD64\n' > "$iso/.disk/info"
+printf 'FrameOS Production V2 Part 15 AMD64\n' > "$iso/.disk/info"
 cat > "$iso/boot/grub/grub.cfg" <<'EOF'
 set default=0
 set timeout=5
@@ -324,7 +323,7 @@ menuentry "FrameOS recovery (text console)" {
 }
 EOF
 (cd "$iso" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
-out="$dist/FrameOS-Production-V2-Part14-amd64.iso"
+out="$dist/FrameOS-Production-V2-Part15-amd64.iso"
 grub-mkrescue -o "$out" "$iso" -- -volid FRAMEOS_1_0
 xorriso -indev "$out" -report_el_torito plain > "$dist/boot-report.txt" 2>&1
 grep -Eq 'El Torito boot img.*UEFI' "$dist/boot-report.txt"
