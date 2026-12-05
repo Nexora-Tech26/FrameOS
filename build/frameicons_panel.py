@@ -17,12 +17,12 @@ def add_icons_page(page,settings):
  if not available:
   group.add(Adw.ActionRow(title='FrameIcons is not installed',subtitle='Install the FrameOS icon pack to enable customization.'))
   return
- preview=Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,spacing=16,halign=Gtk.Align.CENTER)
+ preview=Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,min_children_per_line=2,max_children_per_line=6,column_spacing=12,row_spacing=12,homogeneous=True,activate_on_single_click=False)
  preview.add_css_class('frame-icons-preview')
  preview.set_margin_top(12);preview.set_margin_bottom(12)
  images=[]
  for label,names in PREVIEW:
-  cell=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=6)
+  cell=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=6,halign=Gtk.Align.CENTER)
   img=Gtk.Image(pixel_size=48);img.set_size_request(48,48);cell.append(img)
   text=Gtk.Label(label=label);text.add_css_class('caption');cell.append(text)
   preview.append(cell);images.append((img,names))

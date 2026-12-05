@@ -2,7 +2,7 @@
 import gi,subprocess
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
-from gi.repository import Gtk,Adw,Gio,GLib
+from gi.repository import Gtk,Adw,Gio,GLib,GObject
 from frameui import setup, split_content
 from native_style import enabled, configure
 from frameicons_panel import add_icons_page
@@ -24,15 +24,19 @@ class Settings(Adw.Application):
   setup('Settings','org.frameos.Settings')
   self.interface=Gio.Settings.new('org.gnome.desktop.interface');self.frame=Gio.Settings.new('org.frameos.desktop')
   w=Adw.ApplicationWindow(application=self,title='Settings',default_width=880,default_height=620)
-  root=Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,spacing=0);root.add_css_class('frame-window')
+  root=Adw.OverlaySplitView();root.add_css_class('frame-window');root.set_min_sidebar_width(180);root.set_max_sidebar_width(240);root.set_sidebar_width_fraction(0.25)
   content=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);content.add_css_class('frame-window-content');header=Adw.HeaderBar(title_widget=Gtk.Label(label='Settings'));content.append(header)
   
-  side=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8);side.add_css_class('frame-settings-sidebar');side.set_size_request(200,-1);side.set_vexpand(True)
+  side=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8);side.add_css_class('frame-settings-sidebar');side.set_vexpand(True)
   heading=Gtk.Label(label='Settings',xalign=0);heading.add_css_class('title-2');side.append(heading)
   search=Gtk.SearchEntry(placeholder_text='Search settings');side.append(search)
   self.list=Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE);self.list.add_css_class('navigation-sidebar')
-  scroll=Gtk.ScrolledWindow(vexpand=True);scroll.set_child(self.list);side.append(scroll);root.append(side)
-  self.stack=Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE);self.stack.set_hexpand(True);self.stack.set_vexpand(True);content.append(self.stack);root.append(content);content.set_hexpand(True)
+  scroll=Gtk.ScrolledWindow(vexpand=True);scroll.set_child(self.list);side.append(scroll);root.set_sidebar(side)
+  self.stack=Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE);self.stack.set_hexpand(True);self.stack.set_vexpand(True);content.append(self.stack);root.set_content(content);content.set_hexpand(True)
+  toggle=Gtk.ToggleButton(icon_name='sidebar-show-symbolic',tooltip_text='Show or hide settings sidebar');header.pack_start(toggle)
+  root.bind_property('show-sidebar',toggle,'active',GObject.BindingFlags.BIDIRECTIONAL|GObject.BindingFlags.SYNC_CREATE)
+  breakpoint=Adw.Breakpoint.new(Adw.BreakpointCondition.parse('max-width: 720sp'))
+  breakpoint.add_setter(root,'collapsed',True);w.add_breakpoint(breakpoint)
   self.rows=[]
   for name,icon,items in SECTIONS:
    row=Gtk.ListBoxRow();box=Gtk.Box(spacing=10);box.append(Gtk.Image.new_from_icon_name(icon));box.append(Gtk.Label(label=name,xalign=0));row.set_child(box);self.list.append(row);self.rows.append((row,name,' '.join(x[0]+' '+x[1] for x in items)))
@@ -42,15 +46,19 @@ class Settings(Adw.Application):
    self.stack.add_named(page,name)
   self.status=Gtk.Label(wrap=True,visible=False);content.append(self.status)
   self.status.connect('notify::label',lambda label,_:label.set_visible(bool(label.get_text())))
-  self.list.connect('row-selected',lambda _,r:(self.stack.set_visible_child_name(self.rows[r.get_index()][1]),header.set_title_widget(Gtk.Label(label=self.rows[r.get_index()][1]))) if r else None)
+  def navigate(_,r):
+   if r is None:return
+   name=self.rows[r.get_index()][1];self.stack.set_visible_child_name(name);header.set_title_widget(Gtk.Label(label=name))
+  self.list.connect('row-selected',navigate)
+  self.list.connect('row-activated',lambda *_:root.set_show_sidebar(False) if root.get_collapsed() else None)
   search.connect('search-changed',lambda s:self.filter(s.get_text()))
   self.list.select_row(next(r for r,n,_ in self.rows if n=='Appearance'));split_content(w,root);w.present()
  def filter(self,q):
   q=q.casefold().strip();visible=[]
   for row,name,keywords in self.rows:
-   match=q in (name+' '+keywords+(' glass blur dark light dock classic wallpaper animations lock icons frameicons squircle circle rounded background depth' if name=='Appearance' else '')).casefold();row.set_visible(match)
+   match=q in (name+' '+keywords+(' glass blur dark light oled dock classic wallpaper animations lock icons frameicons squircle circle rounded background depth' if name=='Appearance' else '')).casefold();row.set_visible(match)
    if match:visible.append(row)
-  if visible:self.list.select_row(visible[0])
+  if visible and self.list.get_selected_row() not in visible:self.list.select_row(visible[0])
   self.status.set_text('' if visible else 'No matching settings')
  def launch(self,cmd):
   try:Gio.Subprocess.new(cmd,Gio.SubprocessFlags.NONE);self.status.set_text('')
@@ -77,7 +85,7 @@ class Settings(Adw.Application):
    r=Adw.ActionRow(title=label);sw=Gtk.Switch(valign=Gtk.Align.CENTER);s.bind(key,sw,'active',Gio.SettingsBindFlags.DEFAULT);r.add_suffix(sw);effects.add(r)
   advanced=Adw.ExpanderRow(title='Advanced effects');effects.add(advanced)
   for label,key,lo,hi in [('Blur intensity','blur-radius',0,36),('Panel opacity','panel-opacity',45,100),('Taskbar opacity','taskbar-opacity',35,100),('Corner radius','corner-radius',0,36)]:
-   r=Adw.ActionRow(title=label);scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,lo,hi,1);scale.set_size_request(155,-1);scale.set_draw_value(True);scale.set_value(self.frame.get_int(key));scale.connect('value-changed',lambda s,k=key:self.frame.set_int(k,int(s.get_value())));r.add_suffix(scale);advanced.add_row(r)
+   r=Adw.ActionRow(title=label);scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,lo,hi,1);scale.set_size_request(100,-1);scale.set_draw_value(True);scale.set_value(self.frame.get_int(key));scale.connect('value-changed',lambda s,k=key:self.frame.set_int(k,int(s.get_value())));r.add_suffix(scale);advanced.add_row(r)
   row=Adw.ActionRow(title='Native application styling',subtitle='Orchis-style sidebars and window controls for supported GTK apps. Reopen applications to apply.');sw=Gtk.Switch(valign=Gtk.Align.CENTER,active=enabled());row.add_suffix(sw);effects.add(row)
   def toggle_native(widget,*_):
    try:configure(widget.get_active());self.status.set_text('Reopen applications to apply the change.')

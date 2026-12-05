@@ -5,7 +5,7 @@ gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,GLib
 from frameui import setup, window_content
 class Images(Adw.Application):
- def __init__(self):super().__init__(application_id='org.frameos.ImageManager')
+ def __init__(self):super().__init__(application_id='org.frameos.ImageManager');self.generation=0
  def do_activate(self):
   if self.get_active_window():self.get_active_window().present();return
   setup('Disk Images','org.frameos.ImageManager')
@@ -34,6 +34,7 @@ class Images(Adw.Application):
    dialog.destroy()
   d.connect('response',done);d.show()
  def refresh(self,*a):
+  self.generation+=1;generation=self.generation
   for row in self.rows:self.group.remove(row)
   self.rows=[];self.status.set_text('Checking mounted images…')
   def work():
@@ -49,6 +50,7 @@ class Images(Adw.Application):
     visit(data['blockdevices']);err=''
    except Exception as e:items=[];err=str(e)
    def done():
+    if generation!=self.generation:return False
     for row in self.rows:self.group.remove(row)
     self.rows=[]
     for title,m,device in items:
