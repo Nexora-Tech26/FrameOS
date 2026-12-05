@@ -57,7 +57,7 @@ export class SystemControls {
   for(const [id,label] of [['power-saver','Saver'],['balanced','Balanced'],['performance','Performance']]){
    const b=new St.Button({label,style_class:'frame-action',can_focus:true,x_expand:true});b.connect('clicked',()=>this._setProfile(id));profiles.add_child(b);this._profileButtons.set(id,b);this._state(b,false,false);
   }
-  Gio.DBusProxy.new_for_bus(Gio.BusType.SYSTEM,Gio.DBusProxyFlags.DO_NOT_AUTO_START,null,'net.hadess.PowerProfiles','/net/hadess/PowerProfiles','net.hadess.PowerProfiles',null,(_o,res)=>{try{const p=Gio.DBusProxy.new_for_bus_finish(res);if(!this._alive)return;this._profiles=p;this._connect(p,'g-properties-changed',()=>this._refreshProfiles());this._refreshProfiles();}catch(e){if(this._alive)console.warn('Frame power profiles: '+e.message);}});
+  this._initPowerProfiles(0);
   const footer=new St.BoxLayout({style_class:'frame-control-row'});body.add_child(footer);
   this._shortcut(footer,'battery-good-symbolic','Power settings',()=>this._launch(['gnome-control-center','power']));
   this._shortcut(footer,'preferences-system-symbolic','All settings',()=>this._launch(['frameos-settings']));
@@ -72,8 +72,18 @@ export class SystemControls {
  _shortcut(parent,icon,label,action){const box=new St.BoxLayout({style_class:'frame-control-link-content'});box.add_child(new St.Icon({icon_name:icon,icon_size:16}));box.add_child(new St.Label({text:label,y_align:Clutter.ActorAlign.CENTER}));const b=new St.Button({child:box,style_class:'frame-control-link',x_expand:true,can_focus:true,accessible_name:label});b.connect('clicked',action);parent.add_child(b);return b;}
  _toggleWifi(){if(!this._nm){this._launch(['gnome-control-center','wifi']);return;}try{this._nm.wireless_enabled=!this._nm.wireless_enabled;}catch(e){this._launch(['gnome-control-center','wifi']);}}
  _launch(cmd){this.hide();try{Gio.Subprocess.new(cmd,Gio.SubprocessFlags.NONE);}catch(e){Main.notify('FrameOS',e.message);}}
+ _initPowerProfiles(index){
+  const endpoints=[['org.freedesktop.UPower.PowerProfiles','/org/freedesktop/UPower/PowerProfiles'],['net.hadess.PowerProfiles','/net/hadess/PowerProfiles']];
+  if(!this._alive||index>=endpoints.length)return;
+  const [name,path]=endpoints[index];
+  Gio.DBusProxy.new_for_bus(Gio.BusType.SYSTEM,Gio.DBusProxyFlags.DO_NOT_AUTO_START,null,name,path,name,null,(_o,res)=>{
+   if(!this._alive)return;
+   try{const p=Gio.DBusProxy.new_for_bus_finish(res);if(!p.get_name_owner()||!p.get_cached_property('Profiles')){this._initPowerProfiles(index+1);return;}this._profiles=p;this._profileInterface=name;this._connect(p,'g-properties-changed',()=>this._refreshProfiles());this._refreshProfiles();}
+   catch(e){this._initPowerProfiles(index+1);}
+  });
+ }
  _refreshProfiles(){if(!this._alive)return;const active=this._profiles?.get_cached_property('ActiveProfile')?.deep_unpack();const list=this._profiles?.get_cached_property('Profiles')?.deep_unpack()??[];const available=new Set(list.map(p=>p.Profile?.deep_unpack?.()??p.Profile));this._powerCard.visible=available.size>0;for(const [id,b] of this._profileButtons){b.visible=available.has(id);this._state(b,id===active,available.has(id));}}
- _setProfile(id){if(!this._profiles)return;this._profiles.call('org.freedesktop.DBus.Properties.Set',new GLib.Variant('(ssv)',['net.hadess.PowerProfiles','ActiveProfile',new GLib.Variant('s',id)]),Gio.DBusCallFlags.NONE,5000,null,(p,r)=>{try{p.call_finish(r);}catch(e){if(this._alive)Main.notify('Power profile',e.message);}});}
+ _setProfile(id){if(!this._profiles)return;this._profiles.call('org.freedesktop.DBus.Properties.Set',new GLib.Variant('(ssv)',[this._profileInterface,'ActiveProfile',new GLib.Variant('s',id)]),Gio.DBusCallFlags.NONE,5000,null,(p,r)=>{try{p.call_finish(r);}catch(e){if(this._alive)Main.notify('Power profile',e.message);}});}
  _connect(o,s,f){this._signals.push([o,o.connect(s,f)]);}
  _tile(parent,icon,label,action){const box=new St.BoxLayout({vertical:true,style_class:'frame-tile-content'});box.add_child(new St.Icon({icon_name:icon,icon_size:20}));const text=new St.Label({text:label});box.add_child(text);const b=new St.Button({child:box,style_class:'frame-control-tile',can_focus:true,x_expand:true});b.connect('clicked',action);parent.add_child(b);return b;}
  _state(b,on,available=true){b.reactive=available;b.opacity=available?255:125;if(on)b.add_style_pseudo_class('checked');else b.remove_style_pseudo_class('checked');}
