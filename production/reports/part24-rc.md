@@ -1,2 +1,0 @@
-# Part 24 — RC1
-Part22 failed in test_target assertion; Part23 still running at inspection. Replace kernel filename slicing with explicit prefix removal, report individual failing checks, extend rootfs import checks. RC1 metadata, release notes, artifact SHA256, package count, source commit, QA results and explicit untested runtime gates. CI artifact only, no stable GitHub release or tag created. Actual installation, boot and physical hardware unverified; RC build success pending.

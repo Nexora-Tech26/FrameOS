@@ -1,2 +1,0 @@
-# Only whole disks; helper verifies transport and scheduler availability.
-ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd[a-z]*|nvme[0-9]*n[0-9]*", RUN+="/usr/local/lib/frameos/storage-apply %k"

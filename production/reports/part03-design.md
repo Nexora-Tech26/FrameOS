@@ -1,2 +1,0 @@
-# Part 3 — Design system
-Canonical JSON tokens for Light/Dark/OLED; generated Shell CSS and JS installed by module 20. FrameUI GTK4 apps load semantic colors and follow Adw dark/high contrast, Settings offers OLED. Existing native GTK3/Orchis, external GTK4 overlays and Calamares retain legacy colors; full toolkit alignment later. No layout or radius changes. OLED affects FrameOS components, not every third-party app. No runtime GUI validation. Existing Part 56 historical script is not the supported active production build. Rollback by reverting commit and rebuilding.
