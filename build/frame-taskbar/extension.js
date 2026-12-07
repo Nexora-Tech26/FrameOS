@@ -4,7 +4,7 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import {WindowTools} from './window-tools.js';
 import {Glass} from './glass.js';
-import {appBudget,panelGeometry} from './geometry.js';
+import {barGeometry, appBudget,panelGeometry} from './geometry.js';
 const wmCount=wm=>wm?.n_workspaces??1;
 import {ConnectedDevices} from './connected.js';
 import {containsActor} from './panel-dismiss.js';
@@ -142,12 +142,14 @@ export default class FrameTaskbar extends Extension {
    this._position();
    try{this._renderApps();this._position();}catch(e){console.error('Frame apps: '+e.stack);}
    this._bar.show();
+   this._bar.queue_relayout();
  }
  _sizeBubble(a){if(!a)return;a.set_height(48);a.y_align=Clutter.ActorAlign.CENTER;}
  _position(){const m=Main.layoutManager.primaryMonitor;if(!m)return;
    const dock=this._layout==='floating',floating=this._layout!=='classic';
-   const inset=floating?12:0,h=54,w=dock?Math.min(m.width-28,Math.max(240,this._list.get_n_children()*48+150)):m.width;
-   this._bar.set_size(w,h+inset+6);this._bar.set_position(m.x+(dock?Math.round((m.width-w)/2):0),m.y+m.height-h-inset-6);
+   const gbar=barGeometry(m,this._layout,this._list.get_n_children());
+   const inset=gbar.inset,h=gbar.contentHeight;
+   this._bar.set_size(gbar.width,gbar.height);this._bar.set_position(gbar.x,gbar.y);
    this._system?.position(m);this._notifications?.position(m);this._banners?.update();
    const g=panelGeometry(m,500,510,h+inset+10,dock?'center':'left');
    this._menu.set_size(g.width,g.height);this._menu.set_position(g.x,g.y);

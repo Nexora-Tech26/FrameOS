@@ -1,0 +1,2 @@
+# Part 6 — Layout geometry
+Preserve existing Frame (three-zone bottom bar), Classic and Floating (native GNOME top panel plus custom dock). Extract clamped logical monitor geometry; retain existing deferred layout switching and rollback. Material styling increment. No independent custom Trilands topbar or per-monitor bars yet: these require session testing before replacing native panel ownership. Test small displays, negative monitor origins, fractional scaling, fullscreen, lock and repeated layout changes. No runtime tests claimed.

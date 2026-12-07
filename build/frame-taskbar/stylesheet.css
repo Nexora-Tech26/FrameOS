@@ -151,3 +151,9 @@
 .frame-layout-frame .frame-bubble,.frame-layout-dock .frame-bubble {box-shadow:0 2px 8px rgba(0,0,0,0.18);}
 .frame-light.frame-bubble {box-shadow:0 2px 8px rgba(30,45,75,0.12);}
 .frame-contrast.frame-bubble {box-shadow:none;}
+
+/* Material layouts: retain existing actor ownership and struts. */
+.frame-layout-frame .frame-bubble,.frame-layout-dock .frame-bubble {border-radius:24px;}
+.frame-layout-frame .frame-task-zone,.frame-layout-frame .frame-center-zone {spacing:8px;}
+.frame-layout-classic .frame-app-button {border-radius:14px;}
+.frame-layout-dock .frame-app-button {border-radius:18px;}
