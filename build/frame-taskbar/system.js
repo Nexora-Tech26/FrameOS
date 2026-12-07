@@ -39,6 +39,17 @@ export class SystemControls {
   const more=new St.BoxLayout({style_class:'frame-control-row'});body.add_child(more);
   this._shortcut(more,'network-vpn-symbolic','Network & VPN',()=>this._launch(['gnome-control-center','network']));
   this._shortcut(more,'display-brightness-symbolic','Display',()=>this._launch(['gnome-control-center','display']));
+  const appearance=new St.BoxLayout({style_class:'frame-control-row'});body.add_child(appearance);
+  this._interface=new Gio.Settings({schema_id:'org.gnome.desktop.interface'});
+  this._frame=new Gio.Settings({schema_id:'org.frameos.desktop'});
+  this._dark=this._tile(appearance,'weather-clear-night-symbolic','Dark',()=>this._interface.set_string('color-scheme',this._interface.get_string('color-scheme')==='prefer-dark'?'default':'prefer-dark'));
+  this._oled=this._tile(appearance,'display-brightness-symbolic','OLED',()=>{const enabled=!this._frame.get_boolean('oled-palette');if(enabled)this._interface.set_string('color-scheme','prefer-dark');this._frame.set_boolean('oled-palette',enabled);});
+  this._adaptive=this._tile(appearance,'preferences-desktop-wallpaper-symbolic','Adaptive',()=>this._frame.set_boolean('adaptive-colors',!this._frame.get_boolean('adaptive-colors')));
+  this._connect(this._interface,'changed::color-scheme',()=>this._refresh());
+  for(const key of ['oled-palette','adaptive-colors'])this._connect(this._frame,'changed::'+key,()=>this._refresh());
+  const radios2=new St.BoxLayout({style_class:'frame-control-row'});body.add_child(radios2);
+  this._airplane=this._tile(radios2,'airplane-mode-symbolic','Airplane',()=>this._toggleAirplane());
+  this._shortcut(radios2,'network-wireless-hotspot-symbolic','Hotspot settings',()=>this._launch(['gnome-control-center','wifi']));
   this._audioCard=new St.BoxLayout({vertical:true,style_class:'frame-connected-card'});
   body.add_child(this._audioCard);
   
@@ -50,6 +61,12 @@ export class SystemControls {
   this._audioLabel=new St.Label({text:'No output device',style_class:'frame-section'});this._audioCard.add_child(this._audioLabel);
   const audioSettings=new St.Button({label:'Sound devices',style_class:'frame-connected-action',can_focus:true});
   audioSettings.connect('clicked',()=>this._launch(['gnome-control-center','sound']));this._audioCard.add_child(audioSettings);
+  const micRow=new St.BoxLayout({style_class:'frame-control-row'});this._audioCard.add_child(micRow);
+  this._micMute=new St.Button({label:'Mute mic',style_class:'frame-action',can_focus:true});micRow.add_child(this._micMute);
+  this._micMute.connect('clicked',()=>{if(this._source)this._source.change_is_muted(!this._source.is_muted);});
+  this._micSlider=new Slider.Slider(0);this._micSlider.x_expand=true;micRow.add_child(this._micSlider);
+  this._micSlider.connect('notify::value',()=>{if(!this._syncing&&this._source){this._source.volume=Math.round(this._micSlider.value*this._mixer.get_vol_max_norm());this._source.push_volume();}});
+  this._micLabel=new St.Label({text:'No input device',style_class:'frame-section'});this._audioCard.add_child(this._micLabel);
   this._batteryLabel=new St.Label({text:'',style_class:'frame-section',visible:false});body.add_child(this._batteryLabel);
   const powerCard=new St.BoxLayout({vertical:true,style_class:'frame-connected-card'});body.add_child(powerCard);this._powerCard=powerCard;powerCard.hide();
   powerCard.add_child(new St.Label({text:'Power profile',style_class:'frame-section'}));
@@ -63,7 +80,7 @@ export class SystemControls {
   this._shortcut(footer,'preferences-system-symbolic','All settings',()=>this._launch(['frameos-settings']));
   Main.uiGroup.add_child(this.panel);this.panel.hide();
   this.panel.connect('key-press-event',(_a,e)=>{if(e.get_key_symbol()===Clutter.KEY_Escape){this.hide();return Clutter.EVENT_STOP;}return Clutter.EVENT_PROPAGATE;});
-  try{this._mixer=Volume.getMixerControl();this._connect(this._mixer,'default-sink-changed',()=>this._bindSink());this._bindSink();}catch(e){console.warn('Frame sound: '+e.message);}
+  try{this._mixer=Volume.getMixerControl();this._connect(this._mixer,'default-sink-changed',()=>this._bindSink());this._bindSink();this._connect(this._mixer,'default-source-changed',()=>this._bindSource());this._bindSource();}catch(e){console.warn('Frame sound: '+e.message);}
   import('gi://UPowerGlib').then(({default:UPower})=>{if(!this._alive)return;this._upower=UPower;this._power=new UPower.Client();this._battery=this._power.get_display_device();this._connect(this._battery,'notify',()=>this._refresh());this._refresh();}).catch(e=>console.warn('Frame battery: '+e.message));
   import('gi://NM').then(({default:NM})=>{if(!this._alive)return;this._nmLib=NM;NM.Client.new_async(null,(_o,res)=>{try{const client=NM.Client.new_finish(res);if(!this._alive)return;this._nm=client;this._connect(client,'notify::wireless-enabled',()=>this._refresh());this._connect(client,'notify::connectivity',()=>this._refresh());this._connect(client,'notify::primary-connection',()=>this._refresh());this._refresh();}catch(e){if(this._alive)console.warn('Frame network: '+e.message);}});}).catch(e=>console.warn('Frame network import: '+e.message));
   Gio.DBusProxy.new_for_bus(Gio.BusType.SESSION,Gio.DBusProxyFlags.DO_NOT_AUTO_START,null,'org.gnome.SettingsDaemon.Rfkill','/org/gnome/SettingsDaemon/Rfkill','org.gnome.SettingsDaemon.Rfkill',null,(_o,res)=>{try{const p=Gio.DBusProxy.new_for_bus_finish(res);if(!this._alive)return;this._rfkill=p;this._connect(p,'g-properties-changed',()=>this._refresh());this._refresh();}catch(e){if(this._alive)console.warn('Frame Bluetooth: '+e.message);}});
@@ -89,6 +106,11 @@ export class SystemControls {
  _state(b,on,available=true){b.reactive=available;b.opacity=available?255:125;if(on)b.add_style_pseudo_class('checked');else b.remove_style_pseudo_class('checked');}
  _rf(name){return this._rfkill?.get_cached_property(name)?.deep_unpack();}
  _setBluetooth(){if(!this._rfkill||!this._rf('BluetoothHasAirplaneMode')||this._rf('BluetoothHardwareAirplaneMode')){this._launch(['gnome-control-center','bluetooth']);return;}this._rfkill.call('org.freedesktop.DBus.Properties.Set',new GLib.Variant('(ssv)',['org.gnome.SettingsDaemon.Rfkill','BluetoothAirplaneMode',new GLib.Variant('b',!this._rf('BluetoothAirplaneMode'))]),Gio.DBusCallFlags.NONE,3000,null,(p,res)=>{try{p.call_finish(res);}catch(e){if(this._alive)Main.notify('Bluetooth',e.message);}});}
+ _toggleAirplane(){
+  if(!this._rfkill||!this._rf('HasAirplaneMode')||this._rf('HardwareAirplaneMode'))return;
+  this._rfkill.call('org.freedesktop.DBus.Properties.Set',new GLib.Variant('(ssv)',['org.gnome.SettingsDaemon.Rfkill','AirplaneMode',new GLib.Variant('b',!this._rf('AirplaneMode'))]),Gio.DBusCallFlags.NONE,3000,null,(p,r)=>{try{p.call_finish(r);}catch(e){if(this._alive)Main.notify('Airplane mode',e.message);}});
+ }
+ _bindSource(){if(this._source)for(const id of this._sourceSignals??[])this._source.disconnect(id);this._sourceSignals=[];this._source=this._mixer?.get_default_source();if(this._source)for(const signal of ['notify::volume','notify::is-muted'])this._sourceSignals.push(this._source.connect(signal,()=>this._refresh()));this._refresh();}
  _bindSink(){if(this._sink)for(const id of this._sinkSignals??[])this._sink.disconnect(id);this._sinkSignals=[];this._sink=this._mixer?.get_default_sink();if(this._sink)for(const s of ['notify::volume','notify::is-muted'])this._sinkSignals.push(this._sink.connect(s,()=>this._refresh()));this._refresh();}
  _refresh(){if(!this._alive)return;
   const wifi=Boolean(this._nm?.wireless_enabled);const wifiAvailable=Boolean(this._nm?.get_devices().some(d=>d.get_device_type()===this._nmLib.DeviceType.WIFI));this._state(this._wifi,wifi,true);this._wifi.accessible_name=wifiAvailable?'Toggle Wi-Fi':'Open Wi-Fi settings';
@@ -97,6 +119,12 @@ export class SystemControls {
   this._networkLabel.text=primary?(primary.get_id?.()??'Connected'):(wifi?'Wi-Fi enabled · not connected':'No active connection');
   const btAvailable=Boolean(this._rf('BluetoothHasAirplaneMode'));this._btIcon.visible=btAvailable&&!this._rf('BluetoothAirplaneMode')&&!this._rf('BluetoothHardwareAirplaneMode');this._state(this._bt,btAvailable&&!this._rf('BluetoothAirplaneMode')&&!this._rf('BluetoothHardwareAirplaneMode'),true);this._bt.accessible_name=btAvailable?'Toggle Bluetooth':'Open Bluetooth settings';
   this._state(this._dnd,!this._dndSettings.get_boolean('show-banners'));
+  const dark=this._interface.get_string('color-scheme')==='prefer-dark';
+  this._state(this._dark,dark);this._state(this._oled,dark&&this._frame.get_boolean('oled-palette'));this._state(this._adaptive,this._frame.get_boolean('adaptive-colors'));
+  this._state(this._airplane,Boolean(this._rf('AirplaneMode')),Boolean(this._rf('HasAirplaneMode'))&&!this._rf('HardwareAirplaneMode'));
+  const source=this._source;const mic=source?Math.max(0,Math.min(1,source.volume/this._mixer.get_vol_max_norm())):0;
+  this._syncing=true;this._micSlider.value=mic;this._micSlider.reactive=Boolean(source);this._micMute.reactive=Boolean(source);this._micMute.label=source?.is_muted?'Unmute mic':'Mute mic';this._syncing=false;
+  this._micLabel.text=source?((source.get_description?.()??'Audio input')+' · '+Math.round(mic*100)+'%'):'No input device';
   const sink=this._sink;const v=sink?Math.max(0,Math.min(1,sink.volume/this._mixer.get_vol_max_norm())):0;const muted=!sink||sink.is_muted;
   this._syncing=true;this._slider.value=v;this._slider.reactive=Boolean(sink);this._mute.reactive=Boolean(sink);this._mute.label=muted?'Unmute':'Mute';this._syncing=false;
   this._audioLabel.text=sink?((sink.get_description?.()??'Audio output')+' · '+Math.round(v*100)+'%'):'No output device';
@@ -107,5 +135,5 @@ export class SystemControls {
  position(m){if(!m)return;this._monitor=m;const w=Math.min(400,m.width-24);const g=panelGeometry(m,w,590,88);this.panel.set_size(g.width,g.height);this.panel.set_position(g.x,g.y);}
  toggle(){if(isOpen(this.panel)){this.hide();return;}this._closeOthers();this._refresh();this._refreshProfiles();this.position(this._monitor);showPanel(this.panel,this.panel);}
  hide(){hidePanel(this.panel);}
- destroy(){resetMotion(this.panel);this._alive=false;if(this._sink)for(const id of this._sinkSignals??[])this._sink.disconnect(id);for(const [o,id] of this._signals)o.disconnect(id);this.panel.destroy();this.actor.destroy();}
+ destroy(){resetMotion(this.panel);this._alive=false;if(this._source)for(const id of this._sourceSignals??[])this._source.disconnect(id);if(this._sink)for(const id of this._sinkSignals??[])this._sink.disconnect(id);for(const [o,id] of this._signals)o.disconnect(id);this.panel.destroy();this.actor.destroy();}
 }
