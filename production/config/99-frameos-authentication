@@ -1,0 +1,4 @@
+// Keep authenticated package transport; never permit unsigned archives.
+Acquire::AllowInsecureRepositories "false";
+Acquire::AllowDowngradeToInsecureRepositories "false";
+APT::Get::AllowUnauthenticated "false";
