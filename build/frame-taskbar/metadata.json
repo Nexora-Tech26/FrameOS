@@ -1,9 +1,9 @@
 {
   "uuid": "frame-taskbar@frameos",
-  "name": "Frame Taskbar",
-  "description": "FrameOS Part 56 — Squircle Polish and Installer",
+  "name": "Frame Shell",
+  "description": "FrameOS Material Experience — native shell components",
   "shell-version": [
     "50"
   ],
-  "version": 56
+  "version": 57
 }

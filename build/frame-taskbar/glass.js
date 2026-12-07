@@ -1,8 +1,8 @@
-import {PALETTES} from './design-tokens.js';
+import {resolvePalette} from './palette.js';
 import Shell from 'gi://Shell';import GLib from 'gi://GLib';
 export class Glass{
- constructor(settings){this.settings=settings;this.items=[];this.pending=0;this.ids=['glass-blur','taskbar-opacity','panel-opacity','corner-radius','blur-radius','layout','ui-effective-profile'].map(k=>settings.connect('changed::'+k,()=>this.queue()));}
- attach(actor,radius){if(!actor)return;const item={actor,radius,last:null};this.items.push(item);item.visibility=actor.connect('notify::visible',()=>this.queue());this.apply(item);}
+ constructor(settings){this.settings=settings;this.items=[];this.pending=0;this.ids=['glass-blur','taskbar-opacity','panel-opacity','corner-radius','blur-radius','layout','ui-effective-profile','adaptive-colors','adaptive-accent'].map(k=>settings.connect('changed::'+k,()=>this.queue()));}
+ attach(actor,radius){if(!actor||this.items.some(item=>item.actor===actor))return;const item={actor,radius,last:null};this.items.push(item);item.visibility=actor.connect('notify::visible',()=>this.queue());this.apply(item);}
  queue(){if(this.pending)return;this.pending=GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE,()=>{this.pending=0;this.update();return GLib.SOURCE_REMOVE;});}
  apply(item){try{
  const {actor}=item,root=actor.has_style_class_name('frame-taskbar'),bubble=actor.has_style_class_name('frame-bubble'),classic=this.settings.get_string('layout')==='classic';
@@ -11,7 +11,8 @@ export class Glass{
  const requestedAlpha=this.settings.get_int(root||bubble?'taskbar-opacity':'panel-opacity')/100;
  const corner=root&&classic?0:bubble?Math.min(18,this.settings.get_int('corner-radius')):this.settings.get_int('corner-radius');
  const mode=light?'light':actor.has_style_class_name('frame-oled')?'oled':'dark';
- const rgb=PALETTES[mode].surface.slice(1).match(/../g).map(x=>parseInt(x,16)).join(',');
+ const palette=resolvePalette(mode,this.settings.get_boolean('adaptive-colors'),this.settings.get_string('adaptive-accent'));
+ const rgb=palette.surface.slice(1).match(/../g).map(x=>parseInt(x,16)).join(',');
  const profile=this.settings.get_string('ui-effective-profile');
  const requestedRadius=this.settings.get_int('blur-radius');
  const radius=profile==='efficiency'?0:profile==='balanced'?Math.min(requestedRadius,16):requestedRadius;
