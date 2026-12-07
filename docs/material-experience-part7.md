@@ -1,0 +1,2 @@
+# Frame Motion
+Central timing policy and profile-aware opening transitions for existing panels. Balanced uses 75% duration; efficiency and GNOME reduced motion disable transitions. Native Clutter cubic easing, no fixed refresh cap. Immediate closing retained because existing callers depend on visibility and focus; spring physics, closing animations, window/workspace transitions and live refresh-rate tests remain pending. Test rapid toggles, keyboard focus, extension disable, reduced motion and panel opening on GNOME. Revert commit for rollback.
