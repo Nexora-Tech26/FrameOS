@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Frame Colors
+Exec=/usr/local/bin/frameos-colors
+NoDisplay=true
+OnlyShowIn=GNOME;

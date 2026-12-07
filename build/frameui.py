@@ -16,7 +16,7 @@ def apply_palette(*_):
   _palette_provider.load_from_data(b'');return
  dark=_style_manager.get_dark()
  mode='oled' if dark and _frame_settings is not None and _frame_settings.get_boolean('oled-palette') else 'dark' if dark else 'light'
- colors=gtk_colors(mode)
+ colors=gtk_colors(mode, _frame_settings.get_string('adaptive-accent') if _frame_settings is not None and _frame_settings.get_boolean('adaptive-colors') else '')
  _palette_provider.load_from_data(('\n'.join('@define-color '+k+' '+v+';' for k,v in colors.items())).encode())
 
 def setup(name,app_id):
@@ -40,6 +40,8 @@ def setup(name,app_id):
    _style_manager.connect('notify::high-contrast',apply_palette)
    _frame_settings=Gio.Settings.new('org.frameos.desktop')
    _frame_settings.connect('changed::oled-palette',apply_palette)
+   _frame_settings.connect('changed::adaptive-colors',apply_palette)
+   _frame_settings.connect('changed::adaptive-accent',apply_palette)
    apply_palette()
   except Exception as exc:print('FrameUI palette fallback:',exc)
 def bubble(child,kind="frame-content"):

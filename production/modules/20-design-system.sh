@@ -16,3 +16,6 @@ import sys
 p=Path(sys.argv[1]); marker='/* Generated FrameUI palette; geometry is unchanged. */'
 p.write_text(p.read_text().split(marker,1)[0].rstrip()+'\n'+Path(sys.argv[2]).read_text())
 PY
+
+sudo install -D -m 0755 build/frame-colors.py "$root/usr/local/bin/frameos-colors"
+sudo install -D -m 0644 build/frame-colors.desktop "$root/etc/xdg/autostart/frame-colors.desktop"

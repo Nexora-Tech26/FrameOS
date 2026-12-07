@@ -1,0 +1,2 @@
+# Frame Colors — initial implementation
+Opt in with `gsettings set org.frameos.desktop adaptive-colors true` after login; disable with false. User-session wallpaper sampling, local files only, last valid accent preserved on errors. GTK first-party apps update live. Hue-based HLS approximation, not official Material HCT. Shell integration, settings UI, profile import/export and runtime testing pending. Revert commit to roll back.
