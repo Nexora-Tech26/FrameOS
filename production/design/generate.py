@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[1]
 p=json.loads((root/'design/tokens.json').read_text())
 assert set(p)=={'light','dark','oled'}
 for v in p.values():
-    assert set(v)=={'window','surface','secondary','elevated','accent','accent_surface','foreground','muted','border','destructive','success'}
+    assert set(v)=={'window','surface','secondary','elevated','accent','accent_surface','foreground','muted','border','destructive','success','accent_foreground','tertiary','warning'}
     assert all(re.fullmatch(r'#[0-9A-Fa-f]{6}',c) for c in v.values())
 dest=Path(sys.argv[1])
 dest.mkdir(parents=True,exist_ok=True)

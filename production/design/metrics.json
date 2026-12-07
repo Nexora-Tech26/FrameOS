@@ -1,0 +1,30 @@
+{
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24
+  },
+  "radius": {
+    "small": 12,
+    "medium": 20,
+    "large": 28,
+    "pill": 999
+  },
+  "typography": {
+    "body": 14,
+    "title": 20,
+    "headline": 28
+  },
+  "motion_ms": {
+    "short": 150,
+    "standard": 250,
+    "long": 350
+  },
+  "opacity": {
+    "disabled": 0.38,
+    "hover": 0.08,
+    "pressed": 0.12
+  }
+}

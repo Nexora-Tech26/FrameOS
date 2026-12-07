@@ -1,0 +1,2 @@
+# Part 3 — Frame Design
+Canonical palettes now use Material Dark, Light and OLED with explicit accent foreground, tertiary and warning. Existing generator and GTK palette consumer remain compatible. Metrics are a reference for future FrameKit, not yet consumed by all widgets. Scoped GTK styling preserves native window controls. Orchis remains installed until toolkit migration; dynamic wallpaper colors are Part 4. Validate generator, existing CI, GTK rendering and high contrast on a running ISO. Rollback: revert commit.
