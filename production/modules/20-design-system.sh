@@ -19,3 +19,7 @@ PY
 
 sudo install -D -m 0755 build/frame-colors.py "$root/usr/local/bin/frameos-colors"
 sudo install -D -m 0644 build/frame-colors.desktop "$root/etc/xdg/autostart/frame-colors.desktop"
+
+sudo install -D -m 0644 build/framekit.py "$root/usr/local/bin/framekit.py"
+sudo install -D -m 0755 build/frame-notes.py "$root/usr/local/bin/frameos-notes"
+sudo install -D -m 0644 build/frame-notes.desktop "$root/usr/share/applications/org.frameos.Notes.desktop"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Frame Notes
+Comment=Local personal notes
+Exec=/usr/local/bin/frameos-notes
+Icon=accessories-text-editor
+Terminal=false
+Categories=Utility;TextEditor;
