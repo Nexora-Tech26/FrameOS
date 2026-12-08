@@ -1,0 +1,2 @@
+# Clipboard, Media and Device Center
+Explicit Save clipboard action reads text via St.Clipboard, stores at most eight entries of up to 16384 characters in session memory only. Restore by clicking; clear saved entries does not erase system clipboard. No passive collection, disk persistence or secret detection. Avoid saving passwords. MPRIS adds artist and capability-gated previous/next. Existing BlueZ device indicator retained unchanged. Pinning, search, automatic clipboard history, USB and phone integration pending. GNOME runtime and ISO unverified.
