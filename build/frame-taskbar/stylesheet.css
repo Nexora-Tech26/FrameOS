@@ -157,3 +157,7 @@
 .frame-layout-frame .frame-task-zone,.frame-layout-frame .frame-center-zone {spacing:8px;}
 .frame-layout-classic .frame-app-button {border-radius:14px;}
 .frame-layout-dock .frame-app-button {border-radius:18px;}
+
+/* Material notification groups */
+.frame-notification-group {font-weight:bold;font-size:12px;padding:8px 8px 4px;}
+.frame-notification-card {border-radius:20px;padding:12px;spacing:5px;}

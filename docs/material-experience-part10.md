@@ -1,0 +1,2 @@
+# Notification Center
+Group session history by source title; reconcile sources on open, avoid duplicate truncated messages, suppress intermediate renders during clear and mark cleared objects. Increase panel bounds using existing geometry clamp. Existing native banner positioning and DND retained. History is session-only, limited to 50 entries; no action forwarding or inline replies yet. Source-title grouping may merge identical app names. Runtime tests required for GNOME notification signals, clear, DND, lock and banner positioning. Revert commit for rollback.
