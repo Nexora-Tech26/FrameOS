@@ -79,13 +79,19 @@ class Settings(Adw.Application):
   self.list.connect('row-selected',navigate)
   self.list.connect('row-activated',lambda *_:root.set_show_sidebar(False) if root.get_collapsed() else None)
   search.connect('search-changed',lambda s:self.filter(s.get_text()))
+  action=Gio.SimpleAction.new('search',None)
+  action.connect('activate',lambda *_:(root.set_show_sidebar(True),search.grab_focus()))
+  w.add_action(action);self.set_accels_for_action('win.search',['<Control>f'])
   self.list.select_row(next(r for r,n,_ in self.rows if n=='Appearance'));split_content(w,root);w.present()
  def filter(self,q):
-  q=q.casefold().strip();visible=[]
+  tokens=q.casefold().split();visible=[]
+  terms={'Appearance':'glass blur dark light oled dock classic wallpaper animations lock icons fluent adaptive accent colors theme','Display & sound':'scale scaling hidpi fractional text font refresh monitor wayland audio microphone pipewire media brightness','Input':'touchpad mouse keyboard touchscreen gestures libinput','Performance':'ram memory zram swap storage ssd trim cpu battery thermal efficiency balanced','Privacy':'firewall ufw apparmor permissions security','Applications':'flatpak flathub snap wine appimage packages','About':'hardware kernel drivers surface xiaomi'}
   for row,name,keywords in self.rows:
-   match=q in (name+' '+keywords+(' glass blur dark light oled dock classic wallpaper animations lock icons fluent' if name=='Appearance' else ' scale scaling hidpi fractional text font refresh monitor wayland audio microphone pipewire media' if name=='Display & sound' else ' touchpad mouse keyboard touchscreen gestures libinput' if name=='Input' else '')).casefold();row.set_visible(match)
+   haystack=(name+' '+keywords+' '+terms.get(name,'')).casefold()
+   match=all(token in haystack for token in tokens);row.set_visible(match)
    if match:visible.append(row)
   if visible and self.list.get_selected_row() not in visible:self.list.select_row(visible[0])
+  self.stack.set_visible(bool(visible))
   self.status.set_text('' if visible else 'No matching settings')
  def launch(self,cmd):
   try:Gio.Subprocess.new(cmd,Gio.SubprocessFlags.NONE);self.status.set_text('')
@@ -99,9 +105,26 @@ class Settings(Adw.Application):
   def select_color(r,*_):
    i=r.get_selected()
    if i>=len(modes):return
-   self.frame.set_boolean('oled-palette',i==2)
-   self.interface.set_string('color-scheme',modes[i])
-  color.connect('notify::selected',select_color);g.add(color)
+   self._changing_color=True
+   try:
+    self.frame.set_boolean('oled-palette',i==2)
+    self.interface.set_string('color-scheme',modes[i])
+   finally:self._changing_color=False
+  color_handler=color.connect('notify::selected',select_color);g.add(color)
+  def sync_color(*_):
+   if getattr(self,'_changing_color',False):return
+   i=(2 if self.frame.get_boolean('oled-palette') else 1) if self.interface.get_string('color-scheme')=='prefer-dark' else 0
+   color.handler_block(color_handler)
+   try:color.set_selected(i)
+   finally:color.handler_unblock(color_handler)
+  self.interface.connect('changed::color-scheme',sync_color)
+  self.frame.connect('changed::oled-palette',sync_color)
+  adaptive=Adw.PreferencesGroup(title='Frame Colors',description='Optional wallpaper-derived accent colors for supported FrameOS components.');page.add(adaptive)
+  row=Adw.ActionRow(title='Adaptive colors',subtitle='Use the current extracted accent when available.')
+  switch=Gtk.Switch(valign=Gtk.Align.CENTER);self.frame.bind('adaptive-colors',switch,'active',Gio.SettingsBindFlags.DEFAULT);row.add_suffix(switch);row.set_activatable_widget(switch);adaptive.add(row)
+  accent=Adw.ActionRow(title='Current extracted accent');adaptive.add(accent)
+  def sync_accent(*_):accent.set_subtitle(self.frame.get_string('adaptive-accent') or 'No accent extracted')
+  self.frame.connect('changed::adaptive-accent',sync_accent);sync_accent()
   keys=['frame','floating','classic']
   layout=Adw.ComboRow(title='Desktop layout',model=Gtk.StringList.new(['FrameOS','Dock','Classic']))
   layout.set_selected(keys.index(self.frame.get_string('layout')) if self.frame.get_string('layout') in keys else 0)
