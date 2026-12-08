@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Frame Store
+Exec=/usr/local/bin/frameos-store
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
