@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
  <schema id="org.frameos.desktop" path="/org/frameos/desktop/">
+  <key name="frame-search" type="as"><default>['&lt;Super&gt;space']</default><summary>Open Frame Search</summary></key>
   <key name="ui-profile" type="s"><choices><choice value="auto"/><choice value="efficiency"/><choice value="balanced"/><choice value="performance"/></choices><default>'auto'</default><summary>Adaptive UI preference</summary></key>
   <key name="ui-effective-profile" type="s"><choices><choice value="efficiency"/><choice value="balanced"/><choice value="performance"/></choices><default>'balanced'</default><summary>Resolved UI profile</summary></key>
   <key name="adaptive-colors" type="b"><default>false</default></key>
