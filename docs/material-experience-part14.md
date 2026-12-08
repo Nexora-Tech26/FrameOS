@@ -1,0 +1,2 @@
+# Application Experience
+GTK3 theme pairing now responds to explicit theme changes as well as color scheme changes, validates theme names and preserves missing variants. Diagnostics include Qt platform, Wayland session socket hint, Electron Ozone hint and Kvantum package inventory. No global toolkit environment overrides; no forced Wayland or sandbox changes. Existing GTK4 palette retained. Added regression test cases, not executed. Qt/Electron actual theme integration, FrameKit widgets and runtime validation remain pending.

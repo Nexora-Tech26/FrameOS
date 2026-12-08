@@ -16,5 +16,6 @@ def sync(*_):
     if chosen!=current and s.is_writable('gtk-theme'):
         s.set_string('gtk-theme',chosen)
 s.connect('changed::color-scheme',sync)
+s.connect('changed::gtk-theme',sync)
 sync()
 GLib.MainLoop().run()
