@@ -1,0 +1,2 @@
+# Frame Hub and Activity
+Initial MPRIS card inside existing launcher. Asynchronous session bus discovery, playing preferred over paused, bounded player list, real metadata and PlayPause action, hidden without player or during search/power menu. Polling only while launcher visible, cancellation on teardown. Existing pinned/recent apps remain. Independent Hub, Trilands island, recent documents, update and download providers remain pending. Runtime/ISO unverified. Revert commit for rollback.
