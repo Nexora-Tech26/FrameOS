@@ -1,0 +1,2 @@
+# Android Bridge
+Add APK ZIP manifest presence and native ABI inventory, clear stale selection, use shared FrameUI window wrapper, show host architecture, Wayland variable, binder filesystem and DRM render nodes. Indicators are not proof of compatibility; no signature verification or automatic Waydroid installation. Existing consent and session commands retained. Hardware priorities: Dell XPS and Xiaomi Book Pro 14 generations 2026–2028; exact models and hardware testing pending. No device-specific overrides. Runtime and ISO not tested.
