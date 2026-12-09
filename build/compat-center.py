@@ -4,7 +4,7 @@ gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Gtk,Adw,GLib
 from frameui import setup, window_content
-from compat_core import PROFILES,load,save,report,tail,diagnose
+from compat_core import PROFILES,load,save,report,tail,diagnose,inspect_windows_file,windows_runtime_report
 class Center(Adw.Application):
  def __init__(self):super().__init__(application_id='org.frameos.CompatibilityCenter')
  def do_activate(self):
@@ -24,9 +24,23 @@ class Center(Adw.Application):
   b=Gtk.Button(label='Refresh diagnostic report');b.connect('clicked',self.refresh);g.add(b)
   b=Gtk.Button(label='Copy diagnostic report');b.connect('clicked',lambda *_:w.get_clipboard().set(self.status.get_text()));g.add(b)
   b=Gtk.Button(label='Open Wine log');b.connect('clicked',lambda *_:self.launch(['xdg-open',str(__import__('compat_core').DATA/'wine/default.log')]));g.add(b)
+  g=Adw.PreferencesGroup(title='Windows file inspection',description='Read executable headers without launching the file.');page.add(g)
+  self.inspection=Gtk.Label(xalign=0,wrap=True,selectable=True);g.add(self.inspection)
+  b=Gtk.Button(label='Inspect EXE or MSI');b.connect('clicked',lambda *_:self.choose(w));g.add(b)
   self.refresh();window_content(w,root);w.present()
+ def choose(self,w):
+  dialog=Gtk.FileChooserNative(title='Inspect Windows file',transient_for=w,action=Gtk.FileChooserAction.OPEN,accept_label='Inspect',cancel_label='Cancel')
+  def response(d,result):
+   try:
+    if result==Gtk.ResponseType.ACCEPT:
+     path=d.get_file().get_path()
+     if not path:raise ValueError('Select a local file')
+     self.inspection.set_text(inspect_windows_file(path))
+   except (OSError,ValueError) as e:self.inspection.set_text(str(e))
+   finally:d.destroy()
+  dialog.connect('response',response);dialog.show()
  def refresh(self,*a):
-  log=tail();self.status.set_text(report()+'\n\nLast Wine log: '+('available' if log else 'not available')+'\n'+'\n'.join(diagnose(log)))
+  log=tail();self.status.set_text(windows_runtime_report()+'\n\n'+report()+'\n\nLast Wine log: '+('available' if log else 'not available')+'\n'+'\n'.join(diagnose(log)))
  def launch(self,args):
   try:subprocess.Popen(args)
   except OSError as e:self.status.set_text(str(e))

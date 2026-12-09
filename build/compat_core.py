@@ -28,3 +28,23 @@ def tail():
   with p.open('rb') as stream:
    stream.seek(max(0,p.stat().st_size-65536));return stream.read().decode('utf-8','replace')
  except OSError:return ''
+
+def inspect_windows_file(path):
+ """Read headers only; never execute selected files."""
+ import struct
+ p=pathlib.Path(path)
+ with p.open('rb') as f:
+  head=f.read(64)
+  if head.startswith(bytes.fromhex('d0cf11e0a1b11ae1')):
+   return 'Compound document (possible MSI); architecture not determined.'
+  if len(head)<64 or head[:2]!=b'MZ':raise ValueError('Not a recognized PE executable or compound document')
+  offset=struct.unpack_from('<I',head,60)[0]
+  if offset<64 or offset>p.stat().st_size-24:raise ValueError('Invalid PE header offset')
+  f.seek(offset)
+  header=f.read(24)
+  if len(header)!=24 or header[:4]!=b'PE\x00\x00':raise ValueError('Invalid PE signature')
+  machine=struct.unpack_from('<H',header,4)[0]
+  return 'PE architecture: '+{0x14c:'x86 (32-bit)',0x8664:'x86-64',0xaa64:'ARM64',0x1c4:'ARM Thumb-2'}.get(machine,f'Unknown (0x{machine:04x})')
+
+def windows_runtime_report():
+ return '\n'.join(label+': '+(shutil.which(cmd) or 'Not found in PATH') for label,cmd in [('Wine','wine'),('Wine boot','wineboot'),('MSI installer','msiexec'),('Winetricks','winetricks'),('Vulkan tools','vulkaninfo'),('Steam','steam')])
