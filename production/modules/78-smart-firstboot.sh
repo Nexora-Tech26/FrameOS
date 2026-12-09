@@ -9,3 +9,8 @@ sudo install -D -m 0644 production/config/frameos-hardware-firstboot.service "$r
 sudo systemctl --root="$root" enable frameos-hardware-firstboot.service
 # The live image never carries an installed marker.
 sudo rm -f "$root/var/lib/frameos/hardware/installed" "$root/var/lib/frameos/hardware/firstboot-complete.json"
+
+sudo install -D -m 0755 build/driver-autoinstall.sh "$root/usr/lib/frameos/hardware/driver-autoinstall"
+sudo install -D -m 0644 production/config/frameos-drivers.service "$root/etc/systemd/system/frameos-drivers.service"
+sudo install -D -m 0644 production/config/frameos-drivers.timer "$root/etc/systemd/system/frameos-drivers.timer"
+sudo systemctl --root="$root" enable frameos-drivers.timer

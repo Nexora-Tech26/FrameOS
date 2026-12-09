@@ -1,0 +1,8 @@
+[Unit]
+Description=Retry FrameOS recommended driver setup until successful
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=6h
+Unit=frameos-drivers.service
+[Install]
+WantedBy=timers.target

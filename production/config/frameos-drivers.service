@@ -1,0 +1,11 @@
+[Unit]
+Description=FrameOS automatic recommended Ubuntu drivers
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/var/lib/frameos/hardware/installed
+ConditionPathExists=!/var/lib/frameos/hardware/drivers-complete
+ConditionPathExists=!/etc/frameos/disable-auto-drivers
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/frameos/hardware/driver-autoinstall
+TimeoutStartSec=45min
